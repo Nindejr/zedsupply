@@ -5,13 +5,24 @@
     var cfg = options.config, fetcher = options.fetch, storage = options.storage, session = null, profile = null, refresh = null;
     function enabled() { return cfg.enabled === true && /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url || '') && !!cfg.key; }
     function save(value) { if (value && !value.expires_at) value.expires_at = Math.floor(Date.now() / 1000) + Number(value.expires_in || 0); session = value; if (!value) profile = null; try { if (value) storage.setItem('zs-auth-session', JSON.stringify(value)); else storage.removeItem('zs-auth-session'); } catch (e) { /* memory-only session */ } }
+    // A request that never reached the server (no signal, or too slow) gets a plain message and
+    // `offline`, so callers can tell it apart from a refusal: on phones this is common, and it
+    // must never sign anyone out.
+    async function reach(pending) {
+      try { return await pending; } catch (e) {
+        var slow = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+        var error = new Error(slow ? 'The connection is too slow and the request timed out. Check your signal and try again.'
+          : 'You\'re offline or the connection dropped. Check your signal and try again.');
+        error.status = 0; error.offline = true; throw error;
+      }
+    }
     async function request(path, body, authenticated, method, timeoutMs) {
       if (!enabled()) throw new Error('Secure services are not activated.');
       if (authenticated) await accessToken();
       var headers = { apikey: cfg.key, 'content-type': 'application/json' };
       if (session && session.access_token) headers.authorization = 'Bearer ' + session.access_token;
-      var res = await fetcher(cfg.url.replace(/\/$/, '') + path, { method: method || (body === undefined ? 'GET' : 'POST'),
-        headers: headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(timeoutMs || 20000) });
+      var res = await reach(fetcher(cfg.url.replace(/\/$/, '') + path, { method: method || (body === undefined ? 'GET' : 'POST'),
+        headers: headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(timeoutMs || 20000) }));
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
         if (res.status === 401) save(null);
@@ -22,7 +33,7 @@
     async function accessToken() {
       if (!session) throw new Error('Sign in with a verified account first.');
       if (Number(session.expires_at) * 1000 > Date.now() + 60000) return session.access_token;
-      if (!refresh) refresh = request('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token }, false).then(function (data) { save(data); return data.access_token; }).catch(function (e) { save(null); throw e; }).finally(function () { refresh = null; });
+      if (!refresh) refresh = request('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token }, false).then(function (data) { save(data); return data.access_token; }).catch(function (e) { if (!e.offline) save(null); throw e; }).finally(function () { refresh = null; });
       return refresh;
     }
     async function identity() {
@@ -36,10 +47,13 @@
     async function initialize() {
       if (!enabled()) return;
       try { session = JSON.parse(storage.getItem('zs-auth-session') || 'null'); } catch (e) { session = null; }
-      if (session) { try { await identity(); } catch (e) { save(null); } }
+      // Offline at start-up (an installed app opened without signal): keep the session for later
+      if (session) { try { await identity(); } catch (e) { if (!e.offline) save(null); } }
     }
     return {
       enabled: enabled, initialize: initialize, profile: function () { return profile; }, identity: identity,
+      // A saved sign-in that couldn't be checked yet (e.g. opened offline)
+      hasSession: function () { return !!session; },
       // existingOnly: sign in an account that already exists (the admin page never creates one)
       sendCode: function (email, name, existingOnly) { return request('/auth/v1/otp', existingOnly ? { email: email, create_user: false } : { email: email, create_user: true, data: { name: name } }, false); },
       verifyCode: async function (email, code) { save(await request('/auth/v1/verify', { email: email, token: code, type: 'email' }, false)); return identity(); },
@@ -76,7 +90,7 @@
         await accessToken();
         var extension = file.type === 'application/pdf' ? 'pdf' : file.type.split('/')[1];
         var name = profile.auth_id + '/' + crypto.randomUUID() + '.' + extension;
-        var response = await fetcher(cfg.url + '/storage/v1/object/delivery-proofs/' + name, { method: 'POST', headers: { apikey: cfg.key, authorization: 'Bearer ' + session.access_token, 'content-type': file.type }, body: file, cache: 'no-store', signal: AbortSignal.timeout(30000) });
+        var response = await reach(fetcher(cfg.url + '/storage/v1/object/delivery-proofs/' + name, { method: 'POST', headers: { apikey: cfg.key, authorization: 'Bearer ' + session.access_token, 'content-type': file.type }, body: file, cache: 'no-store', signal: AbortSignal.timeout(30000) }));
         if (!response.ok) throw new Error('The private delivery evidence could not be uploaded.'); return name;
       }
     };

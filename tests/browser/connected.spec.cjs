@@ -520,3 +520,25 @@ test('a signed-in seller drafts a listing with the AI helper, checks it, and kee
   await expect(ai.getByRole('button',{name:'Draft my listing'})).toBeEnabled();
   expect(errors).toEqual([]);
 });
+
+test('when the signal drops, the voucher check and the AI helper say so plainly, and the buyer stays signed in', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await setup(page); await signIn(page);
+  await page.goto('/index.html?demo=0#/search?q=lamp');
+  await expect(page.locator('.pcard')).toHaveCount(1);
+  await page.route('**/rest/v1/rpc/voucher_check', route => route.abort('internetdisconnected'));
+  await page.route('**/functions/v1/ai-assist', route => route.abort('internetdisconnected'));
+  await page.evaluate(() => { window.ZS.store.set('seller', {id:'live-store'}); location.hash = '#/listing/new'; });
+  const ai = page.locator('#lf-ai');
+  await ai.getByLabel('Notes for the draft').fill('Solar lantern');
+  await ai.getByRole('button',{name:'Draft my listing'}).click();
+  await expect(ai.getByRole('alert')).toHaveText("You're offline or the connection dropped. Check your signal and try again.");
+  await page.evaluate(() => { location.hash = '#/product/LIVE1'; });
+  await page.getByRole('button',{name:'Add to cart',exact:true}).click();
+  await page.evaluate(() => { location.hash = '#/cart'; });
+  await page.getByLabel('Voucher code',{exact:true}).fill('TAKE50');
+  await page.getByRole('button',{name:'Apply',exact:true}).click();
+  await expect(page.locator('#voucher-status')).toHaveText("You're offline or the connection dropped. Check your signal and try again.");
+  expect(await page.evaluate(() => !!window.ZSBackend.profile())).toBe(true);
+  expect(errors).toEqual([]);
+});

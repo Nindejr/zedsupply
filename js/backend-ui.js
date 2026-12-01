@@ -300,6 +300,13 @@
     draftListing: function (input) { return B.aiDraft(input).then(function (r) { return r.draft; }); }
   };
 
+  // An installed app opened without signal keeps its saved sign-in; once the phone is back
+  // online, the account is restored and the page redrawn.
+  window.addEventListener('online', function () {
+    if (!B || !B.enabled() || B.profile() || !B.hasSession()) return;
+    B.initialize().then(function () { if (B.profile() && Z()) { Z().refreshCounts(); Z().route(); } }, function () { /* tried again next time */ });
+  });
+
   // ---------- Cart reminders (opt-in) ----------
   // Off unless the buyer switches them on here. Only while they're on does the cart go to the
   // server, after each change, so the daily job can send one reminder for a cart left a day.

@@ -178,5 +178,9 @@
     });
   }
   window.addEventListener('hashchange', route);
+  // Opened without signal: the saved sign-in is kept, and checked again once back online
+  window.addEventListener('online', function () {
+    if (B && B.enabled() && !B.profile() && B.hasSession()) B.initialize().then(boot, function () { /* tried again next time */ });
+  });
   if (B) B.initialize().then(boot, boot); else boot();
 })();

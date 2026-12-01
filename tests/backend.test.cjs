@@ -51,3 +51,37 @@ test('server variant identities and paid add-ons remain available for checkout m
   assert.equal(product._server.variants[0].id,40);
   assert.equal(product._server.components[0].id,80);
 });
+test('losing signal gives a plain message and never signs anyone out', async () => {
+  // Opened offline with a saved sign-in: the session is kept for when the signal returns
+  let online = false;
+  const x = setup(url => {
+    if (!online) throw new TypeError('Failed to fetch');
+    return url.endsWith('/user') ? answer({ id:'auth-1',email_confirmed_at:'2026-11-01' }) : url.includes('/token') ? answer({ access_token:'new',refresh_token:'r2',expires_in:3600 }) : answer([{ id:7,name:'Buyer',email:'a@example.test' }]);
+  });
+  x.data.set('zs-auth-session', JSON.stringify({ access_token:'old',refresh_token:'r1',expires_at:1 }));
+  await x.client.initialize();
+  assert.equal(x.client.profile(), null);
+  assert.equal(x.client.hasSession(), true);
+  assert(x.data.has('zs-auth-session'));
+  const err = await x.client.rpc('cart_reminder_settings', {}).catch(e => e);
+  assert.equal(err.offline, true);
+  assert.equal(err.status, 0);
+  assert.match(err.message, /offline or the connection dropped/);
+  assert(x.data.has('zs-auth-session'));
+  // Back online, the same session is restored
+  online = true;
+  await x.client.initialize();
+  assert.equal(x.client.profile().id, 7);
+});
+test('a timed-out request says so, and a refused refresh still signs out', async () => {
+  const slow = setup(() => { const e = new Error('The operation timed out.'); e.name = 'TimeoutError'; throw e; });
+  slow.data.set('zs-auth-session', JSON.stringify({ access_token:'ok',refresh_token:'r',expires_at:Math.floor(Date.now()/1000)+3600 }));
+  await slow.client.initialize();
+  const err = await slow.client.rpc('cart_reminder_settings', {}).catch(e => e);
+  assert.match(err.message, /too slow and the request timed out/);
+  assert(slow.data.has('zs-auth-session'));
+  const refused = setup(() => answer({ msg:'Invalid refresh token' }, 400));
+  refused.data.set('zs-auth-session', JSON.stringify({ access_token:'old',refresh_token:'bad',expires_at:1 }));
+  await refused.client.initialize();
+  assert.equal(refused.data.has('zs-auth-session'), false);
+});
