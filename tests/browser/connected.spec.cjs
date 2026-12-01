@@ -279,13 +279,8 @@ test('the cart checks a voucher with the server, shows what it takes off, and th
   await page.getByRole('button',{name:'Place order for K50 before delivery',exact:true}).click();
   await expect(page.getByRole('heading',{name:/Order ZS-/})).toBeVisible();
   expect(calls.find(c => c.path.endsWith('/place-order')).body.voucher_code).toBe('TAKE50');
-  // Signing out forgets what the server confirmed for this account
-  await page.evaluate(() => window.ZS.store.set('voucher-server', {code:'TAKE50',amount:50,minSpend:0}));
-  await page.goto('/index.html?demo=0#/account');
-  await page.getByRole('button',{name:'Sign out',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Sign in with a one-time code'})).toBeVisible();
-  expect(await page.evaluate(() => window.ZS.store.get('voucher-server', 'gone'))).toBeNull();
-  await signIn(page);
+  // Voucher answers live only in this tab's memory, never in the browser's storage
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => /voucher-(server|why)/.test(k)))).toEqual([]);
   // Placing the order clears the voucher
   await page.goto('/index.html?demo=0#/product/LIVE1');
   await page.getByRole('button',{name:'Add to cart',exact:true}).click();
@@ -450,16 +445,18 @@ test('a voucher entered before signing in is checked again after, and a rejected
   await expect(page.getByText('TAKE50 applied: K50 off your order.')).toBeVisible();
   expect(calls.filter(c => c.path === '/rest/v1/rpc/voucher_check')).toHaveLength(1);
   // A code the server rejected stays on screen but isn't sent with the order
+  await page.getByLabel('Notes for your order (optional)').fill('Call at the gate');
   await page.getByLabel('Voucher code',{exact:true}).fill('USED1');
   await page.getByRole('button',{name:'Apply',exact:true}).click();
   await expect(page.locator('.voucher ~ .form-status.is-error')).toHaveText('That voucher has been used up.');
+  await expect(page.getByLabel('Notes for your order (optional)')).toHaveValue('Call at the gate');
   await page.getByRole('link',{name:'Review server total',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Review your server total'})).toBeVisible();
-  expect(calls.filter(c => c.path === '/rest/v1/rpc/checkout_quote').pop().body.p.voucher_code).toBe('');
-  // Reloading doesn't ask about a code the server already answered
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/checkout_quote').pop().body.p).toMatchObject({voucher_code:'',notes:'Call at the gate'});
+  // A reload rechecks eligibility for the current session
   await page.reload();
   await expect(page.locator('.voucher ~ .form-status.is-error')).toHaveText('That voucher has been used up.');
-  expect(calls.filter(c => c.path === '/rest/v1/rpc/voucher_check')).toHaveLength(2);
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/voucher_check')).toHaveLength(3);
   expect(errors).toEqual([]);
 });
 
@@ -494,7 +491,7 @@ test('a signed-in seller drafts a listing with the AI helper, checks it, and kee
   await expect(page.locator('#lf-title')).toHaveValue('Big solar lamp');
   await expect(page.locator('#lf-description')).toHaveValue('A rechargeable solar lantern for the home.');
   await expect(page.locator('#lf-tags')).toHaveValue('lamp light');
-  await expect(page.locator('#lf-alt')).toHaveValue('A green solar lantern');
+  await expect(page.locator('#lf-alt')).toHaveValue('');
   await expect(page.locator('#lf-category')).toHaveValue('solar');
   await expect(page.locator('#lf-features')).toHaveValue(['300 lumen', 'Charges by sun or USB'].join(String.fromCharCode(10)));
   await expect(ai.locator('.lf-ai-q')).toContainText('How long does the battery last?');
@@ -502,6 +499,20 @@ test('a signed-in seller drafts a listing with the AI helper, checks it, and kee
   await ai.getByLabel("Replace text I've already written").check();
   await ai.getByRole('button',{name:'Draft my listing'}).click();
   await expect(page.locator('#lf-title')).toHaveValue('Solar lantern, 300 lumen');
+  // Edits made after the request starts survive, even in replace mode.
+  let finishDraft;
+  const draftDelay = new Promise(resolve => { finishDraft = resolve; });
+  const delayedDraft = async route => {
+    await draftDelay;
+    await route.fallback();
+  };
+  await page.route('**/functions/v1/ai-assist', delayedDraft);
+  await ai.getByRole('button',{name:'Draft my listing'}).click();
+  await page.locator('#lf-description').fill('Seller-verified description');
+  finishDraft();
+  await expect(ai.locator('.form-status.is-success')).toContainText('Draft added');
+  await expect(page.locator('#lf-description')).toHaveValue('Seller-verified description');
+  await page.unroute('**/functions/v1/ai-assist', delayedDraft);
   // A limit or failure is shown as it comes
   await page.route('**/functions/v1/ai-assist', route => route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({error:"You've used today's 20 AI drafts. Try again tomorrow."})}));
   await ai.getByRole('button',{name:'Draft my listing'}).click();

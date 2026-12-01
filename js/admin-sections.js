@@ -532,11 +532,11 @@
           '<fieldset class="field"><legend>Support and staff</legend><div class="field-row">' + num('support_reply_hours', 'Hours to reply to a complaint', 'min="1" max="336" step="1"', 'Leave empty if no reply time is promised yet.') + '</div>' +
             tick('staff_mfa_required', 'Staff confirm sign-ins with an authenticator app', 'Strongly recommended: switch off only while setting up') +
             field('ad-set-site_url', 'Site address', '<input id="ad-set-site_url" data-k="site_url" type="url" maxlength="200" required value="' + e(s.site_url || '') + '">', 'Used in email links, starting https:// and ending with /') + '</fieldset>' +
-          '<fieldset class="field"><legend>AI listing helper</legend>' + tick('ai_enabled', 'Sellers can draft listings with AI', 'Uses Claude by Anthropic. Sellers check every draft, and listings are still moderated') +
+          (typeof s.ai_enabled === 'boolean' ? '<fieldset class="field"><legend>AI listing helper</legend>' + tick('ai_enabled', 'Sellers can draft listings with AI', 'Uses Claude by Anthropic. Sellers check every draft, and listings are still moderated') +
             '<div class="field-row">' + num('ai_daily_per_person', 'AI drafts a day for each person', 'min="1" max="200" step="1" required') +
             num('ai_daily_for_shop', 'AI drafts a day for the whole shop', 'min="1" max="10000" step="1" required', 'This caps the daily cost.') + '</div>' +
             (ai ? '<p class="hint">Last 30 days: ' + e(ai.requests) + (Number(ai.requests) === 1 ? ' draft' : ' drafts') + ' (' + e(ai.done) + ' finished) for ' + e(ai.people) + (Number(ai.people) === 1 ? ' person' : ' people') + ', ' +
-              e(Number(ai.input_tokens).toLocaleString('en-US')) + ' input and ' + e(Number(ai.output_tokens).toLocaleString('en-US')) + ' output tokens.</p>' : '') + '</fieldset>',
+              e(Number(ai.input_tokens).toLocaleString('en-US')) + ' input and ' + e(Number(ai.output_tokens).toLocaleString('en-US')) + ' output tokens.</p>' : '') + '</fieldset>' : ''),
           '<button class="btn btn--primary" type="submit">Save settings</button>'));
       var f = A.$('#ad-settings');
       f.addEventListener('submit', function (ev) {

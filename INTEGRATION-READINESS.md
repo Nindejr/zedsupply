@@ -96,7 +96,7 @@ Migration **032** is applied to the hosted project. It adds:
 Migration **034** (the AI listing helper) is ready to apply; it isn't on the hosted project yet. It adds:
 - **The AI listing helper.** On the seller's listing form, "Draft my listing" sends the seller's notes and up to three of their photos to the `ai-assist` function. That function asks Claude Opus 5.5 for a draft, and the form fills the empty fields; the seller can choose to replace what they've written. The draft also lists questions for the seller to check before saving. Listings are still moderated as before.
 - **Who can use it.** Only store members and staff, and only once the shop is connected and they are signed in.
-- **Limits.** In Settings the owner can switch it off and set daily limits per person (default 20) and for the shop (default 300). Each request is logged with its token counts, but not the notes or photos. Finance and the owner see 30-day use in Settings.
+- **Limits.** In Settings the owner can switch it off, see 30-day usage and set daily limits per person (default 20) and for the shop (default 300). Each request is logged with its token counts, but not the notes or photos. The usage API also permits Finance staff.
 - **Privacy.** The privacy policy names Anthropic and says what is sent.
 
 To switch it on:
@@ -108,6 +108,7 @@ Migration **033** is applied to the hosted project, and `daily-jobs` and `send-n
 - **Off until the buyer switches them on.** A signed-in buyer turns them on in My Account and chooses WhatsApp or email.
 - **The cart is kept only while they're on.** The site then saves a copy of the cart (products and quantities) after each change. Switching reminders off deletes it.
 - **One reminder per cart.** `daily-jobs` queues it when a cart has sat unchanged for a day. There's no reminder after an order, for a cart over a week old, or when nothing in it can be bought, and never more than once a week.
+- **Before sending.** The updated `send-notifications` checks that the queued reminder still applies to the buyer's cart and contact preference. Redeploy `send-notifications` to activate this check.
 - **Templates.** The email goes out once the email secrets are set. WhatsApp needs a `cart_reminder` template approved first (see `supabase/functions/README.md`). Until then, WhatsApp reminders wait in the queue like other messages.
 
 - **Second sign-in step.** Staff sign in with the email code, then an authenticator app code

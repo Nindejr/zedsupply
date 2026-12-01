@@ -238,21 +238,33 @@
         };
 
         // Fill the form from an AI draft: empty fields only, unless the seller asked to replace
-        var applyDraft = function (d, replace) {
+        var applyDraft = function (d, replace, original, primaryPhoto) {
           collect();
-          var put = function (sel, val) { var el = $(sel); if (el && val && (replace || !el.value.trim())) el.value = val; };
-          put('#lf-title', d.title); put('#lf-description', d.description); put('#lf-tags', (d.tags || []).join(' ')); put('#lf-alt', d.alt);
+          var canFill = function (current, before) { return current === before && (replace || !current.trim()); };
+          var put = function (key, val) {
+            var el = $('#lf-' + key);
+            if (val && canFill(el.value, original[key])) el.value = val;
+          };
+          put('title', d.title); put('description', d.description); put('tags', (d.tags || []).join(' ').slice(0, 200).trim());
+          if (primaryPhoto && dr.image === primaryPhoto) put('alt', d.alt);
           var cat = $('#lf-category');
-          if (d.department_id && (replace || !cat.value) && cat.querySelector('option[value="' + d.department_id + '"]')) {
+          if (d.department_id && d.department_id !== cat.value && canFill(cat.value, original.category) &&
+              Array.from(cat.options).some(function (option) { return option.value === d.department_id; })) {
             cat.value = d.department_id; cat.dispatchEvent(new Event('change', { bubbles: true }));
           }
           collect();
-          if ((d.features || []).length && (replace || !(dr.attributes.features || []).length)) { dr.attributes.features = d.features.slice(); enabledFields.features = true; redraw(); }
+          if ((d.features || []).length && canFill((dr.attributes.features || []).join('\n'), original.features)) {
+            dr.attributes.features = d.features.slice(); enabledFields.features = true; redraw();
+          }
         };
         var aiGo = $('#lf-ai-go');
         if (aiGo) aiGo.addEventListener('click', function () {
-          var out = $('#lf-ai-out'), notes = $('#lf-ai-notes').value.trim(), saver = document.documentElement.classList.contains('data-saver');
+          var out = $('#lf-ai-out'), notes = $('#lf-ai-notes').value.trim();
+          var saver = document.documentElement.classList.contains('data-saver') || !!(navigator.connection && navigator.connection.saveData);
           collect();
+          var original = { title: dr.title, description: dr.description, tags: dr.tags, alt: dr.alt, category: dr.category, features: (dr.attributes.features || []).join('\n') };
+          var replace = $('#lf-ai-replace').checked;
+          var primaryPhoto = !saver && /^data:image\/(jpeg|png|webp);base64,/.test(dr.image || '') ? dr.image : '';
           // Up to three of the seller's own photos; none while Data saver is on
           var photos = saver ? [] : [dr.image].concat((dr.images || []).map(function (im) { return im.src; })).filter(function (src) { return /^data:image\/(jpeg|png|webp);base64,/.test(src || ''); }).slice(0, 3)
             .map(function (src) { var m = /^data:(image\/[a-z]+);base64,(.*)$/.exec(src); return { media_type: m[1], data: m[2] }; });
@@ -261,14 +273,14 @@
           out.innerHTML = '<p class="form-status">Writing a draft' + (photos.length ? ' from your notes and ' + photos.length + (photos.length === 1 ? ' photo' : ' photos') : ' from your notes') + '. This can take up to a minute…</p>';
           window.ZSAI.draftListing({ title: dr.title.trim(), notes: notes, images: photos }).then(function (d) {
             if (!form.isConnected) return;
-            applyDraft(d, $('#lf-ai-replace').checked);
+            applyDraft(d, replace, original, primaryPhoto);
             out = $('#lf-ai-out');
             out.innerHTML = '<p class="form-status is-success">Draft added. Read it through and correct anything that isn\'t right before you save.' + (saver ? ' Photos weren\'t sent because Data saver is on.' : '') + '</p>' +
               ((d.questions || []).length ? '<p class="lf-label">Check before saving:</p><ul class="lf-ai-q">' + d.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '');
-          }, function (err) {
+          }).catch(function (err) {
             if (!form.isConnected) return;
             $('#lf-ai-out').innerHTML = '<p class="form-status is-error" role="alert">' + esc(err.message) + '</p>';
-          }).then(function () { var b = $('#lf-ai-go'); if (b) b.disabled = false; });
+          }).finally(function () { aiGo.disabled = false; });
         });
 
         form.addEventListener('change', function (e) {

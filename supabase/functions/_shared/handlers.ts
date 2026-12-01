@@ -220,6 +220,27 @@ export const EMAILS: Record<string, (p: Json, site: string) => { subject: string
   }
 };
 
+// Reminders can sit in the outbox while a buyer changes their mind, edits their cart or orders.
+async function reminderStillDue(deps: Deps, n: Json): Promise<boolean> {
+  if (n.template !== 'cart_reminder') return true;
+  const [result] = await deps.sql(`
+    WITH due AS (
+      SELECT 1 FROM notifications n JOIN cart_reminders c ON c.user_id = n.user_id
+      JOIN users u ON u.id = c.user_id
+      WHERE n.id = $1 AND n.claim_token = $2 AND n.status = 'processing'
+        AND c.channel = n.channel AND c.reminded_at = n.created_at
+        AND n.to_address = CASE c.channel WHEN 'email' THEN u.email ELSE u.phone END
+        AND c.cart_updated_at >= now() - interval '7 days'
+        AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = c.user_id AND o.created_at >= c.cart_updated_at)
+    ), skipped AS (
+      UPDATE notifications SET status = 'skipped', last_error = 'Cart reminder is no longer due',
+        claimed_at = NULL, claim_token = NULL
+      WHERE id = $1 AND claim_token = $2 AND status = 'processing' AND NOT EXISTS (SELECT 1 FROM due)
+    )
+    SELECT EXISTS (SELECT 1 FROM due) AS due`, [n.id, n.claim_token]);
+  return result?.due === true;
+}
+
 async function sendEmails(deps: Deps): Promise<{ sent: number; tried: number } | null> {
   const key = deps.env('EMAIL_API_KEY'), from = deps.env('EMAIL_FROM');
   const url = deps.env('EMAIL_API_URL') || 'https://api.resend.com/emails';
@@ -228,6 +249,7 @@ async function sendEmails(deps: Deps): Promise<{ sent: number; tried: number } |
   const batch = await deps.sql('SELECT * FROM app.claim_notifications($1)', ['email']);
   let sent = 0;
   for (const n of batch) {
+    if (!await reminderStillDue(deps, n)) continue;
     const build = EMAILS[String(n.template)];
     if (!build) { await deps.sql(`UPDATE notifications SET status = 'skipped', last_error = 'No email template', claimed_at = NULL, claim_token = NULL WHERE id = $1 AND claim_token = $2 AND status = 'processing'`, [n.id, n.claim_token]); continue; }
     const mail = build(n.payload as Json, site);
@@ -254,6 +276,7 @@ export async function sendNotifications(req: Request, deps: Deps): Promise<Respo
   const batch = await deps.sql('SELECT * FROM app.claim_notifications()', []);
   let sent = 0;
   for (const n of batch) {
+    if (!await reminderStillDue(deps, n)) continue;
     const params = TEMPLATES[String(n.template)];
     if (!params) { await deps.sql(`UPDATE notifications SET status = 'skipped', last_error = 'No template', claimed_at = NULL, claim_token = NULL WHERE id = $1 AND claim_token = $2 AND status = 'processing'`, [n.id, n.claim_token]); continue; }
     let res: Response;
@@ -490,7 +513,7 @@ export async function aiAssist(req: Request, deps: Deps): Promise<Response> {
   const finish = (status: string, usage?: Json, model?: unknown) => deps.sql('SELECT app.ai_finish($1, $2, $3, $4, $5)',
     [requestId, status, String(model || AI_MODEL), Number(usage?.input_tokens) || 0, Number(usage?.output_tokens) || 0]).catch(() => {});
   const ids = departments.map(d => String(d.id));
-  const text = (title ? `Product name so far: ${title}\n` : '') + (notes ? `Seller's notes:\n${notes}\n` : 'The seller gave no notes; work from the photos.\n') +
+  const text = (title ? `Product name so far: ${title}\n` : '') + (notes ? `Seller's notes:\n${notes}\n` : 'The seller gave no notes.\n') +
     `\nDepartments (id: name):\n${departments.map(d => `${d.id}: ${d.name}`).join('\n')}`;
   const params: Json = {
     model: AI_MODEL, max_tokens: 8000,
@@ -520,7 +543,7 @@ export async function aiAssist(req: Request, deps: Deps): Promise<Response> {
   const block = (Array.isArray(res.content) ? res.content as Json[] : []).find(b => b.type === 'text');
   let draft: Json | null = null;
   try { draft = res.stop_reason === 'end_turn' && block ? JSON.parse(String(block.text)) as Json : null; } catch { draft = null; }
-  if (!draft || typeof draft !== 'object') {
+  if (!draft || typeof draft !== 'object' || Array.isArray(draft) || typeof draft.title !== 'string' || !draft.title.trim()) {
     await finish('failed', usage, res.model);
     return reply(502, { error: 'The AI helper couldn\'t write a draft just now. Try again, or write it yourself.' }, h);
   }
@@ -528,6 +551,6 @@ export async function aiAssist(req: Request, deps: Deps): Promise<Response> {
   return reply(200, { draft: {
     title: clip(draft.title, 120).trim(), description: clip(draft.description, 2000).trim(),
     features: clipList(draft.features, 6, 160), department_id: ids.includes(String(draft.department_id)) ? String(draft.department_id) : '',
-    tags: clipList(draft.tags, 8, 30), alt: clip(draft.alt, 160).trim(), questions: clipList(draft.questions, 5, 200)
+    tags: clipList(draft.tags, 8, 30), alt: images.length ? clip(draft.alt, 160).trim() : '', questions: clipList(draft.questions, 5, 200)
   }, model: res.model }, h);
 }

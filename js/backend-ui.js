@@ -18,9 +18,7 @@
       Z().bindBusinessForm(function (b) {
         return B.rpc('set_business_details', { business: b ? b.name : null, tpin: b ? b.tpin || null : null, address: b ? b.address || null : null }).then(function () { return B.identity(); });
       });
-      document.getElementById('secure-signout').onclick = async function () { this.disabled = true; try { await B.signOut(); } catch (e) { /* local tokens are cleared even when logout is unavailable */ } ready = {}; remindOn = null;
-        // A voucher the server confirmed for this account isn't carried over to the next one
-        Z().store.set('voucher-server', null); Z().store.set('voucher-why', ''); Z().refreshCounts(); Z().route(); };
+      document.getElementById('secure-signout').onclick = async function () { this.disabled = true; clearTimeout(cartTimer); cartTimer = null; try { await B.signOut(); } catch (e) { /* local tokens are cleared even when logout is unavailable */ } ready = {}; remindOn = null; Z().refreshCounts(); Z().route(); };
       return;
     }
     show('<div class="duo"><form class="form form--card" id="secure-signin"><h2>Sign in with a one-time code</h2><p>We send a code to your email. Your session stays in this tab until you sign out or close it.</p>' +
@@ -38,8 +36,7 @@
     });
     bind('secure-verify', async function () {
       await B.verifyCode(email, document.getElementById('secure-code').value.trim());
-      // A voucher answer from before signing in (e.g. "Sign in to use a voucher") is asked again
-      Z().store.set('voucher-server', null); Z().store.set('voucher-why', '');
+      // The cart's voucher answers are tied to the account, so they're asked again after this
       Z().refreshCounts(); Z().route();
     });
   }
@@ -95,6 +92,8 @@
   };
   // The cart asks the server about every voucher code: whether this buyer
   // can use it, and what it takes off. The order is checked again when it's placed.
+  ext.hooks.voucherAccount = function () { return active() ? B.profile() : null; };
+  ext.hooks.invalidateCheckoutQuote = function () { navigation++; };
   ext.hooks.voucherCheck = function (code, done) {
     if (!active()) return;
     if (!B.profile()) { setTimeout(function () { done({ reason: 'Sign in to use a voucher.' }); }); return true; }
@@ -304,22 +303,39 @@
   // ---------- Cart reminders (opt-in) ----------
   // Off unless the buyer switches them on here. Only while they're on does the cart go to the
   // server, after each change, so the daily job can send one reminder for a cart left a day.
-  var remindOn = null, cartTimer = null;
+  var reminderProfile = null, remindOn = null, cartTimer = null;
+  function syncReminderProfile() {
+    var profile = B.profile();
+    if (profile !== reminderProfile) {
+      reminderProfile = profile;
+      remindOn = null;
+      clearTimeout(cartTimer);
+      cartTimer = null;
+    }
+    return profile;
+  }
   function cartPayload(lines) { return (lines || []).map(function (l) { return { product_id: l.id, quantity: Number(l.qty) || 1 }; }); }
   function saveCartNow(lines) { return B.rpc('save_cart', { items: cartPayload(lines) }).catch(function () { /* the next change tries again */ }); }
   ext.hooks.cartChanged = function (lines) {
-    if (!active() || !B.profile() || remindOn === false) return;
+    if (!active()) return;
+    var profile = syncReminderProfile();
+    if (!profile || remindOn === false) return;
     clearTimeout(cartTimer);
-    cartTimer = setTimeout(function () {
-      (remindOn === null ? B.rpc('cart_reminder_settings', {}).then(function (s) { remindOn = !!s.on; }, function () { remindOn = false; }) : Promise.resolve()).then(function () {
-        if (remindOn && B.profile()) saveCartNow(lines);
-      });
+    var timer = setTimeout(async function () {
+      if (B.profile() !== profile) return;
+      try {
+        var settings = remindOn === null ? await B.rpc('cart_reminder_settings', {}) : null;
+        if (cartTimer !== timer || B.profile() !== profile) return;
+        if (settings && remindOn === null) remindOn = !!settings.on;
+        if (remindOn) await saveCartNow(lines);
+      } catch (e) { /* the next cart change retries the preference lookup */ }
     }, 1500);
+    cartTimer = timer;
   };
   function cartReminders() {
+    var profile = syncReminderProfile(), box = document.getElementById('cart-reminders');
     B.rpc('cart_reminder_settings', {}).then(function (s) {
-      var box = document.getElementById('cart-reminders');
-      if (!box) return;
+      if (!box.isConnected || B.profile() !== profile) return;
       remindOn = !!s.on;
       var opt = function (v, label, ok, why) { return '<div class="check"><input type="radio" name="cr-channel" id="cr-' + v + '" value="' + v + '"' + (s.channel === v || (!s.channel && ok && (v === 'email' || !s.can_email)) ? ' checked' : '') + (ok ? '' : ' disabled') + '><label for="cr-' + v + '">' + label + (ok ? '' : ' <small>' + why + '</small>') + '</label></div>'; };
       box.innerHTML = '<section class="card"><h2>Cart reminders</h2><form class="form" id="cart-remind-form">' +
@@ -333,6 +349,7 @@
         var picked = form.querySelector('[name="cr-channel"]:checked'), status = form.querySelector('[role="status"]');
         if (on.checked && !picked) throw new Error('Choose WhatsApp or email.');
         var r = await B.rpc('set_cart_reminders', { turn_on: on.checked, p_channel: on.checked ? picked.value : null });
+        if (B.profile() !== profile) return;
         remindOn = !!r.on;
         if (remindOn) await saveCartNow(Z().cart());
         status.classList.remove('is-error');

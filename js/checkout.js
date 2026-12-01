@@ -31,7 +31,7 @@
     var waUrl = K.waUrl, weightText = K.weightText, wishedIn = K.wishedIn, zoneFor = K.zoneFor;
     var shipScope = 'town', shipChoice = '';   // this cart's courier choice; kept in memory only
     var payChoice = '';   // the customer's preferred method for this cart; kept in memory only
-    var voucherChecking = '';   // the code the server is checking now, if any
+    var voucherCheck = null;
 
     // What a voucher takes off, rounded to the kwacha as the server does: a percentage (with an
     // optional cap) or a kwacha amount, once the items reach the minimum spend
@@ -45,23 +45,24 @@
     function voucherFor(code) {
       if (!code) return null;
       var listed = (D.vouchers || []).filter(function (x) { return x.code === code; })[0];
-      if (listed && !secureMode()) return listed;
-      var checked = store.get('voucher-server', null);
-      return checked && checked.code === code ? checked : null;
+      if (!secureMode()) return listed || null;
+      var check = currentVoucherCheck(code);
+      return check && check.voucher;
     }
-    // Connected: ask the server whether this buyer can use the code. Returns true when the
-    // question was sent; the cart is drawn again with the answer. Every answer leaves either a
-    // confirmed voucher or a reason, so a stored code is never asked about twice in a row.
+    function currentVoucherCheck(code) {
+      return voucherCheck && voucherCheck.code === code && voucherCheck.account === ext('voucherAccount') ? voucherCheck : null;
+    }
+    // Keep account-specific answers in this tab and discard responses superseded by Apply.
     function recheckVoucher(code) {
-      var sent = ext('voucherCheck', code, function (r) {
-        if (store.get('voucher', '') !== code) return;
-        voucherChecking = '';
-        store.set('voucher-server', r.voucher || null);
-        store.set('voucher-why', r.voucher ? '' : r.reason || 'That voucher code isn\'t valid.');
-        if (location.hash.indexOf('#/cart') === 0) views.cart();
-      });
-      voucherChecking = sent ? code : '';
-      return !!sent;
+      var check = { code: code, account: ext('voucherAccount'), pending: true };
+      voucherCheck = check;
+      if (!ext('voucherCheck', code, function (r) {
+        if (currentVoucherCheck(store.get('voucher', '')) !== check) return;
+        check.pending = false;
+        check.voucher = r.voucher || null;
+        check.reason = r.reason;
+        if (check.update) check.update();
+      })) voucherCheck = null;
     }
     function voucherAbout(v) {
       if (v.label) return v.label;
@@ -162,14 +163,27 @@
           return;
         }
         var voucher = store.get('voucher', '');
+        if (voucher && secureMode() && !currentVoucherCheck(voucher)) recheckVoucher(voucher);
+        var check = currentVoucherCheck(voucher);
         var sub = 0, save = 0, items = [];
         lines.forEach(function (l) { var p = product(l.id), qty = ZP.fitQty(p, l.qty), lq = lineQuote(p, l.opt, qty), pr = lq.pr; sub += lq.q.each * qty; if (pr.was && !lq.q.commit) save += (pr.was - pr.now) * qty; items.push({ p: p, pr: pr, qty: qty, each: lq.q.each, commit: lq.q.commit, bulk: lq.q.bulk, key: lineKey(l), label: ZP.describe(p, l.opt), sku: lq.v ? lq.v.sku : "", opt: l.opt }); });
-        var v = voucherFor(voucher);
-        var vOff = voucherOff(v, sub);
-        var total = sub - vOff;
-        // VAT is usually inside the price (shown as "Includes VAT"); if settings add it on top, the total grows
-        var vat = vatFor(items, total);
-        if (VAT.included === false) total += vat;
+        var v, vOff, total, vat;
+        var priceWithVoucher = function () {
+          v = voucherFor(voucher);
+          vOff = voucherOff(v, sub);
+          total = sub - vOff;
+          vat = vatFor(items, total);
+          if (VAT.included === false) total += vat;
+        };
+        priceWithVoucher();
+        var voucherStatus = function () {
+          if (check && check.pending) return ['form-status', 'Checking ' + esc(voucher) + '…'];
+          if (voucher && !v) return ['form-status is-error', esc((check && check.reason) || 'That voucher code isn\'t valid.')];
+          if (v && vOff) return ['form-status is-success', esc(v.code) + ' applied: ' + esc(voucherAbout(v)) + '. <button class="link-btn" type="button" id="voucher-remove">Remove</button>'];
+          if (v && sub < v.minSpend) return ['form-status is-error', esc(v.code) + ' needs a minimum spend of ' + kwacha(v.minSpend) + '.'];
+          return ['form-status', ''];
+        };
+        var status = voucherStatus();
         var book = addressesOn() ? addresses() : [];
         var days = DELIVERY.enabled ? deliveryDays() : [];
         var units = items.reduce(function (n, it) { return n + it.qty; }, 0), unitsText = units + (units === 1 ? ' item' : ' items');
@@ -248,10 +262,7 @@
             step(2, 'Payment',
               payChoiceHTML() + ext('checkoutPayment', total) +
               '<form class="voucher" id="voucher-form"><label for="voucher" class="visually-hidden">Voucher code</label><input id="voucher" placeholder="Voucher code" value="' + esc(voucher) + '" autocapitalize="characters"><button class="btn btn--secondary btn--sm" type="submit">Apply</button></form>' +
-              (voucher && voucherChecking === voucher ? '<p class="form-status" role="status">Checking ' + esc(voucher) + '…</p>' :
-                voucher && !v ? '<p class="form-status is-error">' + esc(store.get('voucher-why', '') || 'That voucher code isn\'t valid.') + '</p>' : '') +
-              (v && vOff ? '<p class="form-status is-success">' + esc(v.code) + ' applied: ' + esc(voucherAbout(v)) + '. <button class="link-btn" type="button" id="voucher-remove">Remove</button></p>' : '') +
-              (v && !vOff ? '<p class="form-status is-error">' + esc(v.code) + ' needs a minimum spend of ' + kwacha(v.minSpend) + '.</p>' : '')) +
+              '<p id="voucher-status" role="status" class="' + status[0] + '">' + status[1] + '</p>') +
             step(3, 'Review and place your order',
               '<div id="co-totals" aria-live="polite"></div>' +
               (secureMode() ? '<div class="field"><label for="co-phone">Recipient phone (+260…)</label><input id="co-phone" type="tel" autocomplete="tel" required value="' + esc(u.phone || '') + '"></div>' : '') +
@@ -399,7 +410,7 @@
         };
         // data-wa-message lets refreshLoc() update the link when the delivery location changes
         var syncCo = function () { var m = buildMsg(); co.setAttribute('data-wa-message', m); co.href = waUrl(m); };
-        ext('checkoutReady', { sync: function () { syncCo(); }, total: total, payChoice: function () { return payChoice; }, ref: ref });
+        ext('checkoutReady', { sync: function () { syncCo(); }, get total() { return total; }, payChoice: function () { return payChoice; }, ref: ref });
         ['co-name', 'co-note', 'co-biz-name', 'co-biz-tpin', 'co-biz-addr'].forEach(function (id) { $('#' + id).addEventListener('input', syncCo); });
         $('#co-biz').addEventListener('change', function () { $('#co-biz-box').hidden = !this.checked; if (this.checked) $('#co-biz-name').focus(); syncCo(); });
         $('#co-name').addEventListener('input', function () { if (this.value.trim()) { $('#co-name-err').hidden = true; this.removeAttribute('aria-invalid'); } });
@@ -470,6 +481,7 @@
         });
         syncCo();
         var checkReady = function () {
+          if (check && check.pending) { toast('Wait for the voucher check to finish.', 'error'); return false; }
           var reserved = {}, unavailable = items.some(function (it) {
             if (!ZP.hasOptions(it.p)) return false;
             var current = variantOf(it.p, it.opt);
@@ -532,7 +544,7 @@
           noteBought(items.map(function (it) { return it.p.id; }));
           store.set('orders', list);
           setCart([]);
-          store.set('voucher', ''); store.set('voucher-server', null); store.set('voucher-why', '');
+          store.set('voucher', '');
           setTimeout(function () { location.hash = '#/order/' + ref + '?placed=1'; }, 400);
         });
         $$('[data-cart-qty]', view).forEach(function (inp) {
@@ -549,18 +561,38 @@
           });
           inp.addEventListener('input', function (e) { if (e.isTrusted === false) inp.dispatchEvent(new Event('change')); });
         });
+        var statusEl = $('#voucher-status');
+        var updateVoucher = function () {
+          if (!statusEl.isConnected) return;
+          priceWithVoucher();
+          var message = voucherStatus();
+          statusEl.className = message[0];
+          statusEl.innerHTML = message[1];
+          if (secureMode()) {
+            ext('invalidateCheckoutQuote');
+            $('#server-checkout-review').innerHTML = '';
+          }
+          renderDelivery();
+          syncCo();
+        };
+        var setVoucher = function (code) {
+          store.set('voucher', code);
+          voucher = code;
+          $('#voucher').value = code;
+          voucherCheck = null;
+          if (code && secureMode()) recheckVoucher(code);
+          check = currentVoucherCheck(code);
+          if (check) check.update = updateVoucher;
+          updateVoucher();
+        };
+        if (check) check.update = updateVoucher;
         $('#voucher-form').addEventListener('submit', function (e) {
           e.preventDefault();
-          var code = $('#voucher').value.trim().toUpperCase();
-          store.set('voucher', code); store.set('voucher-server', null); store.set('voucher-why', '');
-          // Connected: every code needs the server's current eligibility and discount.
-          if (code && !voucherFor(code)) recheckVoucher(code);
-          views.cart();
+          setVoucher($('#voucher').value.trim().toUpperCase());
         });
-        // A stored code the server hasn't answered for (after a reload or signing in) is checked now
-        if (voucher && !voucherFor(voucher) && !voucherChecking && !store.get('voucher-why', '') && recheckVoucher(voucher)) views.cart();
-        var vRemove = $('#voucher-remove');
-        if (vRemove) vRemove.addEventListener('click', function () { store.set('voucher', ''); store.set('voucher-server', null); store.set('voucher-why', ''); views.cart(); });
+        statusEl.addEventListener('click', function (e) {
+          if (e.target.id === 'voucher-remove') { setVoucher(''); $('#voucher').focus(); }
+        });
         bindSaved();
       }
     };

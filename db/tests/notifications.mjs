@@ -44,6 +44,20 @@ try {
   await assert.rejects(a.query('SELECT * FROM app.claim_notifications()'), { code: '42501' });
   await a.query('RESET ROLE');
   console.log('PASS notification overlap, lease recovery, attempt limit and restricted execution');
+  await a.query('BEGIN');
+  try {
+    const { rows: [buyer] } = await a.query("INSERT INTO users (name, phone) VALUES ('Reminder test', '+260970000099') RETURNING id");
+    const { rows: [reminder] } = await a.query(`INSERT INTO notifications (user_id, to_address, template, payload)
+      VALUES ($1, '+260970000099', 'cart_reminder', '{"title":"Lamp"}') RETURNING id`, [buyer.id]);
+    await a.query(`INSERT INTO cart_reminders (user_id, channel, cart_updated_at, reminded_at)
+      VALUES ($1, 'whatsapp', now() - interval '25 hours', now())`, [buyer.id]);
+    assert.equal((await (await sendNotifications(req(), deps(a))).json()).sent, 1);
+    await a.query("UPDATE notifications SET status = 'queued' WHERE id = $1", [reminder.id]);
+    await a.query('DELETE FROM cart_reminders WHERE user_id = $1', [buyer.id]);
+    assert.equal((await (await sendNotifications(req(), deps(a))).json()).sent, 0);
+    assert.equal((await a.query('SELECT status FROM notifications WHERE id = $1', [reminder.id])).rows[0].status, 'skipped');
+    console.log('PASS cart reminder checks eligibility again before delivery');
+  } finally { await a.query('ROLLBACK'); }
 } finally {
   await a.query('RESET ROLE');
   if (ids.length) await a.query('DELETE FROM notifications WHERE id = ANY($1::bigint[])', [ids]);
