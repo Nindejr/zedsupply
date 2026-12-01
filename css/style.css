@@ -2026,3 +2026,11 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .wish-tag--cart { background: #E4F0FF; color: #0A2A66; }
 .wish-tag--bought { background: #E6F4DF; color: #1A6B0E; }
 @media (prefers-color-scheme: dark) { .wish-tag--cart { background: #16285A; color: #CFE3FF; } .wish-tag--bought { background: #173A12; color: #B6EFA0; } }
+
+/* AI listing helper on the seller's listing form: a glassy panel with the gold edge used elsewhere */
+.lf-ai { position: relative; margin: 0 0 1.1rem; padding: 1rem 1.1rem; border-radius: var(--radius); border: 1px solid var(--glass-border); background: linear-gradient(135deg, rgb(245 197 66 / 0.13), transparent 55%), var(--color-surface); box-shadow: var(--glass-shadow); }
+.lf-ai::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 2px; border-radius: 2px; background: var(--gold-gloss); }
+.lf-ai h3 { margin: 0 0 0.35rem; }
+.lf-ai .btn { margin-top: 0.5rem; }
+.lf-ai-q { margin: 0.25rem 0 0.6rem; padding-left: 1.2rem; }
+.lf-ai-q li { max-width: none; }

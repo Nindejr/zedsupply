@@ -1,7 +1,7 @@
 # Connected marketplace implementation and activation
 
 Updated 7 November 2026. Integrations were built while live activation stays disabled
-(`settings.api.enabled: false`). The hosted project has migrations **001–033** applied and the
+(`settings.api.enabled: false`). The hosted project has migrations **001–033** applied (034 is ready to apply) and the
 server functions deployed; the website still orders through WhatsApp until the staging
 rehearsal below passes and the owner approves activation. Follow the `supabase/migrations`
 folder (every file, in name order) and `npm run check:launch`, not a fixed range in this note.
@@ -92,6 +92,17 @@ Migration **032** is applied to the hosted project. It adds:
 - **Vouchers in the admin panel.** The catalogue role creates and changes vouchers, and finance can see how each is used. A voucher takes off either a percentage, optionally capped, or a whole-kwacha amount, with a minimum spend and dates. It can be limited to a number of uses in total and per buyer, counted by account or by phone number for guests. Uses come only from orders that weren't cancelled. The voucher row is locked while an order uses it, so two orders can't both take its last use.
 - **Voucher check in the cart.** In connected mode the cart asks `voucher_check` what a code takes off. It checks one exact code, for signed-in buyers only, so codes can't be listed. The order is checked again when it's placed.
 - **Sales on the Dashboard.** Finance and operations see sales by day for 7, 30 or 90 days, with a table and a CSV, plus the best-selling products, departments and payment methods.
+
+Migration **034** (the AI listing helper) is ready to apply; it isn't on the hosted project yet. It adds:
+- **The AI listing helper.** On the seller's listing form, "Draft my listing" sends the seller's notes and up to three of their photos to the `ai-assist` function. That function asks Claude Opus 5.5 for a draft, and the form fills the empty fields; the seller can choose to replace what they've written. The draft also lists questions for the seller to check before saving. Listings are still moderated as before.
+- **Who can use it.** Only store members and staff, and only once the shop is connected and they are signed in.
+- **Limits.** In Settings the owner can switch it off and set daily limits per person (default 20) and for the shop (default 300). Each request is logged with its token counts, but not the notes or photos. Finance and the owner see 30-day use in Settings.
+- **Privacy.** The privacy policy names Anthropic and says what is sent.
+
+To switch it on:
+1. Create an API key at console.anthropic.com, and set a monthly spend limit there.
+2. In your own terminal, run `npx.cmd supabase secrets set ANTHROPIC_API_KEY=<the key>`. Don't paste the key in chat or commit it.
+3. Apply migration 034, then deploy `ai-assist`.
 
 Migration **033** is applied to the hosted project, and `daily-jobs` and `send-notifications` are redeployed with it. It adds **cart reminders**, which are opt-in:
 - **Off until the buyer switches them on.** A signed-in buyer turns them on in My Account and chooses WhatsApp or email.

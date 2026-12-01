@@ -517,9 +517,9 @@
 
   // ---------- Shop settings (owner) ----------
   section('settings', { title: 'Settings', roles: ['owner'], render: function (arg, q, mine) {
-    return A.read('shop_settings?select=*&limit=1').then(function (rows) {
+    return Promise.all([A.read('shop_settings?select=*&limit=1'), A.rpc('staff_ai_usage', { p_days: 30 }).catch(function () { return null; })]).then(function (both) {
       if (stale(mine)) return;
-      var s = rows[0] || {};
+      var s = both[0][0] || {}, ai = both[1];
       var num = function (k, label, attrs, hint) { return field('ad-set-' + k, label, '<input id="ad-set-' + k + '" data-k="' + k + '" type="number" ' + attrs + ' value="' + e(s[k] == null ? '' : s[k]) + '">', hint); };
       var tick = function (k, label, hint) { return '<div class="check"><input type="checkbox" id="ad-set-' + k + '" data-k="' + k + '"' + (s[k] ? ' checked' : '') + '><label for="ad-set-' + k + '">' + label + (hint ? ' <small>' + hint + '</small>' : '') + '</label></div>'; };
       A.show('Settings', '<p>How the shop charges and pays. Each change is logged with what it was before. Delivery prices have their own section.</p>' +
@@ -531,7 +531,12 @@
             tick('layby_enabled', 'Lay-by is available') + '<div class="field-row">' + num('layby_deposit_pct', 'Lay-by deposit (%)', 'min="5" max="90" step="1" required') + num('layby_weeks', 'Weeks to finish paying', 'min="1" max="26" step="1" required') + '</div></fieldset>' +
           '<fieldset class="field"><legend>Support and staff</legend><div class="field-row">' + num('support_reply_hours', 'Hours to reply to a complaint', 'min="1" max="336" step="1"', 'Leave empty if no reply time is promised yet.') + '</div>' +
             tick('staff_mfa_required', 'Staff confirm sign-ins with an authenticator app', 'Strongly recommended: switch off only while setting up') +
-            field('ad-set-site_url', 'Site address', '<input id="ad-set-site_url" data-k="site_url" type="url" maxlength="200" required value="' + e(s.site_url || '') + '">', 'Used in email links, starting https:// and ending with /') + '</fieldset>',
+            field('ad-set-site_url', 'Site address', '<input id="ad-set-site_url" data-k="site_url" type="url" maxlength="200" required value="' + e(s.site_url || '') + '">', 'Used in email links, starting https:// and ending with /') + '</fieldset>' +
+          '<fieldset class="field"><legend>AI listing helper</legend>' + tick('ai_enabled', 'Sellers can draft listings with AI', 'Uses Claude by Anthropic. Sellers check every draft, and listings are still moderated') +
+            '<div class="field-row">' + num('ai_daily_per_person', 'AI drafts a day for each person', 'min="1" max="200" step="1" required') +
+            num('ai_daily_for_shop', 'AI drafts a day for the whole shop', 'min="1" max="10000" step="1" required', 'This caps the daily cost.') + '</div>' +
+            (ai ? '<p class="hint">Last 30 days: ' + e(ai.requests) + (Number(ai.requests) === 1 ? ' draft' : ' drafts') + ' (' + e(ai.done) + ' finished) for ' + e(ai.people) + (Number(ai.people) === 1 ? ' person' : ' people') + ', ' +
+              e(Number(ai.input_tokens).toLocaleString('en-US')) + ' input and ' + e(Number(ai.output_tokens).toLocaleString('en-US')) + ' output tokens.</p>' : '') + '</fieldset>',
           '<button class="btn btn--primary" type="submit">Save settings</button>'));
       var f = A.$('#ad-settings');
       f.addEventListener('submit', function (ev) {

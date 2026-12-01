@@ -36,7 +36,12 @@
       form.querySelector('[role="status"]').textContent = 'If delivery is available, your code is on its way. Check your inbox and spam folder.';
       document.getElementById('secure-verify').hidden = false; document.getElementById('secure-code').focus();
     });
-    bind('secure-verify', async function () { await B.verifyCode(email, document.getElementById('secure-code').value.trim()); Z().refreshCounts(); Z().route(); });
+    bind('secure-verify', async function () {
+      await B.verifyCode(email, document.getElementById('secure-code').value.trim());
+      // A voucher answer from before signing in (e.g. "Sign in to use a voucher") is asked again
+      Z().store.set('voucher-server', null); Z().store.set('voucher-why', '');
+      Z().refreshCounts(); Z().route();
+    });
   }
   function bind(id, action) {
     var form = document.getElementById(id);
@@ -288,6 +293,14 @@
     B.rpc(name, body).then(done).catch(function (e) { Z().toast(esc(e.message), 'error'); button.disabled = false; });
   }
   // Invitations for this account's confirmed email, shown on My Account
+  // ---------- AI listing helper ----------
+  // The seller's listing form asks for a draft through here. Only once the shop is connected
+  // and the seller is signed in; the server checks they belong to a store and the daily limits.
+  window.ZSAI = {
+    available: function () { return active() && !!B.profile(); },
+    draftListing: function (input) { return B.aiDraft(input).then(function (r) { return r.draft; }); }
+  };
+
   // ---------- Cart reminders (opt-in) ----------
   // Off unless the buyer switches them on here. Only while they're on does the cart go to the
   // server, after each change, so the daily job can send one reminder for a cart left a day.

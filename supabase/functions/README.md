@@ -10,6 +10,7 @@ Small programs that run on Supabase (Edge Functions, Deno) for the jobs the webs
 | `send-notifications` | A schedule, every few minutes | Sends queued order and alert messages as approved WhatsApp templates. Until WhatsApp is set up, messages wait in the queue. | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `CRON_SECRET` |
 | `daily-jobs` | A schedule, once a day | Releases seller payouts whose hold has passed with no open complaint, cancels lay-bys not paid by their date, and queues cart reminders for buyers who switched them on. | `CRON_SECRET` |
 | `courier-quote` | The website, at checkout | Prices delivery for the cart from the rate card (`app.delivery_quote()`), or from a connected courier's API when the buyer chose that courier. A live price is saved for 30 minutes and sent with the order as `delivery_quote_id`. | Migration 025 and rates in `delivery_rates`; for live prices `COURIER_API_URL`, `COURIER_API_KEY`, `COURIER_API_COURIER`, `COURIER_CONTRACT_VALIDATED` |
+| `ai-assist` | The seller's listing form, "Draft my listing" | Drafts a listing (name, description, features, department, search words, photo description, and questions for the seller) from the seller's notes and up to three photos, with Claude Opus 5.5 (`claude-opus-5-5`). Store members and staff only. `app.ai_reserve()` checks the owner's switch and the daily limits in Settings and logs each request with its token counts. | Migration 034 and `ANTHROPIC_API_KEY` |
 | `courier-webhook` | A connected courier | Checks the courier's signature, then records each parcel event once with `app.record_courier_event()`. | `COURIER_WEBHOOK_SECRET`, `COURIER_WEBHOOK_COURIER`, `COURIER_CONTRACT_VALIDATED` |
 
 The request handling is in `_shared/handlers.ts` and uses only web standards, so it's tested in Node: `tests/functions.test.mjs`, and against a real database in `db/tests/functions.mjs`. `_shared/deno.ts` connects it to the database and sign-in on Supabase.
@@ -47,7 +48,7 @@ are reconciled with a service-only ledger function; it does not itself send mone
 From the project folder, in your own terminal:
 
 ```
-npx.cmd supabase functions deploy place-order start-payment payment-webhook send-notifications daily-jobs courier-quote courier-webhook
+npx.cmd supabase functions deploy place-order start-payment payment-webhook send-notifications daily-jobs courier-quote courier-webhook ai-assist
 ```
 
 `supabase/config.toml` turns off Supabase's sign-in check for these functions. Each one checks its own callers instead: guests and signed-in buyers, the provider's signature, or the schedule's secret.
@@ -68,6 +69,7 @@ Set them in the dashboard under **Edge Functions → Secrets**, or in your own t
 | `SITE_URL` | The storefront address used in email links. Default `https://nindejr.github.io/zedsupply/` |
 | `COURIER_API_URL`, `COURIER_API_KEY`, `COURIER_API_COURIER` | A courier's rate API, its key, and its id in `js/couriers.js`. It's sent `{ origin, destination, weight_kg, speed, currency }` and must answer `{ amount, currency: "ZMW", min_days, max_days }`. |
 | `COURIER_WEBHOOK_SECRET`, `COURIER_WEBHOOK_COURIER` | The signing secret a courier uses for tracking events, and that courier's id |
+| `ANTHROPIC_API_KEY` | The key for Claude, from console.anthropic.com (API keys). Until it's set, `ai-assist` answers that the AI helper isn't set up. Set a monthly spend limit for it in the Anthropic Console too. |
 | `COURIER_CONTRACT_VALIDATED` | `true` only after the courier's sandbox has passed; until then both courier functions stay off |
 
 ## Schedules

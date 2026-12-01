@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { placeOrder, paymentWebhook, sendNotifications, dailyJobs, startPayment, validSignature, courierQuote, courierWebhook, EMAILS, TEMPLATES } from '../supabase/functions/_shared/handlers.ts';
+import { placeOrder, paymentWebhook, sendNotifications, dailyJobs, startPayment, validSignature, courierQuote, courierWebhook, EMAILS, TEMPLATES, aiAssist, AI_MODEL } from '../supabase/functions/_shared/handlers.ts';
 
 const ORIGIN = 'https://nindejr.github.io';
 function fakeDeps(env = {}, rows = () => [{ r: { ok: true } }]) {
@@ -289,4 +289,83 @@ test('cart reminders name what was left and say how to stop them', () => {
   assert.match(email.html, /href="https:\/\/example\.test\/index\.html#\/cart"/);
   assert.match(email.text, /turn off cart reminders in My Account: https:\/\/example\.test\/index\.html#\/account/);
   assert.doesNotMatch(email.text, /K[0-9]/);
+});
+
+// ---------- AI listing helper ----------
+const aiRows = (text) => text.includes('FROM departments') ? [{ id: 'kitchen', name: 'Kitchen' }, { id: 'solar', name: 'Solar' }]
+  : text.includes('ai_reserve') ? [{ id: 7 }] : [];
+const aiDraft = { title: 'Electric kettle, 1.7 litre', description: 'A kettle.', features: ['1.7 litre', 'Auto shut-off'], department_id: 'kitchen',
+  tags: ['kettle'], alt: 'A white kettle', questions: ['What is the wattage?'] };
+function aiDeps(answer, rows = aiRows) {
+  const d = fakeDeps({}, rows);
+  d.sent = [];
+  d.claude = async params => { d.sent.push(params); if (answer instanceof Error) throw answer; return answer; };
+  return d;
+}
+const aiReply = (draft = aiDraft, extra = {}) => ({ model: AI_MODEL, stop_reason: 'end_turn', usage: { input_tokens: 1500, output_tokens: 400 },
+  content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(draft) }], ...extra });
+const aiPost = (body, token = 'good-token') => post({ task: 'listing_draft', ...body }, token ? { authorization: 'Bearer ' + token } : {});
+
+test('the AI helper needs sign-in and a configured key, and checks the request before spending', async () => {
+  assert.equal((await aiAssist(aiPost({ notes: 'kettle' }, null), aiDeps(aiReply()))).status, 401);
+  const noKey = fakeDeps({}, aiRows);
+  const r = await aiAssist(aiPost({ notes: 'kettle' }), noKey);
+  assert.equal(r.status, 503);
+  assert.match((await r.json()).error, /isn't set up yet/);
+  for (const body of [{ notes: '' }, { notes: 'x'.repeat(1501) }, { task: 'poem', notes: 'x' }, { notes: 'x', images: [{ media_type: 'image/gif', data: 'AAAA' }] },
+    { notes: 'x', images: [{ media_type: 'image/png', data: 'not base64!' }] }, { notes: 'x', images: Array(4).fill({ media_type: 'image/png', data: 'AAAA' }) }]) {
+    const d = aiDeps(aiReply());
+    assert.equal((await aiAssist(aiPost(body), d)).status, 400, JSON.stringify(body).slice(0, 60));
+    assert.equal(d.sent.length, 0);
+    assert.equal(d.calls.length, 0);
+  }
+});
+
+test('the AI helper drafts a listing with Claude, with structured output, a fallback and the departments', async () => {
+  const d = aiDeps(aiReply());
+  const res = await aiAssist(aiPost({ title: 'Kettle', notes: 'White kettle, 1.7 L, auto shut-off', images: [{ media_type: 'image/webp', data: 'UklGRg==' }] }), d);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.draft, aiDraft);
+  const p = d.sent[0];
+  assert.equal(p.model, 'claude-opus-5-5');
+  assert.deepEqual([p.betas, p.fallbacks, p.output_config.effort, p.output_config.format.type], [['server-side-fallback-2026-07-01'], 'default', 'low', 'json_schema']);
+  assert.deepEqual(p.output_config.format.schema.properties.department_id.enum, ['kitchen', 'solar', '']);
+  assert.equal(p.system[0].cache_control.type, 'ephemeral');
+  assert.equal(p.messages[0].content[0].type, 'image');
+  assert.match(p.messages[0].content[1].text, /White kettle[\s\S]*kitchen: Kitchen/);
+  // The request is reserved first and finished with the token counts
+  assert.deepEqual(d.calls.find(c => c.text.includes('ai_reserve')).params, [42, 'listing_draft']);
+  assert.deepEqual(d.calls.find(c => c.text.includes('ai_finish')).params, [7, 'done', 'claude-opus-5-5', 1500, 400]);
+});
+
+test('the AI helper cleans the draft, and reports limits, refusals and failures plainly', async () => {
+  // Too long, unknown department, extra items: trimmed to what the form accepts
+  let d = aiDeps(aiReply({ ...aiDraft, title: 'T'.repeat(200), department_id: 'weapons', features: Array(9).fill('f'), tags: Array(12).fill('t') }));
+  let body = await (await aiAssist(aiPost({ notes: 'x' }), d)).json();
+  assert.equal(body.draft.title.length, 120);
+  assert.equal(body.draft.department_id, '');
+  assert.equal(body.draft.features.length, 6);
+  assert.equal(body.draft.tags.length, 8);
+  // A daily limit from the database
+  const limited = (text) => text.includes('ai_reserve') ? Object.assign(new Error("You've used today's 20 AI drafts. Try again tomorrow."), { code: 'P0001' }) : aiRows(text);
+  d = aiDeps(aiReply(), limited);
+  let res = await aiAssist(aiPost({ notes: 'x' }), d);
+  assert.equal(res.status, 403);
+  assert.match((await res.json()).error, /today's 20 AI drafts/);
+  assert.equal(d.sent.length, 0);
+  // A refusal (after any fallback) is logged and explained
+  d = aiDeps(aiReply(aiDraft, { stop_reason: 'refusal', content: [] }));
+  res = await aiAssist(aiPost({ notes: 'x' }), d);
+  assert.equal(res.status, 422);
+  assert.equal(d.calls.find(c => c.text.includes('ai_finish')).params[1], 'refused');
+  // Busy, failing or cut-off answers
+  d = aiDeps(Object.assign(new Error('rate limited'), { status: 429 }));
+  res = await aiAssist(aiPost({ notes: 'x' }), d);
+  assert.equal(res.status, 429);
+  assert.equal(d.calls.find(c => c.text.includes('ai_finish')).params[1], 'failed');
+  d = aiDeps(aiReply(aiDraft, { stop_reason: 'max_tokens' }));
+  assert.equal((await aiAssist(aiPost({ notes: 'x' }), d)).status, 502);
+  d = aiDeps(aiReply(aiDraft, { content: [{ type: 'text', text: 'not json' }] }));
+  assert.equal((await aiAssist(aiPost({ notes: 'x' }), d)).status, 502);
 });

@@ -55,10 +55,12 @@ async function setup(page, { roles = ['owner'], staff = true, enrolled = false, 
       { id: 12, name: 'Bwalya Ops', email: 'ops@example.test', you: false, roles: ['operations'], last_action: null }];
     else if (p === '/rest/v1/rpc/staff_set_roles') data = { email: body.account_email, roles: body.new_roles };
     else if (p === '/rest/v1/shop_settings') data = [{ vat_registered: false, vat_registration_verified: false, vat_rate: 16, vat_included: true, commission_pct: 0, payout_hold_days: 3, cod_max_zmw: 1500, cod_min_delivered: 1,
-      layby_enabled: false, layby_deposit_pct: 20, layby_weeks: 8, support_reply_hours: null, staff_mfa_required: true, site_url: 'https://nindejr.github.io/zedsupply/' }];
+      layby_enabled: false, layby_deposit_pct: 20, layby_weeks: 8, support_reply_hours: null, staff_mfa_required: true, site_url: 'https://nindejr.github.io/zedsupply/',
+      ai_enabled: true, ai_daily_per_person: 20, ai_daily_for_shop: 300 }];
     else if (p === '/rest/v1/seller_payouts') data = [{ id: 31, seller_id: 'sa-store', amount_zmw: 270, commission_zmw: 30, status: 'due', release_after: '2026-11-06T00:00:00Z', paid_at: null, reference: null, created_at: '2026-11-01T00:00:00Z', sellers: { name: 'Admin test store' }, orders: { ref: 'ZS-ADMIN001' } },
       { id: 32, seller_id: 'sa-store', amount_zmw: 90, commission_zmw: 10, status: 'due', release_after: '2026-11-06T00:00:00Z', paid_at: null, reference: null, created_at: '2026-11-02T00:00:00Z', sellers: { name: 'Admin test store' }, orders: { ref: 'ZS-ADMIN002' } }];
     else if (p === '/rest/v1/rpc/staff_mark_payouts_paid') data = body.payout_ids.length;
+    else if (p === '/rest/v1/rpc/staff_ai_usage') data = { requests: 12, done: 11, people: 3, input_tokens: 18400, output_tokens: 4100 };
     else if (p === '/rest/v1/rpc/staff_sales_report') data = salesReport(body.p_days);
     else if (p === '/rest/v1/rpc/staff_vouchers') data = vouchers;
     else if (p === '/rest/v1/rpc/staff_save_voucher') data = { code: body.v.code, created: !vouchers.some(v => v.code === body.v.code) };
@@ -449,4 +451,16 @@ test('finance sees voucher use but can\'t change vouchers', async ({ page }) => 
   await expect(page.locator('#ad-voucher')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Switch off' })).toHaveCount(0);
   await expect(page.locator('main')).toContainText('The catalogue role creates and changes vouchers.');
+});
+
+test('the owner sees what the AI helper used, and can switch it off or change its limits', async ({ page }) => {
+  const { calls } = await setup(page, { enrolled: true });
+  await signIn(page); await confirmApp(page);
+  await navTo(page, 'Settings');
+  await expect(page.locator('main')).toContainText('Last 30 days: 12 drafts (11 finished) for 3 people, 18,400 input and 4,100 output tokens.');
+  await expect(page.getByLabel(/^Sellers can draft listings with AI/)).toBeChecked();
+  await page.getByLabel(/^Sellers can draft listings with AI/).uncheck();
+  await page.getByLabel('AI drafts a day for each person').fill('10');
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect.poll(() => (calls.find(c => c.path === '/rest/v1/rpc/staff_set_shop_settings') || {}).body).toEqual({ changes: { ai_enabled: false, ai_daily_per_person: 10 } });
 });

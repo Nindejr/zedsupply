@@ -49,6 +49,20 @@
       var checked = store.get('voucher-server', null);
       return checked && checked.code === code ? checked : null;
     }
+    // Connected: ask the server whether this buyer can use the code. Returns true when the
+    // question was sent; the cart is drawn again with the answer. Every answer leaves either a
+    // confirmed voucher or a reason, so a stored code is never asked about twice in a row.
+    function recheckVoucher(code) {
+      var sent = ext('voucherCheck', code, function (r) {
+        if (store.get('voucher', '') !== code) return;
+        voucherChecking = '';
+        store.set('voucher-server', r.voucher || null);
+        store.set('voucher-why', r.voucher ? '' : r.reason || 'That voucher code isn\'t valid.');
+        if (location.hash.indexOf('#/cart') === 0) views.cart();
+      });
+      voucherChecking = sent ? code : '';
+      return !!sent;
+    }
     function voucherAbout(v) {
       if (v.label) return v.label;
       return [v.amount != null ? kwacha(v.amount) + ' off' : v.percent + '% off', v.amount == null && v.maxOff != null ? 'up to ' + kwacha(v.maxOff) : '',
@@ -503,7 +517,7 @@
             e.preventDefault();
             ext('serverCheckout', { ref: ref, items: items, contact_name: nameEl.value.trim(), recipient_phone: $('#co-phone').value.trim(),
               fulfilment: coMode(), buyer_town: K.loc ? K.loc.town : '', buyer_province_id: K.loc ? provinceOf(K.loc) : '', deliver_to: locFull(),
-              payment_method: (payByName(payChoice) || {}).id || '', notes: $('#co-note').value.trim(), voucher_code: voucher,
+              payment_method: (payByName(payChoice) || {}).id || '', notes: $('#co-note').value.trim(), voucher_code: vOff ? voucher : '',
               preferred_date: when().day, preferred_slot: when().slot, is_gift: gift().on, gift_message: gift().message, hide_prices: gift().noPrice,
               business_name: b ? b.name : '', business_tpin: b ? b.tpin : '', business_address: b ? b.address : '',
               delivery_scope: shipScope, courier_id: shipChoice, delivery_speed: shipSpeed, receipt_email: receiptTo().email, delivery_quote_id: liveQuoteId || undefined,
@@ -518,7 +532,7 @@
           noteBought(items.map(function (it) { return it.p.id; }));
           store.set('orders', list);
           setCart([]);
-          store.set('voucher', '');
+          store.set('voucher', ''); store.set('voucher-server', null); store.set('voucher-why', '');
           setTimeout(function () { location.hash = '#/order/' + ref + '?placed=1'; }, 400);
         });
         $$('[data-cart-qty]', view).forEach(function (inp) {
@@ -540,14 +554,11 @@
           var code = $('#voucher').value.trim().toUpperCase();
           store.set('voucher', code); store.set('voucher-server', null); store.set('voucher-why', '');
           // Connected: every code needs the server's current eligibility and discount.
-          voucherChecking = code && !voucherFor(code) && ext('voucherCheck', code, function (r) {
-            if (store.get('voucher', '') !== code) return;
-            voucherChecking = '';
-            store.set('voucher-server', r.voucher || null); store.set('voucher-why', r.reason || '');
-            if (location.hash.indexOf('#/cart') === 0) views.cart();
-          }) ? code : '';
+          if (code && !voucherFor(code)) recheckVoucher(code);
           views.cart();
         });
+        // A stored code the server hasn't answered for (after a reload or signing in) is checked now
+        if (voucher && !voucherFor(voucher) && !voucherChecking && !store.get('voucher-why', '') && recheckVoucher(voucher)) views.cart();
         var vRemove = $('#voucher-remove');
         if (vRemove) vRemove.addEventListener('click', function () { store.set('voucher', ''); store.set('voucher-server', null); store.set('voucher-why', ''); views.cart(); });
         bindSaved();

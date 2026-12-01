@@ -49,6 +49,18 @@
           var subs = dr.category ? dept(dr.category).subs : [], note = dr.category ? dept(dr.category).note : '';
           return (note ? '<p class="notice">' + esc(note) + ' See <a href="help.html#not-sold" target="_blank" rel="noopener noreferrer">what can\'t be sold</a>.</p>' : '') + (subs.length ? fieldHTML('sub', 'Subcategory', '<select id="lf-sub"><option value="">Choose a subcategory…</option>' + subs.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === dr.sub ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>', 'Helps buyers find it when they browse, e.g. Electronics › Headphones & Earbuds.') : '');
         };
+        // The AI listing helper, when the shop is connected and the seller is signed in
+        var aiOn = !!(window.ZSAI && window.ZSAI.available());
+        var aiHTML = function () {
+          if (!aiOn) return '';
+          return '<div class="lf-ai" id="lf-ai"><h3 class="h4">Draft with AI</h3>' +
+            '<p class="hint" id="lf-ai-hint">Write what you know about the item: what it is, its size or capacity, condition and what\'s in the box. The helper drafts the name, description, key features and search words from your notes and the photos you\'ve added. It can get things wrong, so check every detail against the item before you save.</p>' +
+            '<div class="field"><label for="lf-ai-notes">Notes for the draft</label><textarea id="lf-ai-notes" rows="4" maxlength="1500" aria-describedby="lf-ai-hint" placeholder="e.g. White electric kettle, 1.7 litre, 2200 W, auto shut-off, new in box, 1-year shop warranty"></textarea></div>' +
+            '<div class="check"><input type="checkbox" id="lf-ai-replace"><label for="lf-ai-replace">Replace text I\'ve already written</label></div>' +
+            '<button class="btn btn--secondary" type="button" id="lf-ai-go">Draft my listing</button>' +
+            '<div id="lf-ai-out" role="status" aria-live="polite"></div>' +
+            '<p class="hint">Your notes and photos are sent to Anthropic, who provide the AI, to write the draft. <a href="privacy.html#ai" target="_blank" rel="noopener noreferrer">How we use AI</a></p></div>';
+        };
         var photosHTML = function () {
           var list = dr.images || [];
           return list.length ? '<ul class="lf-photos">' + list.map(function (im, i) {
@@ -133,7 +145,7 @@
             })() + '.</p><textarea class="lf-code" readonly rows="10" aria-label="Catalogue entry">' + esc(ZP.catalogueEntry(editing)) + ',</textarea><button class="btn btn--secondary btn--sm" type="button" data-copy-entry>Copy</button></details></div>' : '') +
           '<form class="form form--card lf" id="lf" novalidate>' +
             '<div class="lf-errors" id="lf-errors" tabindex="-1" hidden></div>' +
-            '<section class="lf-sec" aria-labelledby="lf-h1"><h2 class="h3" id="lf-h1">Basics</h2>' +
+            '<section class="lf-sec" aria-labelledby="lf-h1"><h2 class="h3" id="lf-h1">Basics</h2>' + aiHTML() +
               fieldHTML('title', 'Product name *', '<input id="lf-title" maxlength="120" required value="' + esc(dr.title) + '">', 'Say what it is, its size or capacity, and the pack size, e.g. "Electric kettle, 1.7 litre".') +
               '<div class="field-row">' + fieldHTML('category', 'Department *', '<select id="lf-category" required><option value="">Choose a department</option>' + D.departments.map(function (x) { return '<option value="' + x.id + '"' + (x.id === dr.category ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>') +
                 fieldHTML('brand', 'Brand', '<select id="lf-brand"><option value="">No brand store</option>' + D.brands.map(function (x) { return '<option value="' + x.id + '"' + (x.id === dr.brand ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>') + '</div>' +
@@ -224,6 +236,40 @@
           $('#lf-vars').innerHTML = varsHTML();
           var f = focusSel && $(focusSel, form); if (f) f.focus();
         };
+
+        // Fill the form from an AI draft: empty fields only, unless the seller asked to replace
+        var applyDraft = function (d, replace) {
+          collect();
+          var put = function (sel, val) { var el = $(sel); if (el && val && (replace || !el.value.trim())) el.value = val; };
+          put('#lf-title', d.title); put('#lf-description', d.description); put('#lf-tags', (d.tags || []).join(' ')); put('#lf-alt', d.alt);
+          var cat = $('#lf-category');
+          if (d.department_id && (replace || !cat.value) && cat.querySelector('option[value="' + d.department_id + '"]')) {
+            cat.value = d.department_id; cat.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          collect();
+          if ((d.features || []).length && (replace || !(dr.attributes.features || []).length)) { dr.attributes.features = d.features.slice(); enabledFields.features = true; redraw(); }
+        };
+        var aiGo = $('#lf-ai-go');
+        if (aiGo) aiGo.addEventListener('click', function () {
+          var out = $('#lf-ai-out'), notes = $('#lf-ai-notes').value.trim(), saver = document.documentElement.classList.contains('data-saver');
+          collect();
+          // Up to three of the seller's own photos; none while Data saver is on
+          var photos = saver ? [] : [dr.image].concat((dr.images || []).map(function (im) { return im.src; })).filter(function (src) { return /^data:image\/(jpeg|png|webp);base64,/.test(src || ''); }).slice(0, 3)
+            .map(function (src) { var m = /^data:(image\/[a-z]+);base64,(.*)$/.exec(src); return { media_type: m[1], data: m[2] }; });
+          if (!notes && !dr.title.trim() && !photos.length) { out.innerHTML = '<p class="form-status is-error">Add a few notes, the product name or a photo first.</p>'; $('#lf-ai-notes').focus(); return; }
+          aiGo.disabled = true;
+          out.innerHTML = '<p class="form-status">Writing a draft' + (photos.length ? ' from your notes and ' + photos.length + (photos.length === 1 ? ' photo' : ' photos') : ' from your notes') + '. This can take up to a minute…</p>';
+          window.ZSAI.draftListing({ title: dr.title.trim(), notes: notes, images: photos }).then(function (d) {
+            if (!form.isConnected) return;
+            applyDraft(d, $('#lf-ai-replace').checked);
+            out = $('#lf-ai-out');
+            out.innerHTML = '<p class="form-status is-success">Draft added. Read it through and correct anything that isn\'t right before you save.' + (saver ? ' Photos weren\'t sent because Data saver is on.' : '') + '</p>' +
+              ((d.questions || []).length ? '<p class="lf-label">Check before saving:</p><ul class="lf-ai-q">' + d.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' : '');
+          }, function (err) {
+            if (!form.isConnected) return;
+            $('#lf-ai-out').innerHTML = '<p class="form-status is-error" role="alert">' + esc(err.message) + '</p>';
+          }).then(function () { var b = $('#lf-ai-go'); if (b) b.disabled = false; });
+        });
 
         form.addEventListener('change', function (e) {
           var t = e.target;

@@ -418,7 +418,7 @@ enabled = true
 
 # Server functions (supabase/functions). Each checks its own callers: place-order and
 # start-payment take guests or a sign-in token, payment-webhook checks the provider's
-# signature, and the scheduled ones need CRON_SECRET. So Supabase's own token check is off.
+# signature, the scheduled ones need CRON_SECRET, and ai-assist checks the sign-in token. So Supabase's own token check is off.
 [functions.place-order]
 verify_jwt = false
 [functions.start-payment]
@@ -432,4 +432,6 @@ verify_jwt = false
 [functions.courier-quote]
 verify_jwt = false
 [functions.courier-webhook]
+verify_jwt = false
+[functions.ai-assist]
 verify_jwt = false

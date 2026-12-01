@@ -32,6 +32,8 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     else if (url.pathname === '/rest/v1/rpc/cart_reminder_settings') data = {on:remind.on,channel:remind.channel,can_whatsapp:true,can_email:true};
     else if (url.pathname === '/rest/v1/rpc/set_cart_reminders') { remind.on = body.turn_on; remind.channel = body.turn_on ? body.p_channel : null; data = {on:remind.on,channel:remind.channel}; }
     else if (url.pathname === '/rest/v1/rpc/save_cart') data = {saved:remind.on,lines:body.items.length};
+    else if (url.pathname === '/functions/v1/ai-assist') data = {model:'claude-opus-5-5',draft:{title:'Solar lantern, 300 lumen',description:'A rechargeable solar lantern for the home.',
+      features:['300 lumen','Charges by sun or USB'],department_id:'solar',tags:['lamp','light'],alt:'A green solar lantern',questions:['How long does the battery last?']}};
     else if (url.pathname === '/rest/v1/rpc/voucher_check') data = body.p_code === 'TAKE50' ? {valid:true,code:'TAKE50',label:'K50 off your order',percent:null,amount:50,max_off:null,min_spend:0,ends:null}
       : body.p_code === 'BIG20' ? {valid:true,code:'BIG20',label:null,percent:20,amount:null,max_off:15,min_spend:50,ends:null} : {valid:false,reason:'That voucher has been used up'};
     else if (url.pathname === '/rest/v1/order_parcels') data = [{seller_id:'live-store',speed:'express',fee_zmw:85,free:false,courier_id:'dhl',tracking_ref:'JD0001',courier_status:'in_transit',min_days:1,max_days:1}];
@@ -428,5 +430,82 @@ test('cart reminders are off until the buyer switches them on, and only then is 
   await page.getByRole('button',{name:'Add to cart',exact:true}).click();
   await page.waitForTimeout(2000);
   expect(saves()).toHaveLength(2);
+  expect(errors).toEqual([]);
+});
+
+test('a voucher entered before signing in is checked again after, and a rejected code never goes with the order', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page);
+  // Signed out: the cart asks the buyer to sign in
+  await page.goto('/index.html?demo=0#/product/LIVE1');
+  await page.getByRole('button',{name:'Add to cart',exact:true}).click();
+  await page.goto('/index.html?demo=0#/cart');
+  await page.getByLabel('Voucher code',{exact:true}).fill('TAKE50');
+  await page.getByRole('button',{name:'Apply',exact:true}).click();
+  await expect(page.locator('.voucher ~ .form-status.is-error')).toHaveText('Sign in to use a voucher.');
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/voucher_check')).toHaveLength(0);
+  // After signing in, the stored code is checked on its own
+  await signIn(page);
+  await page.goto('/index.html?demo=0#/cart');
+  await expect(page.getByText('TAKE50 applied: K50 off your order.')).toBeVisible();
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/voucher_check')).toHaveLength(1);
+  // A code the server rejected stays on screen but isn't sent with the order
+  await page.getByLabel('Voucher code',{exact:true}).fill('USED1');
+  await page.getByRole('button',{name:'Apply',exact:true}).click();
+  await expect(page.locator('.voucher ~ .form-status.is-error')).toHaveText('That voucher has been used up.');
+  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Review your server total'})).toBeVisible();
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/checkout_quote').pop().body.p.voucher_code).toBe('');
+  // Reloading doesn't ask about a code the server already answered
+  await page.reload();
+  await expect(page.locator('.voucher ~ .form-status.is-error')).toHaveText('That voucher has been used up.');
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/voucher_check')).toHaveLength(2);
+  expect(errors).toEqual([]);
+});
+
+test('a signed-in seller drafts a listing with the AI helper, checks it, and keeps what they wrote', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page);
+  // Signed out: no AI helper on the form
+  await page.goto('/index.html?demo=0#/search?q=lamp');
+  await expect(page.locator('.pcard')).toHaveCount(1);
+  await page.evaluate(() => { window.ZS.store.set('seller', {id:'live-store'}); location.hash = '#/listing/new'; });
+  await expect(page.locator('#lf-title')).toBeVisible();
+  await expect(page.locator('#lf-ai')).toHaveCount(0);
+  await signIn(page);
+  await page.goto('/index.html?demo=0#/search?q=lamp');
+  await expect(page.locator('.pcard')).toHaveCount(1);
+  await page.evaluate(() => { location.hash = '#/listing/new'; });
+  const ai = page.locator('#lf-ai');
+  await expect(ai.getByRole('heading',{name:'Draft with AI'})).toBeVisible();
+  await expect(ai).toContainText('sent to Anthropic');
+  // Nothing to go on yet
+  await ai.getByRole('button',{name:'Draft my listing'}).click();
+  await expect(ai.locator('.form-status.is-error')).toHaveText('Add a few notes, the product name or a photo first.');
+  expect(calls.filter(c => c.path === '/functions/v1/ai-assist')).toHaveLength(0);
+  // The seller's own name is kept; empty fields are filled
+  await page.locator('#lf-title').fill('Big solar lamp');
+  await ai.getByLabel('Notes for the draft').fill('Green solar lantern, 300 lumen, USB charging');
+  await ai.getByRole('button',{name:'Draft my listing'}).click();
+  await expect(ai.locator('.form-status.is-success')).toContainText('Draft added');
+  const sent = calls.find(c => c.path === '/functions/v1/ai-assist');
+  expect(sent.body).toEqual({task:'listing_draft',title:'Big solar lamp',notes:'Green solar lantern, 300 lumen, USB charging',images:[]});
+  expect(sent.headers.authorization).toBe('Bearer verified-test-token');
+  await expect(page.locator('#lf-title')).toHaveValue('Big solar lamp');
+  await expect(page.locator('#lf-description')).toHaveValue('A rechargeable solar lantern for the home.');
+  await expect(page.locator('#lf-tags')).toHaveValue('lamp light');
+  await expect(page.locator('#lf-alt')).toHaveValue('A green solar lantern');
+  await expect(page.locator('#lf-category')).toHaveValue('solar');
+  await expect(page.locator('#lf-features')).toHaveValue(['300 lumen', 'Charges by sun or USB'].join(String.fromCharCode(10)));
+  await expect(ai.locator('.lf-ai-q')).toContainText('How long does the battery last?');
+  // Asked to replace, the draft's name is used
+  await ai.getByLabel("Replace text I've already written").check();
+  await ai.getByRole('button',{name:'Draft my listing'}).click();
+  await expect(page.locator('#lf-title')).toHaveValue('Solar lantern, 300 lumen');
+  // A limit or failure is shown as it comes
+  await page.route('**/functions/v1/ai-assist', route => route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({error:"You've used today's 20 AI drafts. Try again tomorrow."})}));
+  await ai.getByRole('button',{name:'Draft my listing'}).click();
+  await expect(ai.getByRole('alert')).toHaveText("You've used today's 20 AI drafts. Try again tomorrow.");
+  await expect(ai.getByRole('button',{name:'Draft my listing'})).toBeEnabled();
   expect(errors).toEqual([]);
 });

@@ -5,13 +5,13 @@
     var cfg = options.config, fetcher = options.fetch, storage = options.storage, session = null, profile = null, refresh = null;
     function enabled() { return cfg.enabled === true && /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url || '') && !!cfg.key; }
     function save(value) { if (value && !value.expires_at) value.expires_at = Math.floor(Date.now() / 1000) + Number(value.expires_in || 0); session = value; if (!value) profile = null; try { if (value) storage.setItem('zs-auth-session', JSON.stringify(value)); else storage.removeItem('zs-auth-session'); } catch (e) { /* memory-only session */ } }
-    async function request(path, body, authenticated, method) {
+    async function request(path, body, authenticated, method, timeoutMs) {
       if (!enabled()) throw new Error('Secure services are not activated.');
       if (authenticated) await accessToken();
       var headers = { apikey: cfg.key, 'content-type': 'application/json' };
       if (session && session.access_token) headers.authorization = 'Bearer ' + session.access_token;
       var res = await fetcher(cfg.url.replace(/\/$/, '') + path, { method: method || (body === undefined ? 'GET' : 'POST'),
-        headers: headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(20000) });
+        headers: headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(timeoutMs || 20000) });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
         if (res.status === 401) save(null);
@@ -65,6 +65,8 @@
       // Public reads work without signing in; everything else needs a verified session
       rpc: function (name, body) { return request('/rest/v1/rpc/' + name, body, ['catalogue_page', 'delivery_settings'].indexOf(name) === -1); },
       fn: function (name, body) { return request('/functions/v1/' + name, body, false); },
+      // The AI listing helper: signed in, and given longer, as a draft with photos can take a while
+      aiDraft: function (body) { return request('/functions/v1/ai-assist', Object.assign({ task: 'listing_draft' }, body), true, 'POST', 90000); },
       read: function (query) { return request('/rest/v1/' + query, undefined, true); },
       write: function (table, body) { return request('/rest/v1/' + table, body, true); },
       placeOrder: function (body) { return request('/functions/v1/place-order', body, true); },
