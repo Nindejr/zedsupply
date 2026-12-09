@@ -46,7 +46,7 @@ window.ZS_CATALOGUE = {
     // A seller who isn't VAT-registered can set vatRegistered: false on their seller entry, and
     // their items are left out of the VAT figure.
     vat: { rate: 16, included: true, registered: false, tpin: '', verified: false }, // Enable only after business registration is confirmed.
-    business: { legalName: '', streetAddress: '', supportHours: '', deliveryApproved: false, returnsApproved: false },
+    business: { legalName: '', streetAddress: '', supportHours: '', deliveryApproved: false, returnsApproved: false, termsApproved: false },
 
     // ---- Delivery days and times ----
     // Buyers pick a preferred day and time at checkout; it's confirmed on WhatsApp.

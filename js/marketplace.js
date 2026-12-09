@@ -29,16 +29,19 @@
     var Zs = Z(), mine = Zs.products().filter(function (p) { return p.seller === s.id; }), sum = 0, n = 0;
     mine.forEach(function (p) { var r = Zs.ratingOf(p); if (r) { sum += r.avg * r.count; n += r.count; } });
     var t = s.trust || {};
-    return { rating: n ? Math.round(sum / n * 10) / 10 : 0, reviews: n, delivered: t.delivered || 0, replyHours: t.replyHours || 0, since: t.since || '' };
+    // Connected, the server's record (all reviews and orders) replaces what this page can count
+    if (t.server) return { rating: t.rating || 0, reviews: t.reviews || 0, delivered: t.delivered || 0, replyHours: t.replyHours || 0, since: t.since || '', onTime: t.onTime };
+    return { rating: n ? Math.round(sum / n * 10) / 10 : 0, reviews: n, delivered: t.delivered || 0, replyHours: t.replyHours || 0, since: t.since || '', onTime: t.onTime };
   }
   on('productSeller', function (p, s) {
     if (!s) return '';
     var t = trustOf(s), bits = [];
     if (t.reviews) bits.push('<span class="trust__item"><span aria-hidden="true">★</span> ' + t.rating.toFixed(1) + ' seller rating <span class="pmeta">(' + t.reviews + ')</span></span>');
     if (t.delivered) bits.push('<span class="trust__item">' + t.delivered + ' orders delivered</span>');
+    if (t.onTime != null) bits.push('<span class="trust__item">' + t.onTime + '% delivered on time</span>');
     if (t.replyHours) bits.push('<span class="trust__item">Usually replies within ' + (t.replyHours <= 1 ? 'an hour' : t.replyHours + ' hours') + '</span>');
     if (t.since) bits.push('<span class="trust__item">Selling since ' + esc(new Date(t.since + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })) + '</span>');
-    return bits.length ? '<p class="trust" aria-label="About this seller">' + bits.join('') + (s.sample ? ' <span class="tag-sample">Sample figures</span>' : '') + '</p>' : '';
+    return '<div data-seller-trust="' + esc(s.id) + '">' + (bits.length ? '<p class="trust" aria-label="About this seller">' + bits.join('') + (s.sample ? ' <span class="tag-sample">Sample figures</span>' : '') + '</p>' : '') + '</div>';
   });
 
   /* ---------- Buy box: bulk prices, buyer protection, alerts, sharing ---------- */

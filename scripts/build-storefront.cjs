@@ -85,7 +85,7 @@ async function main() {
   let products = catalogue.products;
   if (process.env.STOREFRONT_SNAPSHOT) products = JSON.parse(fs.readFileSync(process.env.STOREFRONT_SNAPSHOT, 'utf8'));
   products = products.filter(p => !p.sample && (!p.status || p.status === 'active') && /^[a-zA-Z0-9_-]{1,80}$/.test(p.id));
-  const links = [url(''), url('help.html'), url('privacy.html')];
+  const links = [url(''), url('help.html'), url('privacy.html'), url('terms.html')];
   if (products.length) links.push(url('shop/'));
   const home = ['Home', 'index.html'], shop = ['Catalogue', 'shop/'];
   const departmentOf = p => catalogue.departments.find(d => d.id === (p.category || p.department_id));

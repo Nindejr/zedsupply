@@ -20,7 +20,7 @@ for (const [file, name, kit, getters] of MODULES) {
 }
 
 test('every page loads the modules before main.js', () => {
-  for (const page of ['index.html', 'help.html', 'privacy.html', '404.html']) {
+  for (const page of ['index.html', 'help.html', 'privacy.html', 'terms.html', '404.html']) {
     const html = fs.readFileSync(page, 'utf8'), at = f => html.indexOf('src="' + f + '?');
     for (const [file] of MODULES) assert.ok(at(file) !== -1 && at(file) < at('js/main.js'), page + ' should load ' + file + ' before js/main.js');
   }

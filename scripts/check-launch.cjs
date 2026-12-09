@@ -8,6 +8,7 @@ if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(s.api.url || '') || !s.api.key)
 for (const key of ['legalName', 'streetAddress', 'supportHours']) if (!b[key] || /\[/.test(b[key])) blockers.push('Confirm business.' + key + '.');
 if (!b.deliveryApproved) blockers.push('Approve actual delivery coverage, prices and commitments.');
 if (!b.returnsApproved) blockers.push('Approve returns and refund policies.');
+if (!b.termsApproved) blockers.push('Approve the terms of use and seller agreement (terms.html), including the commission, payout hold and who funds late-delivery credits.');
 if (!s.vat.verified || s.vat.registered && !/^\d{10}$/.test(s.vat.tpin || '')) blockers.push('Verify the business VAT status; a configured tax rate does not verify registration.');
 if (!s.payments.contractValidated) blockers.push('Complete payment-provider sandbox acceptance and reconciliation; leave prompts disabled meanwhile.');
 if (s.allowDemo) blockers.push('Set allowDemo:false before accepting real seller listings.');

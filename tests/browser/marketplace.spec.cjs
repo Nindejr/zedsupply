@@ -669,3 +669,21 @@ test('the product promise states the arrival day and returns, and no credit the 
   await expect(promise).not.toContainText('credit');
   await expect(promise.getByRole('listitem').first()).toContainText(/^Arrives by \w{3} \d{1,2} \w{3}$|Faulty/);
 });
+
+test('a listing can be reported; without the connected shop the report goes on WhatsApp', async ({ page, context }) => {
+  await page.addInitScript(() => { localStorage.setItem('zs-consent', 'denied'); localStorage.setItem('zs-loc-tip-seen', '1'); });
+  await page.goto('/index.html?demo=1&theme=off#/product/L006');
+  const report = page.locator('#report-listing');
+  await report.locator('summary').click();
+  await report.getByRole('button', { name: 'Send report' }).click();
+  await expect(report.locator('#report-status')).toHaveText("Choose what's wrong with the listing.");
+  await report.getByLabel('Misleading or wrong details').check();
+  await report.getByLabel(/^Details/).fill('The size is wrong');
+  await context.route('https://wa.me/**', route => route.fulfill({ body: 'WhatsApp' }));
+  const [wa] = await Promise.all([context.waitForEvent('page'), report.getByRole('button', { name: 'Send report' }).click()]);
+  const text = new URL(wa.url()).searchParams.get('text');
+  expect(text).toContain("I'd like to report a listing:");
+  expect(text).toContain('(L006). Problem: Misleading or wrong details. Details: The size is wrong');
+  await wa.close();
+  await expect(report.locator('#report-status')).toHaveText('WhatsApp opened with your report. Press Send there to send it.');
+});

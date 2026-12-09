@@ -39,6 +39,8 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     else if (url.pathname === '/rest/v1/order_parcels') data = [{seller_id:'live-store',speed:'express',fee_zmw:85,free:false,courier_id:'dhl',tracking_ref:'JD0001',courier_status:'in_transit',min_days:1,max_days:1,
       latest_date:'2026-11-03',late_credit_code:'LATEAB12CD34',late_credit_zmw:6,late_credit_ends:'2027-02-01'}];
     else if (url.pathname === '/rest/v1/rpc/shop_promises') data = {late_credit_pct:7,order_cutoff_hour:14};
+    else if (url.pathname === '/rest/v1/rpc/seller_trust') data = {verified:true,member_since:'2026-10-01',orders_delivered:48,rating:4.6,reviews:31,reply_hours:2,upheld_complaints_90d:0,on_time_parcels:40,on_time_pct:92};
+    else if (url.pathname === '/rest/v1/rpc/report_listing') data = {reported:true,already:body.p_reason === 'unsafe'};
     else if (url.pathname === '/rest/v1/courier_tracking_events') data = [{seller_id:'live-store',status:'in_transit',description:'At the Lusaka hub',location:'Lusaka',occurred_at:'2026-11-02T08:00:00Z'}];
     else if (url.pathname === '/rest/v1/rpc/order_receipt') data = {ref:'ZS-LIVE0001',created_at:'2026-11-01T08:00:00Z',status:'placed',payment_status:'unpaid',payment_method:'mtn',name:'Verified Buyer',
       fulfilment:'delivery',deliver_to:'Test area, Lusaka',subtotal:100,discount:0,vat:0,total:100,delivery:85,delivery_speed:'express',grand_total:185,hide_prices:false,
@@ -568,5 +570,42 @@ test('the promise shows the late-delivery credit at 7% of the delivery fee, and 
   await expect(credit.locator('.late-credit__code')).toHaveText('LATEAB12CD34');
   await expect(credit).toContainText('by Mon 1 Feb');
   await expect(page.locator('.parcel')).toContainText('Promised by Tue 3 Nov');
+  expect(errors).toEqual([]);
+});
+
+test('the seller panel shows the server record with on-time delivery, and a signed-in buyer reports a listing', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page);
+  // Signed out: the report needs a sign-in
+  await page.goto('/index.html?demo=0#/search?q=lamp');
+  await expect(page.locator('.pcard')).toHaveCount(1);
+  await page.evaluate(() => { location.hash = '#/product/LIVE1'; });
+  const trust = page.locator('[data-seller-trust="live-store"] .trust');
+  await expect(trust).toContainText('4.6 seller rating');
+  await expect(trust).toContainText('48 orders delivered');
+  await expect(trust).toContainText('92% delivered on time');
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/seller_trust')).toHaveLength(1);
+  const report = page.locator('#report-listing');
+  await report.locator('summary').click();
+  await report.getByLabel('Fake or counterfeit').check();
+  await report.getByRole('button',{name:'Send report'}).click();
+  await expect(report.locator('#report-status')).toHaveText('Sign in to report a listing, or send it on WhatsApp.');
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/report_listing')).toHaveLength(0);
+  // Signed in: it reaches the catalogue team
+  await signIn(page);
+  await page.goto('/index.html?demo=0#/search?q=lamp');
+  await expect(page.locator('.pcard')).toHaveCount(1);
+  await page.evaluate(() => { location.hash = '#/product/LIVE1'; });
+  await report.locator('summary').click();
+  await report.getByLabel('Something else', { exact: true }).check();
+  await report.getByRole('button',{name:'Send report'}).click();
+  await expect(report.locator('#report-status')).toHaveText("Tell us what's wrong with the listing.");
+  await report.getByLabel(/^Details/).fill('Photos are from another shop');
+  await report.getByRole('button',{name:'Send report'}).click();
+  await expect(report.locator('#report-status')).toHaveText('Thank you. The catalogue team will look at this listing.');
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/report_listing').pop().body).toEqual({p_product:'LIVE1',p_reason:'other',p_details:'Photos are from another shop'});
+  await report.getByLabel('Unsafe').check();
+  await report.getByRole('button',{name:'Send report'}).click();
+  await expect(report.locator('#report-status')).toHaveText("You've already reported this listing. We're looking at it.");
   expect(errors).toEqual([]);
 });

@@ -669,6 +669,45 @@
     }
     refreshLoc();
   }
+  /* ---------- Report this listing ----------
+     Connected and signed in, the report goes to the catalogue team in the admin panel; otherwise
+     it opens WhatsApp with the report written out. */
+  var REPORT_REASONS = [['counterfeit', 'Fake or counterfeit'], ['prohibited', 'Not allowed on Zed Supply'], ['unsafe', 'Unsafe'],
+    ['misleading', 'Misleading or wrong details'], ['wrong_department', 'In the wrong department'], ['other', 'Something else']];
+  function reportListingHTML(p) {
+    if (p.source === 'china') return '';
+    return '<details class="report-listing" id="report-listing"><summary>Report this listing</summary>' +
+      '<form class="form" id="report-form" novalidate><fieldset class="field"><legend>What\'s wrong with it?</legend><div class="checks">' +
+      REPORT_REASONS.map(function (r) { return '<div class="check"><input type="radio" name="report-reason" id="rr-' + r[0] + '" value="' + r[0] + '"><label for="rr-' + r[0] + '">' + r[1] + '</label></div>'; }).join('') +
+      '</div></fieldset><div class="field"><label for="report-details">Details (optional, needed for "Something else")</label><textarea id="report-details" rows="3" maxlength="500"></textarea></div>' +
+      '<button class="btn btn--secondary btn--sm" type="submit">Send report</button><p class="form-status" id="report-status" role="status"></p>' +
+      '<p class="pmeta">We look at every report. To complain about an order you\'ve received, use <a href="#/complaints">Support</a>.</p></form></details>';
+  }
+  function bindReportListing(p) {
+    var form = $('#report-form');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var picked = $('[name="report-reason"]:checked', form), details = $('#report-details').value.trim(), status = $('#report-status');
+      var bad = !picked ? 'Choose what\'s wrong with the listing.' : picked.value === 'other' && !details ? 'Tell us what\'s wrong with the listing.' : '';
+      status.className = 'form-status' + (bad ? ' is-error' : '');
+      status.textContent = bad;
+      if (bad) return;
+      var report = { product_id: p.id, reason: picked.value, details: details }, btn = $('button[type="submit"]', form);
+      var sent = ext('reportListing', report, function (r) {
+        btn.disabled = false;
+        if (!status.isConnected) return;
+        status.className = 'form-status ' + (r.error ? 'is-error' : 'is-success');
+        status.textContent = r.error || (r.already ? 'You\'ve already reported this listing. We\'re looking at it.' : 'Thank you. The catalogue team will look at this listing.');
+      });
+      if (sent) { btn.disabled = true; status.textContent = 'Sending…'; return; }
+      // Not connected: send the report on WhatsApp
+      var label = REPORT_REASONS.filter(function (r) { return r[0] === picked.value; })[0][1];
+      window.open(waUrl('I\'d like to report a listing: ' + p.title + ' (' + p.id + '). Problem: ' + label + '.' + (details ? ' Details: ' + details : '')), '_blank', 'noopener');
+      status.className = 'form-status is-success';
+      status.textContent = 'WhatsApp opened with your report. Press Send there to send it.';
+    });
+  }
   function waUrl(message) {
     if (loc) message += '\n' + (loc.mode === 'collection' ? 'My location (collecting): ' : 'Delivery location: ') + locFull();
     return WA + encodeURIComponent(message);
@@ -2747,7 +2786,7 @@
         '</div><div>' + (revs.length > 1 ? '<div class="field reviews__sort"><label for="rev-sort">Sort reviews</label><select id="rev-sort"><option value="new">Most recent</option><option value="high">Highest rated</option><option value="low">Lowest rated</option><option value="verified">Verified purchases first</option></select></div>' : '') +
           (revs.length ? '<div class="review-filters"><div class="field"><label for="rev-star">Star rating</label><select id="rev-star"><option value="">All ratings</option>' + [5,4,3,2,1].map(function (n) { return '<option value="' + n + '">' + n + (n === 1 ? ' star' : ' stars') + '</option>'; }).join('') + '</select></div><div class="field"><label for="rev-find">Search reviews</label><input id="rev-find" type="search" maxlength="80" placeholder="e.g. battery or delivery"></div>' +
             (revs.some(function (v) { return v.verified; }) ? '<label class="inline-check"><input id="rev-verified" type="checkbox"> Verified purchases only</label>' : '') + '</div><p id="rev-count" role="status" class="pmeta">' + revs.length + (revs.length === 1 ? ' review' : ' reviews') + '</p><div id="rev-list" class="rev-scroll" tabindex="0" role="region" aria-label="Reviews, ' + revs.length + ' in total">' + reviewList(revs, 'new') + '</div>' : '') + '</div></section>' +
-        ext('productSections', p) +
+        ext('productSections', p) + reportListingHTML(p) +
         (related.length ? '<section class="section" aria-labelledby="rel-title"><h2 id="rel-title">More in ' + esc(d.name) + '</h2><ul class="row">' + cards(related) + '</ul></section>' : '');
       show(html, p.title);
       // Everything the buyer picks (options, add-ons, their own price) updates the prices,
@@ -2839,6 +2878,7 @@
       qty.addEventListener('input', update);
       update();
       if (window.ZSProductZoom) productZoomCleanup = window.ZSProductZoom.mount($('.pdp__media .pmedia'));
+      bindReportListing(p);
       ext('productReady', p, function () { return Math.max(1, parseInt(qty.value, 10) || 1); });
       add.addEventListener('click', function () {
         if (!cur.ok) return;

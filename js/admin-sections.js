@@ -320,14 +320,25 @@
     return '<div class="admin-listing-photo">' + (src ? '<a href="' + e(src) + '" target="_blank" rel="noopener noreferrer" aria-label="Open photo of ' + e(p.title) + ' (opens in a new tab)"><img src="' + e(src) + '" alt="' + e(p.title) + '" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>' : '') +
       '<span' + (src ? ' hidden' : '') + '>Photo unavailable</span></div>';
   }
-  section('listings', { title: 'Listings', roles: ['catalogue'], badge: function (c) { return c.listings_to_review; }, render: function (arg, q, mine) {
+  var REPORT_REASONS = { counterfeit: 'Fake or counterfeit', prohibited: 'Not allowed on Zed Supply', unsafe: 'Unsafe', misleading: 'Misleading or wrong details',
+    wrong_department: 'Wrong department', other: 'Something else' };
+  section('listings', { title: 'Listings', roles: ['catalogue'], badge: function (c) { return (c.listings_to_review || 0) + (c.listing_reports || 0); }, render: function (arg, q, mine) {
     return Promise.all([
       A.read('products?select=id,title,price_zmw,status,seller_id,department_id,updated_at,image&status=eq.pending&order=updated_at.asc&limit=100'),
-      A.read('sellers?select=id,name,city,verified,vat_registered&order=name.asc&limit=200')
+      A.read('sellers?select=id,name,city,verified,vat_registered&order=name.asc&limit=200'),
+      // Before migration 036 there are no reports to read
+      A.rpc('staff_listing_reports', { p_status: 'open' }).catch(function () { return null; })
     ]).then(function (r) {
       if (stale(mine)) return;
-      var can = A.can('catalogue');
-      A.show('Listings', '<h2>Waiting for review</h2>' + (r[0].length ? table(['Listing', 'Seller', 'Price', ''], r[0].map(function (p) {
+      var can = A.can('catalogue'), reports = r[2];
+      A.show('Listings', (reports ? '<h2>Reported by buyers</h2>' + (reports.length ? '<p>Check the listing against the report. Pausing it hides it from buyers while you contact the seller.</p>' + table(['Listing', 'Report', 'Reported', ''], reports.map(function (x) {
+          return '<tr><th scope="row"><div class="admin-listing">' + listingPhoto(x) + '<div><a href="../index.html#/product/' + encodeURIComponent(x.product_id) + '" target="_blank" rel="noopener noreferrer">' + e(x.title) + '</a><br><small>' + e(x.seller) + ' · ' + e(x.product_id) + ' · ' + A.status(x.listing_status) + '</small></div></div></th>' +
+            '<td><strong>' + e(REPORT_REASONS[x.reason] || x.reason) + '</strong>' + (x.details ? '<br>' + e(x.details) : '') + (x.reports_on_listing > 1 ? '<br><small>' + e(x.reports_on_listing) + ' open reports on this listing</small>' : '') + '</td>' +
+            '<td>' + A.when(x.created_at) + '</td><td>' + (can ? '<form class="admin-report" data-report="' + x.id + '"><label for="ad-rn-' + x.id + '" class="visually-hidden">Note for the log</label><input id="ad-rn-' + x.id + '" maxlength="500" placeholder="Note for the log (optional)">' +
+              '<div class="btn-row">' + (x.listing_status === 'active' ? '<button class="btn btn--primary btn--sm" type="submit" value="pause">Pause listing and close</button>' : '') +
+              '<button class="btn btn--secondary btn--sm" type="submit" value="actioned">Close as actioned</button><button class="btn btn--secondary btn--sm" type="submit" value="dismissed">Dismiss</button></div></form>' : '') + '</td></tr>';
+        })) : empty('No open reports.')) : '') +
+        '<h2>Waiting for review</h2>' + (r[0].length ? table(['Listing', 'Seller', 'Price', ''], r[0].map(function (p) {
           return '<tr><th scope="row"><div class="admin-listing">' + listingPhoto(p) + '<div>' + e(p.title) + '<br><small>' + e(p.id) + ' · ' + e(p.department_id) + '</small></div></div></th><td>' + e(p.seller_id) + '</td><td>' + A.kwacha(p.price_zmw) + '</td><td>' +
             (can ? '<div class="btn-row"><button class="btn btn--primary btn--sm" type="button" data-moderate="active|' + e(p.id) + '">Approve</button><button class="btn btn--secondary btn--sm btn--danger" type="button" data-moderate="removed|' + e(p.id) + '">Reject</button></div>' : '') + '</td></tr>';
         })) : empty('Nothing waiting. New and changed listings appear here.')) +
@@ -339,6 +350,15 @@
         var failed = function () { img.parentNode.hidden = true; img.parentNode.nextElementSibling.hidden = false; };
         img.addEventListener('error', failed);
         if (img.complete && !img.naturalWidth) failed();
+      });
+      A.$$('[data-report]').forEach(function (f) {
+        f.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var how = ev.submitter ? ev.submitter.value : 'actioned', id = Number(f.getAttribute('data-report'));
+          A.act(ev.submitter || f.querySelector('button'), function () {
+            return A.rpc('staff_decide_listing_report', { report_id: id, decision: how === 'dismissed' ? 'dismissed' : 'actioned', note: f.querySelector('input').value.trim() || null, pause_listing: how === 'pause' });
+          }, function () { A.toast(how === 'pause' ? 'Listing paused and report closed' : how === 'dismissed' ? 'Report dismissed' : 'Report closed', 'success'); });
+        });
       });
       bindAll('[data-moderate]', 'data-moderate', function (b, v) { var x = v.split('|'); A.act(b, function () { return A.rpc('staff_moderate_listing', { pid: x[1], new_status: x[0], note: null }); }, function () { A.toast(x[0] === 'active' ? 'Listing approved' : 'Listing rejected', 'success'); }); });
       bindAll('[data-verify]', 'data-verify', function (b, v) { var x = v.split('|'); A.act(b, function () { return A.rpc('staff_verify_seller', { sid: x[1], is_verified: x[0] === 'yes' }); }, function () { A.toast('Saved', 'success'); }); });

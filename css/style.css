@@ -787,6 +787,8 @@ a.contact-method:hover { border-color: var(--color-secondary); }
 .footer-legal p { margin: 0.25rem auto 0; max-width: none; }
 .footer-legal__links { list-style: none; margin: 0 0 0.35rem; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; }
 .footer-legal__links li { max-width: none; }
+/* Each link at least 24px tall (WCAG 2.2 target size), however the row wraps on a phone */
+.footer-legal__links a, .footer-legal__links .link-btn { display: inline-flex; align-items: center; min-height: 24px; }
 .site-footer .placeholder { background: #4A3B00; color: #FFE38A; }
 
 /* ---------- Data saver: hide product photos to save mobile data ---------- */
@@ -2045,3 +2047,9 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .late-credit p { margin: 0; }
 .late-credit__title { font-weight: 700; color: var(--color-heading); margin-bottom: 0.25rem !important; }
 .late-credit__code { font-size: 1.05rem; letter-spacing: 0.08em; }
+
+/* Report this listing: quiet until opened, at the end of the product page */
+.report-listing { margin: 1.25rem 0 0; padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); }
+.report-listing summary { cursor: pointer; font-weight: 600; color: var(--color-muted); min-height: 44px; display: flex; align-items: center; }
+.report-listing[open] summary { color: var(--color-heading); }
+.report-listing .form { margin-top: 0.4rem; }

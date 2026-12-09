@@ -1,7 +1,7 @@
 # Connected marketplace implementation and activation
 
 Updated 7 November 2026. Integrations were built while live activation stays disabled
-(`settings.api.enabled: false`). The hosted project has migrations **001–035** applied and the
+(`settings.api.enabled: false`). The hosted project has migrations **001–036** applied and the
 server functions deployed; the website still orders through WhatsApp until the staging
 rehearsal below passes and the owner approves activation. Follow the `supabase/migrations`
 folder (every file, in name order) and `npm run check:launch`, not a fixed range in this note.
@@ -92,6 +92,10 @@ Migration **032** is applied to the hosted project. It adds:
 - **Vouchers in the admin panel.** The catalogue role creates and changes vouchers, and finance can see how each is used. A voucher takes off either a percentage, optionally capped, or a whole-kwacha amount, with a minimum spend and dates. It can be limited to a number of uses in total and per buyer, counted by account or by phone number for guests. Uses come only from orders that weren't cancelled. The voucher row is locked while an order uses it, so two orders can't both take its last use.
 - **Voucher check in the cart.** In connected mode the cart asks `voucher_check` what a code takes off. It checks one exact code, for signed-in buyers only, so codes can't be listed. The order is checked again when it's placed.
 - **Sales on the Dashboard.** Finance and operations see sales by day for 7, 30 or 90 days, with a table and a CSV, plus the best-selling products, departments and payment methods.
+
+Migration **036** (listing reports and on-time delivery) is applied to the hosted project. It adds:
+- **Report this listing.** Every product page has a "Report this listing" form: fake or counterfeit, prohibited, unsafe, misleading, wrong department, or something else. Signed-in buyers' reports go to the new "Reported by buyers" list in admin Listings (catalogue role). There staff can pause the listing and close the report, or dismiss it, and each decision is logged. Each person can have one open report per listing and send up to 10 reports a day. Without the connected shop, the report opens WhatsApp.
+- **On-time delivery in each seller's record.** `seller_trust` adds the share of the seller's parcels delivered by their promised day, over the last 180 days. It's shown on product pages only from 5 judged parcels. Connected product pages now show the server's record (rating, orders delivered, reply time and on-time delivery) instead of figures counted in the browser.
 
 Migration **035** (late-delivery credit) is applied to the hosted project, with `daily-jobs` and `send-notifications` redeployed. It adds:
 - **A promised day for each parcel.** It's recorded when the order is placed: the parcel's most working days, counted on Zambian time, skipping closed days. Orders after the cut-off hour, 14:00 by default, count from the next working day, matching the dates the shop shows.

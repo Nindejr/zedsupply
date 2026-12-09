@@ -60,6 +60,8 @@ async function setup(page, { roles = ['owner'], staff = true, enrolled = false, 
     else if (p === '/rest/v1/seller_payouts') data = [{ id: 31, seller_id: 'sa-store', amount_zmw: 270, commission_zmw: 30, status: 'due', release_after: '2026-11-06T00:00:00Z', paid_at: null, reference: null, created_at: '2026-11-01T00:00:00Z', sellers: { name: 'Admin test store' }, orders: { ref: 'ZS-ADMIN001' } },
       { id: 32, seller_id: 'sa-store', amount_zmw: 90, commission_zmw: 10, status: 'due', release_after: '2026-11-06T00:00:00Z', paid_at: null, reference: null, created_at: '2026-11-02T00:00:00Z', sellers: { name: 'Admin test store' }, orders: { ref: 'ZS-ADMIN002' } }];
     else if (p === '/rest/v1/rpc/staff_mark_payouts_paid') data = body.payout_ids.length;
+    else if (p === '/rest/v1/rpc/staff_listing_reports') data = [{ id: 5, product_id: 'SA1', title: 'Designer handbag', image: '', listing_status: 'active', seller_id: 'sa-store', seller: 'Admin test store',
+      reason: 'counterfeit', details: 'The logo is wrong', status: 'open', created_at: '2026-12-08T09:00:00Z', reports_on_listing: 2 }];
     else if (p === '/rest/v1/rpc/staff_ai_usage') data = { requests: 12, done: 11, people: 3, input_tokens: 18400, output_tokens: 4100 };
     else if (p === '/rest/v1/rpc/staff_sales_report') data = salesReport(body.p_days);
     else if (p === '/rest/v1/rpc/staff_vouchers') data = vouchers;
@@ -476,4 +478,19 @@ test('the owner sets the late-delivery credit and the order cut-off', async ({ p
   await page.getByLabel('Orders after this hour count from the next working day').fill('15');
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect.poll(() => (calls.find(c => c.path === '/rest/v1/rpc/staff_set_shop_settings') || {}).body).toEqual({ changes: { late_credit_pct: 10, order_cutoff_hour: 15 } });
+});
+
+test('catalogue staff see reported listings, and pause one while closing its report', async ({ page }) => {
+  const { calls } = await setup(page, { roles: ['catalogue'], enrolled: true });
+  await signIn(page); await confirmApp(page);
+  await navTo(page, 'Listings');
+  const row = page.locator('tr', { has: page.getByRole('rowheader').filter({ hasText: 'Designer handbag' }) });
+  await expect(page.getByRole('heading', { name: 'Reported by buyers' })).toBeVisible();
+  await expect(row).toContainText('Fake or counterfeit');
+  await expect(row).toContainText('The logo is wrong');
+  await expect(row).toContainText('2 open reports on this listing');
+  await row.getByLabel('Note for the log').fill('Asked the seller for receipts');
+  await row.getByRole('button', { name: 'Pause listing and close' }).click();
+  await expect.poll(() => (calls.find(c => c.path === '/rest/v1/rpc/staff_decide_listing_report') || {}).body).toEqual({ report_id: 5, decision: 'actioned', note: 'Asked the seller for receipts', pause_listing: true });
+  await expect(page.locator('#admin-toast')).toHaveText('Listing paused and report closed');
 });

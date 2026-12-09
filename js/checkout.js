@@ -274,7 +274,7 @@
                 : '<button class="btn btn--primary btn--block" type="button" id="co-review" aria-haspopup="dialog">Review and place order</button>') +
               '<div id="server-checkout-review" aria-live="polite"></div>' +
               '<p class="pmeta">' + (ratesOn() ? 'Check everything in the next step before you place the order. ' : '') + 'Your order reaches us when you press Send in WhatsApp. We confirm it there, then send payment instructions. We never ask for your PIN.</p>' +
-              '<p class="pmeta">By placing your order you agree to our <a href="privacy.html">privacy policy</a> and <a href="help.html#returns">returns and buyer protection</a>.</p>') +
+              '<p class="pmeta">By placing your order you agree to our <a href="terms.html">terms of use</a>, <a href="privacy.html">privacy policy</a> and <a href="help.html#returns">returns and buyer protection</a>.</p>') +
             '<button class="link-btn link-btn--danger" type="button" id="clear-cart">Empty cart</button>' +
           '</aside></div>' +
           // Review before buying: everything in one window, then the button that places the order

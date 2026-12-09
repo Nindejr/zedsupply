@@ -88,3 +88,5 @@
 .admin-bars__track { grid-area: track; height: 8px; border-radius: 4px; background: var(--chart-grid); overflow: hidden; }
 .admin-bars__fill { display: block; height: 100%; border-radius: 4px; background: var(--chart-bar); }
 .admin-panels > .card { margin: 0; }
+.admin-report { display: grid; gap: 0.4rem; min-width: 14rem; }
+.admin-report .btn-row { gap: 0.35rem; }

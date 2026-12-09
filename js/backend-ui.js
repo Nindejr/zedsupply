@@ -294,6 +294,36 @@
     B.rpc(name, body).then(done).catch(function (e) { Z().toast(esc(e.message), 'error'); button.disabled = false; });
   }
   // Invitations for this account's confirmed email, shown on My Account
+  // ---------- The seller's public record, and reports about listings ----------
+  // The product page asks the server once per seller for its record (orders delivered, rating,
+  // on-time delivery), then redraws the "About this seller" line with it.
+  var trustAsked = {};
+  var productReadyBefore = ext.hooks.productReady;
+  ext.hooks.productReady = function (p) {
+    var r = productReadyBefore ? productReadyBefore.apply(null, arguments) : undefined;
+    var s = active() && p && Z().seller(p.seller);
+    if (s && !trustAsked[s.id]) {
+      trustAsked[s.id] = B.rpc('seller_trust', { sid: s.id }).then(function (t) {
+        if (!t) return;
+        s.trust = { server: true, rating: t.rating == null ? 0 : Number(t.rating), reviews: Number(t.reviews) || 0, delivered: Number(t.orders_delivered) || 0,
+          replyHours: t.reply_hours == null ? 0 : Math.max(1, Math.round(Number(t.reply_hours))), since: t.member_since || '', onTime: t.on_time_pct == null ? null : Number(t.on_time_pct) };
+      }, function () { delete trustAsked[s.id]; });
+    }
+    if (s && trustAsked[s.id]) trustAsked[s.id].then(function () {
+      var box = document.querySelector('[data-seller-trust="' + CSS.escape(s.id) + '"]');
+      if (box && s.trust && s.trust.server) box.outerHTML = ext.hooks.productSeller(p, s);
+    });
+    return r;
+  };
+  // "Report this listing": signed-in buyers send it to the catalogue team
+  ext.hooks.reportListing = function (report, done) {
+    if (!active()) return;
+    if (!B.profile()) { setTimeout(function () { done({ error: 'Sign in to report a listing, or send it on WhatsApp.' }); }); return true; }
+    B.rpc('report_listing', { p_product: report.product_id, p_reason: report.reason, p_details: report.details || null })
+      .then(function (r) { done({ ok: true, already: !!(r && r.already) }); }, function (e) { done({ error: e.message }); });
+    return true;
+  };
+
   // ---------- AI listing helper ----------
   // The seller's listing form asks for a draft through here. Only once the shop is connected
   // and the seller is signed in; the server checks they belong to a store and the daily limits.
