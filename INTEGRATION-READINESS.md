@@ -1,7 +1,7 @@
 # Connected marketplace implementation and activation
 
 Updated 7 November 2026. Integrations were built while live activation stays disabled
-(`settings.api.enabled: false`). The hosted project has migrations **001–033** applied (034 and 035 are ready to apply) and the
+(`settings.api.enabled: false`). The hosted project has migrations **001–035** applied and the
 server functions deployed; the website still orders through WhatsApp until the staging
 rehearsal below passes and the owner approves activation. Follow the `supabase/migrations`
 folder (every file, in name order) and `npm run check:launch`, not a fixed range in this note.
@@ -93,7 +93,7 @@ Migration **032** is applied to the hosted project. It adds:
 - **Voucher check in the cart.** In connected mode the cart asks `voucher_check` what a code takes off. It checks one exact code, for signed-in buyers only, so codes can't be listed. The order is checked again when it's placed.
 - **Sales on the Dashboard.** Finance and operations see sales by day for 7, 30 or 90 days, with a table and a CSV, plus the best-selling products, departments and payment methods.
 
-Migration **035** (late-delivery credit) is ready to apply; it isn't on the hosted project yet. It adds:
+Migration **035** (late-delivery credit) is applied to the hosted project, with `daily-jobs` and `send-notifications` redeployed. It adds:
 - **A promised day for each parcel.** It's recorded when the order is placed: the parcel's most working days, counted on Zambian time, skipping closed days. Orders after the cut-off hour, 14:00 by default, count from the next working day, matching the dates the shop shows.
 - **A daily credit check.** `daily-jobs` checks confirmed parcels that missed that day: not delivered by its end, going by the courier's record or the handover. Each earns the buyer a one-use voucher worth 7% of that parcel's delivery fee. It's rounded to the kwacha, at least K1, and valid for 90 days.
 - **Who can use it.** The voucher works only for the buyer's account, or a guest's phone number. Personal credits stay out of the staff voucher list.
@@ -101,9 +101,7 @@ Migration **035** (late-delivery credit) is ready to apply; it isn't on the host
 - **Owner settings.** In Settings the owner sets the percentage (0 switches it off) and the cut-off hour.
 - **What the shop shows.** Product pages and checkout show a short promise list: the arrival day, the credit if it's late (connected mode only, where the server issues it), the returns terms and cash on delivery, if offered.
 
-After applying it, redeploy `daily-jobs` and `send-notifications`.
-
-Migration **034** (the AI listing helper) is ready to apply; it isn't on the hosted project yet. It adds:
+Migration **034** (the AI listing helper) is applied to the hosted project, and `ai-assist` is deployed. It runs once `ANTHROPIC_API_KEY` is set. It adds:
 - **The AI listing helper.** On the seller's listing form, "Draft my listing" sends the seller's notes and up to three of their photos to the `ai-assist` function. That function asks Claude Opus 5.5 for a draft, and the form fills the empty fields; the seller can choose to replace what they've written. The draft also lists questions for the seller to check before saving. Listings are still moderated as before.
 - **Who can use it.** Only store members and staff, and only once the shop is connected and they are signed in.
 - **Limits.** In Settings the owner can switch it off, see 30-day usage and set daily limits per person (default 20) and for the shop (default 300). Each request is logged with its token counts, but not the notes or photos. The usage API also permits Finance staff.
@@ -111,8 +109,7 @@ Migration **034** (the AI listing helper) is ready to apply; it isn't on the hos
 
 To switch it on:
 1. Create an API key at console.anthropic.com, and set a monthly spend limit there.
-2. In your own terminal, run `npx.cmd supabase secrets set ANTHROPIC_API_KEY=<the key>`. Don't paste the key in chat or commit it.
-3. Apply migration 034, then deploy `ai-assist`.
+2. In your own terminal, run `npx.cmd supabase secrets set ANTHROPIC_API_KEY=<the key>`. Don't paste the key in chat or commit it. The deployed function picks it up; no redeploy is needed.
 
 Migration **033** is applied to the hosted project, and `daily-jobs` and `send-notifications` are redeployed with it. It adds **cart reminders**, which are opt-in:
 - **Off until the buyer switches them on.** A signed-in buyer turns them on in My Account and chooses WhatsApp or email.

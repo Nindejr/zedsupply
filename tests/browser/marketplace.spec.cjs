@@ -408,6 +408,8 @@ test('checkout prices delivery as choices change, reviews the order, then gives 
   expect(message).toContain('Delivery (Standard): K210 [Sample Store A standard K85; Sample Store B standard K125]');
   expect(message).toContain('Order total: K1,114');
   await wa.close();
+  // The page clock is frozen for this test; move it on so the short timer that opens the order page runs
+  await page.clock.runFor(1000);
   await expect(page).toHaveURL(/#\/order\/ZS-[A-Z0-9]{8}\?placed=1$/);
   await expect(page.getByText('Thank you, your order is placed')).toBeVisible();
   await expect(page.locator('.parcels')).toContainText('Your 2 parcels');
@@ -596,6 +598,8 @@ test('after an order, the buyer chooses whether bought items leave the wishlist,
   await page.context().route('https://wa.me/**', route => route.fulfill({ body: 'WhatsApp' }));
   const [wa] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('dialog').getByRole('link', { name: /Place order/ }).click()]);
   await wa.close();
+  // The page clock is frozen for this test; move it on so the short timer that opens the order page runs
+  await page.clock.runFor(1000);
   await expect(page).toHaveURL(/\?placed=1$/);
   // The confirmation asks once, without blocking anything
   const ask = page.locator('[data-wish-prompt]');
