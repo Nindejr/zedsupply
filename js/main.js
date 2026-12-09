@@ -680,7 +680,9 @@
       '<form class="form" id="report-form" novalidate><fieldset class="field"><legend>What\'s wrong with it?</legend><div class="checks">' +
       REPORT_REASONS.map(function (r) { return '<div class="check"><input type="radio" name="report-reason" id="rr-' + r[0] + '" value="' + r[0] + '"><label for="rr-' + r[0] + '">' + r[1] + '</label></div>'; }).join('') +
       '</div></fieldset><div class="field"><label for="report-details">Details (optional, needed for "Something else")</label><textarea id="report-details" rows="3" maxlength="500"></textarea></div>' +
-      '<button class="btn btn--secondary btn--sm" type="submit">Send report</button><p class="form-status" id="report-status" role="status"></p>' +
+      '<button class="btn btn--secondary btn--sm" type="submit">Send report</button> ' +
+      (secureMode() ? '<button class="link-btn" type="submit" value="whatsapp">Send on WhatsApp</button> ' : '') +
+      '<p class="form-status" id="report-status" role="status"></p>' +
       '<p class="pmeta">We look at every report. To complain about an order you\'ve received, use <a href="#/complaints">Support</a>.</p></form></details>';
   }
   function bindReportListing(p) {
@@ -694,16 +696,16 @@
       status.textContent = bad;
       if (bad) return;
       var report = { product_id: p.id, reason: picked.value, details: details }, btn = $('button[type="submit"]', form);
-      var sent = ext('reportListing', report, function (r) {
+      var sent = (!e.submitter || e.submitter.value !== 'whatsapp') && ext('reportListing', report, function (r) {
         btn.disabled = false;
         if (!status.isConnected) return;
         status.className = 'form-status ' + (r.error ? 'is-error' : 'is-success');
         status.textContent = r.error || (r.already ? 'You\'ve already reported this listing. We\'re looking at it.' : 'Thank you. The catalogue team will look at this listing.');
       });
       if (sent) { btn.disabled = true; status.textContent = 'Sending…'; return; }
-      // Not connected: send the report on WhatsApp
       var label = REPORT_REASONS.filter(function (r) { return r[0] === picked.value; })[0][1];
-      window.open(waUrl('I\'d like to report a listing: ' + p.title + ' (' + p.id + '). Problem: ' + label + '.' + (details ? ' Details: ' + details : '')), '_blank', 'noopener');
+      var message = 'I\'d like to report a listing: ' + p.title + ' (' + p.id + '). Problem: ' + label + '.' + (details ? ' Details: ' + details : '');
+      window.open(WA + encodeURIComponent(message), '_blank', 'noopener');
       status.className = 'form-status is-success';
       status.textContent = 'WhatsApp opened with your report. Press Send there to send it.';
     });
@@ -804,7 +806,8 @@
   function workingDay(n) {
     var current = deliveryNow();
     var d = new Date(current.getFullYear(), current.getMonth(), current.getDate()), closed = DELIVERY.closedDays || [];
-    var left = n + (current.getHours() >= (Number(DELIVERY.cutoff) || 24) ? 1 : 0);
+    var cutoff = DELIVERY.cutoff == null ? 24 : Number(DELIVERY.cutoff);
+    var left = n + (current.getHours() >= cutoff ? 1 : 0);
     while (left > 0) { d = shift(d, 1); if (closed.indexOf(d.getDay()) === -1) left--; }
     return d;
   }
@@ -1404,8 +1407,10 @@
     if (o.delivery && pct) {
       var pctText = String(Math.round(pct * 10) / 10) + '%';
       if (!o.fees) items.push('If it\'s late, ' + pctText + ' of the delivery fee comes back to you as credit');
-      else {
-        var credit = o.fees.reduce(function (n, f) { return n + lateCreditFor(f); }, 0);
+      else if (o.fees.length > 1) {
+        if (o.fees.some(function (f) { return f > 0; })) items.push('For each late parcel with a delivery fee, you get ' + pctText + ' of its fee as credit');
+      } else {
+        var credit = lateCreditFor(o.fees[0]);
         if (credit) items.push('If it\'s late, you get ' + kwacha(credit) + ' credit (' + pctText + ' of the delivery fee)');
       }
     }

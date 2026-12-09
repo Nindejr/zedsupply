@@ -10,6 +10,18 @@ const D = sandboxD.ZS_DELIVERY;
 // Arrays from the script's own context compare by value only after a copy
 const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, m);
 
+test('checkout describes late credit separately for each paid parcel', () => {
+  const src = require('node:fs').readFileSync('js/main.js', 'utf8');
+  const sandbox = {
+    window: { ZS_PROMISES: { late_credit_pct: 7 } },
+    secureMode: () => true, OPTS: {}, payMethods: () => [], kwacha: amount => 'K' + amount
+  };
+  require('node:vm').runInNewContext(src.slice(src.indexOf('  function lateCreditPct('), src.indexOf('  function sellerName(')), sandbox);
+  assert.match(sandbox.promiseHTML({ delivery: true, fees: [45] }), /K3 credit/);
+  assert.match(sandbox.promiseHTML({ delivery: true, fees: [45, 85] }), /For each late parcel with a delivery fee, you get 7%/);
+  assert.equal(sandbox.promiseHTML({ delivery: true, fees: [0, 0] }), '');
+});
+
 const rates = [
   { zone: 'town', speed: 'standard', fee: 45, kg: 5, perKg: 5, days: [1, 2] },
   { zone: 'town', speed: 'express', fee: 85, kg: 5, perKg: 8, days: [1, 1] },

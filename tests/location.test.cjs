@@ -104,6 +104,9 @@ test('delivery promises use the current Zambia clock, cutoff and closed days', (
   assert.equal(context.sameDayFor(seller), '', 'Sunday in Zambia is closed');
   clock = Date.parse('2026-11-04T12:00:00Z');
   assert.equal(context.workingDay(1).getDate(), 6, '14:00 Zambia cutoff moves the estimate forward');
+  context.DELIVERY.cutoff = 0;
+  clock = Date.parse('2026-11-04T06:00:00Z');
+  assert.equal(context.workingDay(1).getDate(), 6, 'a midnight cutoff applies throughout the day');
   context.loc.mode = 'collection';
   clock = Date.parse('2026-11-04T07:00:00Z');
   assert.equal(context.sameDayFor(seller), '');

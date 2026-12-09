@@ -310,6 +310,7 @@
             if (dq.parcels.length > 1 || dq.parcels.some(function (p) { return p.speed !== dq.speed; }))
               rows += dq.parcels.map(function (p) { return '<div class="totals__sub"><dt>' + esc(sellerName(p.id)) + ' · ' + esc(speedName(p.speed)) + '</dt><dd>' + feeText(p.fee, p.free) + '</dd></div>'; }).join('');
           }
+          var allDatesKnown = dq && dq.parcels.length && dq.parcels.every(function (p) { return p.days; });
           return '<dl class="totals"><div><dt>Items (' + units + ')</dt><dd>' + kwacha(sub) + '</dd></div>' +
             (save ? '<div class="is-save"><dt>You save</dt><dd>' + kwacha(save) + '</dd></div>' : '') +
             (vOff ? '<div class="is-save"><dt>Voucher ' + esc(v.code) + '</dt><dd>−' + kwacha(vOff) + '</dd></div>' : '') +
@@ -320,7 +321,7 @@
             (liveQuoteId ? '<p class="pmeta live-price">Live price from ' + esc(liveFrom) + ', held for 30 minutes.</p>' : '') +
             // Our promise for this order: the latest parcel's day and the credit if it's late
             promiseHTML({ delivery: dg.length > 0,
-              days: dq && dq.parcels.some(function (p) { return p.days; }) ? Math.max.apply(null, dq.parcels.filter(function (p) { return p.days; }).map(function (p) { return p.days[1]; })) : null,
+              days: allDatesKnown ? Math.max.apply(null, dq.parcels.map(function (p) { return p.days[1]; })) : null,
               fees: dq && !dq.pending ? dq.parcels.map(function (p) { return p.free ? 0 : p.fee; }) : null });
         };
         // Amazon-style nudge: how much more for free standard delivery

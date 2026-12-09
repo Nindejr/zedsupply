@@ -591,6 +591,16 @@ test('the seller panel shows the server record with on-time delivery, and a sign
   await report.getByRole('button',{name:'Send report'}).click();
   await expect(report.locator('#report-status')).toHaveText('Sign in to report a listing, or send it on WhatsApp.');
   expect(calls.filter(c => c.path === '/rest/v1/rpc/report_listing')).toHaveLength(0);
+  await page.context().route('https://wa.me/**', route => route.fulfill({ body: 'WhatsApp' }));
+  const [whatsapp] = await Promise.all([
+    page.context().waitForEvent('page'),
+    report.getByRole('button', { name: 'Send on WhatsApp' }).click()
+  ]);
+  const message = new URL(whatsapp.url()).searchParams.get('text');
+  expect(message).toContain('(LIVE1). Problem: Fake or counterfeit.');
+  expect(message).not.toContain('Test area');
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/report_listing')).toHaveLength(0);
+  await whatsapp.close();
   // Signed in: it reaches the catalogue team
   await signIn(page);
   await page.goto('/index.html?demo=0#/search?q=lamp');
