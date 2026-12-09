@@ -532,6 +532,9 @@
           '<fieldset class="field"><legend>Support and staff</legend><div class="field-row">' + num('support_reply_hours', 'Hours to reply to a complaint', 'min="1" max="336" step="1"', 'Leave empty if no reply time is promised yet.') + '</div>' +
             tick('staff_mfa_required', 'Staff confirm sign-ins with an authenticator app', 'Strongly recommended: switch off only while setting up') +
             field('ad-set-site_url', 'Site address', '<input id="ad-set-site_url" data-k="site_url" type="url" maxlength="200" required value="' + e(s.site_url || '') + '">', 'Used in email links, starting https:// and ending with /') + '</fieldset>' +
+          (s.late_credit_pct != null ? '<fieldset class="field"><legend>Delivery promise</legend><div class="field-row">' +
+            num('late_credit_pct', 'Credit when a parcel is late (% of its delivery fee)', 'min="0" max="50" step="0.1" required', 'The buyer gets a one-use voucher for this share of the parcel\'s fee, at least K1, if it misses its promised day. 0 switches it off.') +
+            num('order_cutoff_hour', 'Orders after this hour count from the next working day', 'min="0" max="24" step="1" required', 'Used for the promised day and the dates the shop shows.') + '</div></fieldset>' : '') +
           (typeof s.ai_enabled === 'boolean' ? '<fieldset class="field"><legend>AI listing helper</legend>' + tick('ai_enabled', 'Sellers can draft listings with AI', 'Uses Claude by Anthropic. Sellers check every draft, and listings are still moderated') +
             '<div class="field-row">' + num('ai_daily_per_person', 'AI drafts a day for each person', 'min="1" max="200" step="1" required') +
             num('ai_daily_for_shop', 'AI drafts a day for the whole shop', 'min="1" max="10000" step="1" required', 'This caps the daily cost.') + '</div>' +

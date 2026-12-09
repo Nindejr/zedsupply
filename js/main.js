@@ -52,7 +52,11 @@
     backendInitialized = true;
     // Delivery prices have one source, the database: the same figures checkout charges
     window.ZSBackend.initialize().then(function () {
-      return window.ZSBackend.rpc('delivery_settings', {}).then(function (x) { window.ZS_DELIVERY_SETTINGS = x; }, function () { /* fees stay "confirmed on WhatsApp" */ });
+      return Promise.all([
+        window.ZSBackend.rpc('delivery_settings', {}).then(function (x) { window.ZS_DELIVERY_SETTINGS = x; }, function () { /* fees stay "confirmed on WhatsApp" */ }),
+        // What the shop promises buyers, e.g. a credit when a parcel is late
+        window.ZSBackend.rpc('shop_promises', {}).then(function (x) { window.ZS_PROMISES = x; }, function () { /* no promise shown */ })
+      ]);
     }).then(start, start);
     return;
   }
@@ -826,6 +830,11 @@
         '<p class="pmeta">' + meta + '</p>';
     }
     if (loc && !user()) out += '<p class="pmeta"><a href="#/account">Sign in</a> to keep your location and see the most accurate dates and offers.</p>';
+    // Our promise: the latest day applies to delivery here at the standard estimate
+    if (loc && loc.mode !== 'collection' && deliversHere(s)) {
+      var pe = estimateFor(zoneFor(s));
+      out += promiseHTML({ delivery: true, days: pe && !sameDayFor(s) ? pe.max : null, fees: null });
+    } else out += promiseHTML({ delivery: false });
     return '<div class="fulfil">' + out + '</div>';
   }
   // Delivery or collection: saved with the location; remembered for this visit before one is set
@@ -1186,6 +1195,8 @@
 
   /* ---------- Delivery days and times (settings.delivery) ---------- */
   var DELIVERY = S.delivery || {};
+  // Connected: the order cut-off comes from the database, so the dates shown match the dates promised
+  if (secureMode() && window.ZS_PROMISES && window.ZS_PROMISES.order_cutoff_hour != null) DELIVERY.cutoff = Number(window.ZS_PROMISES.order_cutoff_hour);
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   // The days a buyer can ask for: from leadDays ahead, for daysAhead days, skipping closed days
@@ -1340,6 +1351,29 @@
     return known ? arrivesText([lo, hi]) : '';
   }
   function feeText(fee, free) { return free || fee === 0 ? 'FREE' : kwacha(fee); }
+  /* ---------- Our promise (product page and checkout) ----------
+     The latest arrival day, the credit if a parcel is late, the returns terms and cash on
+     delivery: only what's true for this shop. The late credit is shown only when the server
+     issues it (connected, with a percentage set in admin Settings). */
+  function lateCreditPct() { var p = secureMode() && window.ZS_PROMISES ? Number(window.ZS_PROMISES.late_credit_pct) : 0; return p > 0 ? p : 0; }
+  // The credit for one parcel, as the server works it out: the percentage of its fee, to the kwacha, at least K1
+  function lateCreditFor(fee) { var pct = lateCreditPct(); return pct && Number(fee) > 0 ? Math.max(1, Math.round(Number(fee) * pct / 100)) : 0; }
+  // o: { delivery: true when it's delivered, days: most working days or null, fees: each parcel's fee, or null while unknown }
+  function promiseHTML(o) {
+    var items = [], pct = lateCreditPct(), r = OPTS.returns;
+    if (o.delivery && o.days != null) items.push('Arrives by <strong>' + esc(shortDate(workingDay(o.days))) + '</strong>');
+    if (o.delivery && pct) {
+      var pctText = String(Math.round(pct * 10) / 10) + '%';
+      if (!o.fees) items.push('If it\'s late, ' + pctText + ' of the delivery fee comes back to you as credit');
+      else {
+        var credit = o.fees.reduce(function (n, f) { return n + lateCreditFor(f); }, 0);
+        if (credit) items.push('If it\'s late, you get ' + kwacha(credit) + ' credit (' + pctText + ' of the delivery fee)');
+      }
+    }
+    if (r) items.push('Faulty, damaged or wrong: free return within ' + r.faultyDays + ' days. Change your mind on most items within ' + r.changeOfMindDays + ' days. <a href="help.html#returns">Returns</a>');
+    if (payMethods().some(function (m) { return m.id === 'cod'; })) items.push('Pay in cash when it arrives');
+    return items.length ? '<ul class="promise" aria-label="Our promise">' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' : '';
+  }
   function sellerName(id) { var s = seller(id); return s ? s.name : 'Zed Supply'; }
   // A short line about a parcel, for the review, receipt and order page
   function parcelLine(p) {
@@ -3611,7 +3645,7 @@
   var checkoutKit = {
     $: $, $$: $$, CARD_WARNING: CARD_WARNING, COURIERS: COURIERS, D: D, DELIVERY: DELIVERY, OPTS: OPTS,
     PAY_ASK: PAY_ASK, PAY_KINDS: PAY_KINDS, SCOPES: SCOPES, VAT: VAT, W: W, ZD: ZD, ZP: ZP,
-    addressLine: addressLine, addresses: addresses, addressesOn: addressesOn, arrivesText: arrivesText,
+    addressLine: addressLine, addresses: addresses, addressesOn: addressesOn, arrivesText: arrivesText, promiseHTML: promiseHTML,
     bindSaved: bindSaved, byName: byName, cards: cards, cart: cart,
     checkoutNeedsDelivery: checkoutNeedsDelivery, cleanText: cleanText, closeDialog: closeDialog,
     coMode: coMode, collectionAt: collectionAt, courier: courier, crumbs: crumbs, dayLabel: dayLabel,
@@ -3642,8 +3676,15 @@
   if (window.ZSModules && window.ZSModules.listing) views.listing = window.ZSModules.listing(listingKit).listing;
 
   // What extensions may use. Read-only views of the store, plus the shared page helpers.
+  // "Tue 9 Dec" for a date from the server (YYYY-MM-DD)
+  function dayText(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? shortDate(new Date(+m[1], +m[2] - 1, +m[3])) : ''; }
+  // The credit a late parcel earned, on the order page
+  function lateCreditHTML(p) {
+    return '<div class="late-credit" role="note"><p class="late-credit__title">This parcel came after the day we promised, so here\'s ' + kwacha(Number(p.late_credit_zmw)) + ' off your next order</p>' +
+      '<p>Use the code <strong class="late-credit__code">' + esc(p.late_credit_code) + '</strong> at checkout by ' + esc(dayText(p.late_credit_ends)) + '. It works once, for your account.</p></div>';
+  }
   window.ZS = {
-    D: D, S: S, ZP: ZP, store: store, today: today,
+    D: D, S: S, ZP: ZP, store: store, today: today, dayText: dayText, lateCreditHTML: lateCreditHTML,
     products: function () { return products; }, product: product, seller: seller, dept: dept, user: user, orders: orders,
     cart: cart, addToCart: addToCart, complaints: complaints, listings: listingsApi, loc: function () { return loc; },
     esc: esc, kwacha: kwacha, niceDate: niceDate, waUrl: waUrl, handoverHTML: handoverHTML, toast: toast, show: show, crumbs: crumbs, head: head, empty: empty,

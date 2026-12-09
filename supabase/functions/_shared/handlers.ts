@@ -180,8 +180,15 @@ export const TEMPLATES: Record<string, (p: Json) => string[]> = {
   rider_application_update: p => [String(p.name || 'there'), ({ info_needed: 'needs more information', vetting: 'is ready for the in-person checks', approved: 'is approved', rejected: 'was not approved' } as Record<string, string>)[String(p.status)] || 'has been updated'],
   parcel_update: p => [String(p.ref), ({ out_for_delivery: 'is out for delivery', delivered: 'has been delivered by the courier', failed: 'could not be delivered; the courier will try again' } as Record<string, string>)[String(p.status)] || 'has an update'],
   // Sent only to buyers who switched cart reminders on (migration 033)
-  cart_reminder: p => [String(p.name || 'there'), cartSummary(p)]
+  cart_reminder: p => [String(p.name || 'there'), cartSummary(p)],
+  // A parcel missed its promised day: the buyer's credit (migration 035)
+  late_delivery_credit: p => [String(p.ref), 'K' + Number(p.amount), String(p.code), creditEnds(p)]
 };
+// "9 Mar 2027", the last day a credit can be used
+function creditEnds(p: Json): string {
+  const d = new Date(String(p.ends) + 'T12:00:00Z');
+  return Number.isNaN(d.getTime()) ? String(p.ends) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
 // "Solar lantern", or "Solar lantern and 2 more items"
 function cartSummary(p: Json): string {
   const more = Math.max(0, Math.floor(Number(p.more) || 0));
@@ -205,6 +212,20 @@ export const EMAILS: Record<string, (p: Json, site: string) => { subject: string
         '<div style="padding:20px 24px;color:#1A2238"><p>Hello ' + html(String(p.name || 'there')) + ',</p><p>Thank you for your order. ' + html(summary) + '</p>' +
         '<p><a href="' + html(link) + '" style="display:inline-block;background:#F5C542;color:#2A1C00;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700">View your receipt</a></p>' +
         '<p style="color:#4A5670;font-size:13px">Sign in to your account to open it. We never ask for your PIN.</p></div></div>' };
+  },
+  late_delivery_credit: (p, site) => {
+    const ref = String(p.ref), code = String(p.code), amount = 'K' + Number(p.amount), ends = creditEnds(p), link = site + 'index.html#/order/' + encodeURIComponent(ref);
+    const text = `Hello,\n\nPart of your order ${ref} didn't reach you by the day we promised. Sorry about that. Here's ${amount} off your next order: use the code ${code} at checkout by ${ends}.\n\n` +
+      `It works only for your account (or the phone number on the order), once. See your order: ${link}\n\nZed Supply · Lusaka, Zambia`;
+    return { subject: `A ${amount} credit for your late delivery: ${ref}`, text,
+      html: '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #DCDFE4;border-radius:12px;overflow:hidden">' +
+        '<div style="background:#0A2A66;color:#fff;padding:20px 24px"><p style="margin:0;font-size:20px;font-weight:700">Zed Supply</p><p style="margin:4px 0 0">A credit for your late delivery</p></div>' +
+        '<div style="height:5px;background:linear-gradient(90deg,#198A00 0 64%,#DE2010 64% 76%,#000 76% 88%,#EF7D00 88%)"></div>' +
+        '<div style="padding:20px 24px;color:#1A2238"><p>Part of your order ' + html(ref) + ' didn\'t reach you by the day we promised. Sorry about that.</p>' +
+        '<p>Here\'s <strong>' + html(amount) + '</strong> off your next order. Use this code at checkout by ' + html(ends) + ':</p>' +
+        '<p style="font-size:22px;font-weight:700;letter-spacing:0.08em;background:#FFF7DC;border:1px dashed #E7AE34;border-radius:10px;padding:10px 14px;display:inline-block">' + html(code) + '</p>' +
+        '<p><a href="' + html(link) + '" style="display:inline-block;background:#F5C542;color:#2A1C00;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700">See your order</a></p>' +
+        '<p style="color:#4A5670;font-size:13px">It works once, only for your account or the phone number on the order.</p></div></div>' };
   },
   cart_reminder: (p, site) => {
     const cart = site + 'index.html#/cart', account = site + 'index.html#/account', name = String(p.name || 'there'), items = cartSummary(p);
@@ -304,14 +325,16 @@ export async function sendNotifications(req: Request, deps: Deps): Promise<Respo
 }
 
 // POST /daily-jobs (scheduled once a day): releases payouts whose hold has passed, cancels
-// lay-bys not paid by their date, and queues cart reminders for buyers who asked for them
+// lay-bys not paid by their date, queues cart reminders for buyers who asked for them, and
+// credits buyers whose parcels missed their promised day
 export async function dailyJobs(req: Request, deps: Deps): Promise<Response> {
   if (req.headers.get('authorization') !== 'Bearer ' + deps.env('CRON_SECRET') || !deps.env('CRON_SECRET')) return reply(401, { error: 'Not allowed' });
   if (req.method !== 'POST') return reply(405, { error: 'Use POST' });
   const released = await deps.sql('SELECT app.release_due_payouts() AS n', []);
   const expired = await deps.sql('SELECT app.expire_laybys() AS n', []);
   const reminded = await deps.sql('SELECT app.queue_cart_reminders() AS n', []);
-  return reply(200, { payouts_released: released[0].n, laybys_expired: expired[0].n, cart_reminders: reminded[0].n });
+  const late = await deps.sql('SELECT app.issue_late_credits() AS n', []);
+  return reply(200, { payouts_released: released[0].n, laybys_expired: expired[0].n, cart_reminders: reminded[0].n, late_credits: late[0].n });
 }
 
 // POST /start-payment { order_ref, phone }: asks the payment provider to send a mobile money

@@ -207,7 +207,7 @@
     var events = await B.read('shipment_events?select=id,status,tracking_ref,note,handover,created_at&order_id=eq.' + o.id + '&order=created_at.asc&limit=100');
     var handover = /^(placed|confirmed|dispatched)$/.test(o.status) ? await B.read('order_handover_codes?select=code&order_id=eq.' + o.id) : [];
     var refunds = await B.read('refund_events?select=amount_zmw,payments!inner(order_id)&payments.order_id=eq.' + o.id + '&limit=100');
-    var parcels = await B.read('order_parcels?select=seller_id,speed,fee_zmw,free,courier_id,tracking_ref,courier_status,min_days,max_days&order_id=eq.' + o.id);
+    var parcels = await B.read('order_parcels?select=seller_id,speed,fee_zmw,free,courier_id,tracking_ref,courier_status,min_days,max_days,latest_date,late_credit_code,late_credit_zmw,late_credit_ends&order_id=eq.' + o.id);
     var tracking = parcels.length ? await B.read('courier_tracking_events?select=seller_id,status,description,location,occurred_at&order_id=eq.' + o.id + '&order=occurred_at.desc&limit=100') : [];
     if (ticket !== navigation) return;
     show((query && query.get('placed') ? '<div class="placed" role="status"><p class="placed__title">Thank you, your order is placed</p><p>We\'ll confirm it on WhatsApp. Your receipt is ready to download or send.</p></div>' + Z().wishPromptHTML(o.ref) : '') +
@@ -221,6 +221,8 @@
       (parcels.length ? '<section class="parcels"><h3>' + (parcels.length === 1 ? 'Your parcel' : 'Your ' + parcels.length + ' parcels') + '</h3>' + parcels.map(function (p) {
         var c = p.courier_id ? Z().courier(p.courier_id) : null, url = Z().trackUrl(c, p.tracking_ref), evs = tracking.filter(function (t) { return t.seller_id === p.seller_id; });
         return '<article class="parcel"><p class="parcel__head"><strong>' + esc((Z().seller(p.seller_id) || {}).name || p.seller_id) + '</strong><span>' + esc(Z().speedName(p.speed)) + ' · ' + (p.fee_zmw == null ? 'fee to be quoted' : Z().feeText(Number(p.fee_zmw), p.free)) + '</span></p>' +
+          (p.latest_date ? '<p class="pmeta">Promised by ' + esc(Z().dayText(p.latest_date)) + '</p>' : '') +
+          (p.late_credit_code ? Z().lateCreditHTML(p) : '') +
           '<p class="pmeta">' + (c ? 'Courier: ' + esc(c.name) : 'Courier: arranged by Zed Supply') + ' · ' + (p.tracking_ref ? 'Tracking number <strong>' + esc(p.tracking_ref) + '</strong>' : 'tracking number added when it\'s sent') + '</p>' +
           (url ? '<a class="btn btn--secondary btn--sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Track with ' + esc(c.name) + '<span class="visually-hidden"> (opens in a new tab)</span></a>' : '') +
           (evs.length ? '<ol class="track-events" aria-label="Courier updates, newest first">' + evs.map(function (t, i) { return '<li' + (i ? '' : ' class="is-latest"') + '><span class="track-events__what">' + esc(Z().TRACK[t.status] || t.status) + '</span>' + (t.description ? '<span>' + esc(t.description) + '</span>' : '') + '<small>' + esc([t.location, new Date(t.occurred_at).toLocaleString('en-GB', { timeZone: 'Africa/Lusaka', dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' · ')) + '</small></li>'; }).join('') + '</ol>' : '') + '</article>';

@@ -1,7 +1,7 @@
 # Connected marketplace implementation and activation
 
 Updated 7 November 2026. Integrations were built while live activation stays disabled
-(`settings.api.enabled: false`). The hosted project has migrations **001–033** applied (034 is ready to apply) and the
+(`settings.api.enabled: false`). The hosted project has migrations **001–033** applied (034 and 035 are ready to apply) and the
 server functions deployed; the website still orders through WhatsApp until the staging
 rehearsal below passes and the owner approves activation. Follow the `supabase/migrations`
 folder (every file, in name order) and `npm run check:launch`, not a fixed range in this note.
@@ -92,6 +92,16 @@ Migration **032** is applied to the hosted project. It adds:
 - **Vouchers in the admin panel.** The catalogue role creates and changes vouchers, and finance can see how each is used. A voucher takes off either a percentage, optionally capped, or a whole-kwacha amount, with a minimum spend and dates. It can be limited to a number of uses in total and per buyer, counted by account or by phone number for guests. Uses come only from orders that weren't cancelled. The voucher row is locked while an order uses it, so two orders can't both take its last use.
 - **Voucher check in the cart.** In connected mode the cart asks `voucher_check` what a code takes off. It checks one exact code, for signed-in buyers only, so codes can't be listed. The order is checked again when it's placed.
 - **Sales on the Dashboard.** Finance and operations see sales by day for 7, 30 or 90 days, with a table and a CSV, plus the best-selling products, departments and payment methods.
+
+Migration **035** (late-delivery credit) is ready to apply; it isn't on the hosted project yet. It adds:
+- **A promised day for each parcel.** It's recorded when the order is placed: the parcel's most working days, counted on Zambian time, skipping closed days. Orders after the cut-off hour, 14:00 by default, count from the next working day, matching the dates the shop shows.
+- **A daily credit check.** `daily-jobs` checks confirmed parcels that missed that day: not delivered by its end, going by the courier's record or the handover. Each earns the buyer a one-use voucher worth 7% of that parcel's delivery fee. It's rounded to the kwacha, at least K1, and valid for 90 days.
+- **Who can use it.** The voucher works only for the buyer's account, or a guest's phone number. Personal credits stay out of the staff voucher list.
+- **How the buyer finds out.** By WhatsApp (template `late_delivery_credit`, which needs approval) and email; the order page shows it too.
+- **Owner settings.** In Settings the owner sets the percentage (0 switches it off) and the cut-off hour.
+- **What the shop shows.** Product pages and checkout show a short promise list: the arrival day, the credit if it's late (connected mode only, where the server issues it), the returns terms and cash on delivery, if offered.
+
+After applying it, redeploy `daily-jobs` and `send-notifications`.
 
 Migration **034** (the AI listing helper) is ready to apply; it isn't on the hosted project yet. It adds:
 - **The AI listing helper.** On the seller's listing form, "Draft my listing" sends the seller's notes and up to three of their photos to the `ai-assist` function. That function asks Claude Opus 5.5 for a draft, and the form fills the empty fields; the seller can choose to replace what they've written. The draft also lists questions for the seller to check before saving. Listings are still moderated as before.

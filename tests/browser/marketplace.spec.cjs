@@ -653,3 +653,15 @@ test('Google Analytics and Clarity download only after Accept, and never with Da
   await page.waitForTimeout(500);
   expect(seen).toEqual([]);
 });
+
+test('the product promise states the arrival day and returns, and no credit the shop can\'t issue', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('zs-consent', 'denied'); localStorage.setItem('zs-loc-tip-seen', '1');
+    localStorage.setItem('zs-location', JSON.stringify({ town: 'Lusaka', province: 'lusaka', area: 'Test area', mode: 'delivery', remember: true }));
+  });
+  await page.goto('/index.html?demo=1&theme=off#/product/L006');
+  const promise = page.locator('.promise').first();
+  await expect(promise).toContainText('Faulty, damaged or wrong: free return within 7 days. Change your mind on most items within 7 days.');
+  await expect(promise).not.toContainText('credit');
+  await expect(promise.getByRole('listitem').first()).toContainText(/^Arrives by \w{3} \d{1,2} \w{3}$|Faulty/);
+});

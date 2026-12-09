@@ -36,7 +36,9 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
       features:['300 lumen','Charges by sun or USB'],department_id:'solar',tags:['lamp','light'],alt:'A green solar lantern',questions:['How long does the battery last?']}};
     else if (url.pathname === '/rest/v1/rpc/voucher_check') data = body.p_code === 'TAKE50' ? {valid:true,code:'TAKE50',label:'K50 off your order',percent:null,amount:50,max_off:null,min_spend:0,ends:null}
       : body.p_code === 'BIG20' ? {valid:true,code:'BIG20',label:null,percent:20,amount:null,max_off:15,min_spend:50,ends:null} : {valid:false,reason:'That voucher has been used up'};
-    else if (url.pathname === '/rest/v1/order_parcels') data = [{seller_id:'live-store',speed:'express',fee_zmw:85,free:false,courier_id:'dhl',tracking_ref:'JD0001',courier_status:'in_transit',min_days:1,max_days:1}];
+    else if (url.pathname === '/rest/v1/order_parcels') data = [{seller_id:'live-store',speed:'express',fee_zmw:85,free:false,courier_id:'dhl',tracking_ref:'JD0001',courier_status:'in_transit',min_days:1,max_days:1,
+      latest_date:'2026-11-03',late_credit_code:'LATEAB12CD34',late_credit_zmw:6,late_credit_ends:'2027-02-01'}];
+    else if (url.pathname === '/rest/v1/rpc/shop_promises') data = {late_credit_pct:7,order_cutoff_hour:14};
     else if (url.pathname === '/rest/v1/courier_tracking_events') data = [{seller_id:'live-store',status:'in_transit',description:'At the Lusaka hub',location:'Lusaka',occurred_at:'2026-11-02T08:00:00Z'}];
     else if (url.pathname === '/rest/v1/rpc/order_receipt') data = {ref:'ZS-LIVE0001',created_at:'2026-11-01T08:00:00Z',status:'placed',payment_status:'unpaid',payment_method:'mtn',name:'Verified Buyer',
       fulfilment:'delivery',deliver_to:'Test area, Lusaka',subtotal:100,discount:0,vat:0,total:100,delivery:85,delivery_speed:'express',grand_total:185,hide_prices:false,
@@ -540,5 +542,31 @@ test('when the signal drops, the voucher check and the AI helper say so plainly,
   await page.getByRole('button',{name:'Apply',exact:true}).click();
   await expect(page.locator('#voucher-status')).toHaveText("You're offline or the connection dropped. Check your signal and try again.");
   expect(await page.evaluate(() => !!window.ZSBackend.profile())).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('the promise shows the late-delivery credit at 7% of the delivery fee, and the order page shows a credit earned', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  expect(calls.some(c => c.path === '/rest/v1/rpc/shop_promises')).toBe(true);
+  await page.goto('/index.html?demo=0#/search?q=lamp');
+  await expect(page.locator('.pcard')).toHaveCount(1);
+  await page.evaluate(() => { location.hash = '#/product/LIVE1'; });
+  const promise = page.locator('.promise').first();
+  await expect(promise).toContainText("If it's late, 7% of the delivery fee comes back to you as credit");
+  await expect(promise).toContainText('Faulty, damaged or wrong: free return within 7 days');
+  await expect(promise.getByRole('link',{name:'Returns'})).toHaveAttribute('href','help.html#returns');
+  // At checkout the credit is worked out from the fee: 7% of K45 is K3
+  await page.getByRole('button',{name:'Add to cart',exact:true}).click();
+  await page.evaluate(() => { location.hash = '#/cart'; });
+  await expect(page.locator('#co-totals .promise')).toContainText("If it's late, you get K3 credit (7% of the delivery fee)");
+  // A credit earned shows on the order page with its code
+  await page.goto('/index.html?demo=0#/order/ZS-LIVE0001');
+  const credit = page.locator('.late-credit');
+  await expect(credit).toContainText('came after the day we promised');
+  await expect(credit).toContainText('K6 off your next order');
+  await expect(credit.locator('.late-credit__code')).toHaveText('LATEAB12CD34');
+  await expect(credit).toContainText('by Mon 1 Feb');
+  await expect(page.locator('.parcel')).toContainText('Promised by Tue 3 Nov');
   expect(errors).toEqual([]);
 });

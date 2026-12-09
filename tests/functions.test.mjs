@@ -159,7 +159,7 @@ test('replayed payment attempts never send another provider prompt', async () =>
 test('daily jobs need the schedule\'s secret', async () => {
   assert.equal((await dailyJobs(post({}), fakeDeps())).status, 401);
   const res = await dailyJobs(post({}, { authorization: 'Bearer cron' }), fakeDeps({ CRON_SECRET: 'cron' }, () => [{ n: 2 }]));
-  assert.deepEqual(await res.json(), { payouts_released: 2, laybys_expired: 2, cart_reminders: 2 });
+  assert.deepEqual(await res.json(), { payouts_released: 2, laybys_expired: 2, cart_reminders: 2, late_credits: 2 });
 });
 
 test('start-payment asks for the deposit on a new lay-by, and only for the buyer\'s own order', async () => {
@@ -368,4 +368,15 @@ test('the AI helper cleans the draft, and reports limits, refusals and failures 
   assert.equal((await aiAssist(aiPost({ notes: 'x' }), d)).status, 502);
   d = aiDeps(aiReply(aiDraft, { content: [{ type: 'text', text: 'not json' }] }));
   assert.equal((await aiAssist(aiPost({ notes: 'x' }), d)).status, 502);
+});
+
+test('a late-delivery credit message gives the amount, the code and the last day, on both channels', () => {
+  const p = { ref: 'ZS-LATE0001', amount: 6, code: 'LATEAB12CD34', ends: '2027-03-09' };
+  assert.deepEqual(TEMPLATES.late_delivery_credit(p), ['ZS-LATE0001', 'K6', 'LATEAB12CD34', '9 Mar 2027']);
+  const email = EMAILS.late_delivery_credit({ ...p, ref: 'ZS-<b>' }, 'https://example.test/');
+  assert.equal(email.subject, 'A K6 credit for your late delivery: ZS-<b>');
+  assert.match(email.html, /ZS-&lt;b&gt;/);
+  assert.match(email.html, /LATEAB12CD34/);
+  assert.match(email.text, /use the code LATEAB12CD34 at checkout by 9 Mar 2027/);
+  assert.match(email.text, /index\.html#\/order\/ZS-%3Cb%3E/);
 });

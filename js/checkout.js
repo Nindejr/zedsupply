@@ -12,7 +12,7 @@
     var $ = K.$, $$ = K.$$, CARD_WARNING = K.CARD_WARNING, COURIERS = K.COURIERS, D = K.D, DELIVERY = K.DELIVERY;
     var OPTS = K.OPTS, PAY_ASK = K.PAY_ASK, PAY_KINDS = K.PAY_KINDS, SCOPES = K.SCOPES, VAT = K.VAT;
     var W = K.W, ZD = K.ZD, ZP = K.ZP, addressLine = K.addressLine, addresses = K.addresses, addressesOn = K.addressesOn;
-    var arrivesText = K.arrivesText, bindSaved = K.bindSaved, byName = K.byName, cards = K.cards;
+    var arrivesText = K.arrivesText, bindSaved = K.bindSaved, byName = K.byName, cards = K.cards, promiseHTML = K.promiseHTML;
     var cart = K.cart, checkoutNeedsDelivery = K.checkoutNeedsDelivery, cleanText = K.cleanText, closeDialog = K.closeDialog;
     var coMode = K.coMode, collectionAt = K.collectionAt, courier = K.courier, crumbs = K.crumbs, dayLabel = K.dayLabel;
     var deliveryDays = K.deliveryDays, empty = K.empty, esc = K.esc, ext = K.ext, feeText = K.feeText;
@@ -317,7 +317,11 @@
             '<div class="is-total"><dt>' + (deliveryKnown() ? 'Order total' : 'Estimated total') + '</dt><dd>' + kwacha(deliveryKnown() ? grand() : total) + '</dd></div>' +
             (VAT.included === false ? '' : vatRowHTML(vat)) + '</dl>' +
             (dq && dq.parcels.some(function (p) { return p.note === 'fallback'; }) ? '<p class="pmeta">Some parcels can\'t go at that speed, so they go at the next fastest.</p>' : '') +
-            (liveQuoteId ? '<p class="pmeta live-price">Live price from ' + esc(liveFrom) + ', held for 30 minutes.</p>' : '');
+            (liveQuoteId ? '<p class="pmeta live-price">Live price from ' + esc(liveFrom) + ', held for 30 minutes.</p>' : '') +
+            // Our promise for this order: the latest parcel's day and the credit if it's late
+            promiseHTML({ delivery: dg.length > 0,
+              days: dq && dq.parcels.some(function (p) { return p.days; }) ? Math.max.apply(null, dq.parcels.filter(function (p) { return p.days; }).map(function (p) { return p.days[1]; })) : null,
+              fees: dq && !dq.pending ? dq.parcels.map(function (p) { return p.free ? 0 : p.fee; }) : null });
         };
         // Amazon-style nudge: how much more for free standard delivery
         var freeBarHTML = function () {
