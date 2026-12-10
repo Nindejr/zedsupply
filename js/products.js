@@ -167,6 +167,8 @@
   function stockState(p, v) {
     if (v) return v.stock <= 0 ? 'out' : v.stock <= LOW_STOCK ? 'low' : 'in';
     if (hasOptions(p) && (p.variants || []).length) { var n = totalStock(p); return n <= 0 ? 'out' : n <= LOW_STOCK ? 'low' : 'in'; }
+    // A server listing with no stock left arrives as 'out' (js/backend.js mapProduct)
+    if (p.stock === 'out') return 'out';
     return STOCK.indexOf(p.stock) !== -1 ? p.stock : 'in';
   }
   // Seller form: every Colour x Size combination, keeping what was already typed

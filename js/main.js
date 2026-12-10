@@ -3731,7 +3731,7 @@
   window.ZS = {
     D: D, S: S, ZP: ZP, store: store, today: today, dayText: dayText, lateCreditHTML: lateCreditHTML,
     products: function () { return products; }, product: product, seller: seller, dept: dept, user: user, orders: orders,
-    cart: cart, addToCart: addToCart, complaints: complaints, listings: listingsApi, loc: function () { return loc; },
+    cart: cart, setCart: setCart, addToCart: addToCart, complaints: complaints, listings: listingsApi, loc: function () { return loc; },
     esc: esc, kwacha: kwacha, niceDate: niceDate, waUrl: waUrl, handoverHTML: handoverHTML, toast: toast, show: show, crumbs: crumbs, head: head, empty: empty,
     cards: cards, ratingOf: ratingOf, priceOf: priceOf, coMode: function () { return coMode(); }, provinceOf: provinceOf,
     route: route, $: $, $$: $$, newRef: newRef, statusClass: statusClass, payByName: payByName, cleanText: cleanText, backendActive: secureMode,

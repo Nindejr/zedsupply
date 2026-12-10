@@ -270,10 +270,11 @@
                 (secureMode() ? '' : '<div class="field"><label for="co-rc-wa">WhatsApp number (optional)</label><input id="co-rc-wa" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+260 97…" value="' + esc(u.phone || '') + '"></div>') +
                 '<div class="field"><label for="co-rc-email">Email (optional)</label><input id="co-rc-email" type="email" autocomplete="email" maxlength="200" value="' + esc(u.email || '') + '" aria-describedby="co-rc-err"><p class="form-status is-error" id="co-rc-err" hidden></p></div>' +
                 '<p class="hint">Your receipt is ready to download as soon as you place the order, and you can send it again from the order page.</p></fieldset>' +
-              (secureMode() ? '<a class="btn btn--primary btn--block" id="checkout" href="#" target="_blank" rel="noopener noreferrer">Review server total</a>'
+              (secureMode() ? '<button class="btn btn--primary btn--block" type="button" id="checkout">Review server total</button>'
                 : '<button class="btn btn--primary btn--block" type="button" id="co-review" aria-haspopup="dialog">Review and place order</button>') +
               '<div id="server-checkout-review" aria-live="polite"></div>' +
-              '<p class="pmeta">' + (ratesOn() ? 'Check everything in the next step before you place the order. ' : '') + 'Your order reaches us when you press Send in WhatsApp. We confirm it there, then send payment instructions. We never ask for your PIN.</p>' +
+              '<p class="pmeta">' + (secureMode() ? 'Check the server-confirmed total below before placing your order. We never ask for your PIN.'
+                : (ratesOn() ? 'Check everything in the next step before you place the order. ' : '') + 'Your order reaches us when you press Send in WhatsApp. We confirm it there, then send payment instructions. We never ask for your PIN.') + '</p>' +
               '<p class="pmeta">By placing your order you agree to our <a href="terms.html">terms of use</a>, <a href="privacy.html">privacy policy</a> and <a href="help.html#returns">returns and buyer protection</a>.</p>') +
             '<button class="link-btn link-btn--danger" type="button" id="clear-cart">Empty cart</button>' +
           '</aside></div>' +
@@ -414,7 +415,7 @@
           return m + ext('checkoutMessage', total);
         };
         // data-wa-message lets refreshLoc() update the link when the delivery location changes
-        var syncCo = function () { var m = buildMsg(); co.setAttribute('data-wa-message', m); co.href = waUrl(m); };
+        var syncCo = function () { var m = buildMsg(); co.setAttribute('data-wa-message', m); if (co.tagName === 'A') co.href = waUrl(m); };
         ext('checkoutReady', { sync: function () { syncCo(); }, get total() { return total; }, payChoice: function () { return payChoice; }, ref: ref });
         ['co-name', 'co-note', 'co-biz-name', 'co-biz-tpin', 'co-biz-addr'].forEach(function (id) { $('#' + id).addEventListener('input', syncCo); });
         $('#co-biz').addEventListener('change', function () { $('#co-biz-box').hidden = !this.checked; if (this.checked) $('#co-biz-name').focus(); syncCo(); });

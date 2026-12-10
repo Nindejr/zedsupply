@@ -131,16 +131,63 @@
   document.addEventListener('input', invalidateQuote); document.addEventListener('change', invalidateQuote);
   async function catalogue(path, query, ticket) {
     var department = path[0] === 'dept' ? path[1] : query.get('dept') || null, term = query.get('q') || '', after = query.get('after') || '';
-    var rows = await B.rpc('catalogue_page', { search: term, department: department, after_id: after, page_size: 25 });
+    var sub = query.get('sub') || '', sort = ['asc', 'desc', 'rating'].indexOf(query.get('sort')) !== -1 ? query.get('sort') : '', stockOnly = query.get('stock') === '1';
+    var afterValue = query.get('av'), rows, onServer = true;
+    // The server applies the subcategory, stock and sort across every listing (migration 037).
+    // Before that's applied, it falls back to one page at a time and says so.
+    try {
+      rows = await B.rpc('catalogue_browse', { search: term, department: department, subcategory: sub || null, sort: sort, in_stock: stockOnly,
+        after_id: after, after_value: afterValue === null || afterValue === '' || isNaN(Number(afterValue)) ? null : Number(afterValue), page_size: 25 });
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      onServer = false;
+      rows = await B.rpc('catalogue_page', { search: term, department: department, after_id: after, page_size: 25 });
+    }
     if (ticket !== navigation) return;
     var more = rows.length > 24; rows = rows.slice(0, 24); Z().ingest(rows);
-    var title = term ? 'Results for “' + term + '”' : department ? Z().dept(department).name : 'Search products';
-    show('<form class="form" id="server-search"><div class="field"><label for="server-query">Search products</label><input id="server-query" maxlength="100" value="' + esc(term) + '"></div>' +
+    var deptObj = department ? Z().dept(department) : null;
+    var subObj = deptObj && sub && deptObj.subs ? deptObj.subs.find(function (s) { return s.id === sub; }) : null;
+    var title = term ? 'Results for “' + term + '”' : subObj ? subObj.name : deptObj ? deptObj.name : 'Search products';
+    var crumbs = deptObj
+      ? Z().crumbs([['Categories', '#/departments']].concat(subObj ? [[deptObj.name, '#/dept/' + department], [subObj.name]] : [[deptObj.name]]))
+      : Z().crumbs([[title]]);
+    var subChips = deptObj && deptObj.subs && deptObj.subs.length
+      ? '<ul class="chips" aria-label="' + esc(deptObj.short || deptObj.name) + ' categories"><li><a class="chip" href="#/dept/' + encodeURIComponent(department) + '"' + (!sub ? ' aria-current="page"' : '') + '>All ' + esc(deptObj.short || deptObj.name) + '</a></li>' +
+        deptObj.subs.map(function (s) {
+          return '<li><a class="chip" href="#/dept/' + encodeURIComponent(department) + '?sub=' + encodeURIComponent(s.id) + '"' + (sub === s.id ? ' aria-current="page"' : '') + '>' + esc(s.name) + '</a></li>';
+        }).join('') + '</ul>'
+      : '';
+    var shown = rows.map(function (r) { return Z().product(r.id); }).filter(Boolean);
+    if (!onServer) {
+      if (sub) shown = shown.filter(function (p) { return p.sub === sub; });
+      if (stockOnly) shown = shown.filter(function (p) { return ['in', 'low'].indexOf(Z().ZP.stockState(p)) !== -1; });
+      if (sort === 'asc' || sort === 'desc') shown.sort(function (a, b) { var d = Z().priceOf(a).now - Z().priceOf(b).now; return sort === 'asc' ? d : -d; });
+      if (sort === 'rating') shown.sort(function (a, b) { return (Z().ratingOf(b) || { avg: 0 }).avg - (Z().ratingOf(a) || { avg: 0 }).avg; });
+    }
+    // The next page starts after the last listing here, and its price or rating when sorted
+    var last = rows[rows.length - 1], lastValue = last && onServer ? (sort === 'asc' || sort === 'desc' ? last.price_zmw : sort === 'rating' ? (last.average_rating || 0) : null) : null;
+    var nextParams = ['q=' + encodeURIComponent(term), department ? 'dept=' + encodeURIComponent(department) : '', sub ? 'sub=' + encodeURIComponent(sub) : '', sort ? 'sort=' + encodeURIComponent(sort) : '', stockOnly ? 'stock=1' : '',
+      last ? 'after=' + encodeURIComponent(last.id) : '', lastValue != null ? 'av=' + encodeURIComponent(lastValue) : ''].filter(Boolean).join('&');
+    // Z().show directly: this page draws its own breadcrumb and heading
+    Z().show(crumbs + Z().head(esc(title), deptObj && deptObj.tagline ? esc(deptObj.tagline) : '') + subChips +
+      '<form class="form" id="server-search"><div class="field"><label for="server-query">Search products</label><input id="server-query" maxlength="100" value="' + esc(term) + '"></div>' +
       '<div class="field"><label for="server-dept">Department</label><select id="server-dept"><option value="">All departments</option>' + Z().D.departments.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === department ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select></div>' +
-      '<button class="btn btn--primary" type="submit">Search</button></form><p role="status">' + (rows.length ? 'Showing ' + rows.length + ' results on this page.' : 'No matching listings. Try fewer words or another department.') + '</p>' +
-      '<ul class="grid">' + Z().cards(rows.map(function (r) { return Z().product(r.id); })) + '</ul>' +
-      (more ? '<a class="btn btn--secondary" href="#/search?q=' + encodeURIComponent(term) + (department ? '&dept=' + encodeURIComponent(department) : '') + '&after=' + encodeURIComponent(rows[rows.length - 1].id) + '">Next page</a>' : ''), title);
-    document.getElementById('server-search').onsubmit = function (e) { e.preventDefault(); location.hash = '#/search?q=' + encodeURIComponent(document.getElementById('server-query').value.trim()) + '&dept=' + encodeURIComponent(document.getElementById('server-dept').value); };
+      '<div class="field"><label for="server-sort">Sort by</label><select id="server-sort"><option value="">Relevance</option><option value="asc"' + (sort === 'asc' ? ' selected' : '') + '>Price: low to high</option><option value="desc"' + (sort === 'desc' ? ' selected' : '') + '>Price: high to low</option><option value="rating"' + (sort === 'rating' ? ' selected' : '') + '>Top rated</option></select></div>' +
+      '<label class="inline-check"><input type="checkbox" id="server-stock"' + (stockOnly ? ' checked' : '') + '> In stock</label>' +
+      '<button class="btn btn--primary" type="submit">Search</button></form><p role="status">' +
+        (shown.length ? 'Showing ' + shown.length + ' result' + (shown.length === 1 ? '' : 's') + ' on this page' +
+            (!onServer && more && (sort || sub || stockOnly) ? ', sorted and filtered within this page. More are on the next page.' : more ? '. More are on the next page.' : '.')
+          : !onServer && more ? 'None of the listings on this page match. Try the next page.' : 'No matching listings. Try fewer words or another department.') + '</p>' +
+      '<ul class="grid">' + Z().cards(shown) + '</ul>' +
+      (more ? '<a class="btn btn--secondary" href="#/search?' + nextParams + '">Next page</a>' : ''), title);
+    document.getElementById('server-search').onsubmit = function (e) {
+      e.preventDefault();
+      var nextDept = document.getElementById('server-dept').value, nextSort = document.getElementById('server-sort').value, nextStock = document.getElementById('server-stock').checked;
+      var q = 'q=' + encodeURIComponent(document.getElementById('server-query').value.trim()) + '&dept=' + encodeURIComponent(nextDept) +
+        (nextDept === department && sub ? '&sub=' + encodeURIComponent(sub) : '') +
+        (nextSort ? '&sort=' + encodeURIComponent(nextSort) : '') + (nextStock ? '&stock=1' : '');
+      location.hash = '#/search?' + q;
+    };
   }
   // The server's receipt, drawn with the storefront's own receipt design, and sent by WhatsApp or email
   async function receipt(ref, query, ticket) {
@@ -200,9 +247,16 @@
   }
   async function orders(ref, ticket, query) {
     if (!requireUser()) return;
-    var rows = await B.read('orders?select=id,ref,status,created_at,total_zmw,delivery_zmw,paid_zmw,payment_status,fulfilment,business_name,business_tpin,business_address,heavy_delivery,order_items(id,product_id,quantity,unit_price_zmw,order_item_addons(price_zmw))&user_id=eq.' + B.profile().id + (ref ? '&ref=eq.' + encodeURIComponent(ref) : '') + '&order=created_at.desc&limit=50');
+    var page = Math.max(1, parseInt(query && query.get('page'), 10) || 1), pageSize = 24, offset = (page - 1) * pageSize;
+    var rows = await B.read('orders?select=id,ref,status,created_at,total_zmw,delivery_zmw,paid_zmw,payment_status,fulfilment,business_name,business_tpin,business_address,heavy_delivery,order_items(id,product_id,quantity,unit_price_zmw,products(title),order_item_addons(price_zmw))&user_id=eq.' + B.profile().id + (ref ? '&ref=eq.' + encodeURIComponent(ref) : '') + '&order=created_at.desc&limit=' + (ref ? 1 : pageSize + 1) + (ref ? '' : '&offset=' + offset));
     if (ticket !== navigation) return;
-    if (!ref) { show('<ul class="orders">' + rows.map(function (o) { return '<li><a class="order-row" href="#/order/' + encodeURIComponent(o.ref) + '"><strong>' + esc(o.ref) + '</strong><span>' + esc(o.status) + ' · ' + Z().kwacha(Number(o.total_zmw) + Number(o.delivery_zmw || 0)) + '</span></a></li>'; }).join('') + '</ul>' + (!rows.length ? '<p>No server orders yet.</p>' : ''), 'Your orders'); return; }
+    if (!ref) {
+      var hasMore = rows.length > pageSize;
+      rows = rows.slice(0, pageSize);
+      var nav = (page > 1 || hasMore) ? '<div class="receipt-actions">' + (page > 1 ? '<a class="btn btn--secondary" href="#/orders?page=' + (page - 1) + '">Previous page</a>' : '') + (hasMore ? '<a class="btn btn--secondary" href="#/orders?page=' + (page + 1) + '">Next page</a>' : '') + '</div>' : '';
+      Z().show(Z().crumbs([['My Account', '#/account'], ['Your orders']]) + Z().head('Your orders') + '<ul class="orders">' + rows.map(function (o) { return '<li><a class="order-row" href="#/order/' + encodeURIComponent(o.ref) + '"><strong>' + esc(o.ref) + '</strong><span>' + esc(o.status) + ' · ' + Z().kwacha(Number(o.total_zmw) + Number(o.delivery_zmw || 0)) + '</span></a></li>'; }).join('') + '</ul>' + (!rows.length ? '<p>' + (page > 1 ? 'No more orders on this page.' : 'No server orders yet.') + '</p>' : '') + nav, 'Your orders');
+      return;
+    }
     var o = rows[0]; if (!o) throw new Error('No order was found for your account.');
     var events = await B.read('shipment_events?select=id,status,tracking_ref,note,handover,created_at&order_id=eq.' + o.id + '&order=created_at.asc&limit=100');
     var handover = /^(placed|confirmed|dispatched)$/.test(o.status) ? await B.read('order_handover_codes?select=code&order_id=eq.' + o.id) : [];
@@ -216,7 +270,7 @@
       (o.business_name ? '<div class="deliver-box"><p class="deliver-box__label">Billed to</p><p>' + esc(o.business_name) + (o.business_tpin ? '<br>TPIN ' + esc(o.business_tpin) : '') + (o.business_address ? '<br>' + esc(o.business_address) : '') + '</p></div>' : '') +
       (handover[0] ? Z().handoverHTML(o.ref, handover[0].code) : '') +
       (o.heavy_delivery && o.fulfilment !== 'collection' ? '<p class="notice notice--freight">Truck delivery: the fee for heavy or bulky items is quoted before you pay.</p>' : '') +
-      '<ul>' + o.order_items.map(function (i) { return '<li>' + esc(i.product_id) + ' × ' + i.quantity + ' · ' + Z().kwacha((Number(i.unit_price_zmw) + i.order_item_addons.reduce(function (sum, a) { return sum + Number(a.price_zmw); }, 0)) * i.quantity) + '</li>'; }).join('') + '</ul>' +
+      '<ul>' + o.order_items.map(function (i) { var label = (i.products && i.products.title) || i.product_id; return '<li><a href="#/product/' + encodeURIComponent(i.product_id) + '">' + esc(label) + '</a> × ' + i.quantity + ' · ' + Z().kwacha((Number(i.unit_price_zmw) + i.order_item_addons.reduce(function (sum, a) { return sum + Number(a.price_zmw); }, 0)) * i.quantity) + '</li>'; }).join('') + '</ul>' +
       '<p>Reconciled refunds: ' + Z().kwacha(refunds.reduce(function (sum, r) { return sum + Number(r.amount_zmw); }, 0)) + '</p>' +
       (parcels.length ? '<section class="parcels"><h3>' + (parcels.length === 1 ? 'Your parcel' : 'Your ' + parcels.length + ' parcels') + '</h3>' + parcels.map(function (p) {
         var c = p.courier_id ? Z().courier(p.courier_id) : null, url = Z().trackUrl(c, p.tracking_ref), evs = tracking.filter(function (t) { return t.seller_id === p.seller_id; });
@@ -520,11 +574,20 @@
     if (path[0] === 'cart') {
       var missing = Z().cart().map(function (line) { return line.id; }).filter(function (id) { return !Z().product(id) || !Z().product(id)._server; });
       if (!missing.length) return false;
+      var uniqueMissing = missing.filter(function (id, idx, arr) { return arr.indexOf(id) === idx; });
       show('<p role="status">Refreshing your cart listings…</p>', 'Cart');
-      Promise.all(missing.map(function (id) { return B.rpc('catalogue_page', { product_id: id, page_size: 1 }); })).then(function (pages) {
+      Promise.all(uniqueMissing.map(function (id) { return B.rpc('catalogue_page', { product_id: id, page_size: 1 }); })).then(function (pages) {
         if (ticket !== navigation) return;
-        if (pages.some(function (rows) { return !rows.length; })) throw new Error('An item in your cart is no longer available. Remove it before ordering.');
-        Z().ingest([].concat.apply([], pages)); Z().route();
+        var found = [].concat.apply([], pages), unavailable = [];
+        Z().ingest(found);
+        uniqueMissing.forEach(function (id, idx) { if (!pages[idx].length) unavailable.push(id); });
+        if (unavailable.length && Z().setCart) {
+          Z().setCart(Z().cart().filter(function (line) { return unavailable.indexOf(line.id) === -1; }));
+          Z().toast('Removed ' + unavailable.length + ' unavailable item' + (unavailable.length === 1 ? '' : 's') + ' from your cart.');
+        } else if (unavailable.length) {
+          throw new Error('An item in your cart is no longer available. Remove it before ordering.');
+        }
+        Z().route();
       }).catch(function (e) { if (ticket === navigation) show(errorHTML(e), 'Cart unavailable'); });
       return true;
     }

@@ -92,3 +92,10 @@ test('trade settings are checked as the database checks them', () => {
   const p = P.clean(Object.assign(draft(), { trade: false, sellUnit: 'pack' }));
   assert.equal(p.trade, undefined); assert.equal(p.minQty, undefined); assert.equal(p.sellUnit, 'pack');
 });
+
+test('a server listing with no stock left counts as sold out, so "In stock" filters leave it out', () => {
+  assert.equal(P.stockState({ stock: 'out' }), 'out');
+  assert.equal(P.stockState({ stock: 'low' }), 'low');
+  assert.equal(P.stockState({ stock: 'request' }), 'request');
+  assert.equal(P.stockState({}), 'in');
+});

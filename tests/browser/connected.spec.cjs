@@ -27,7 +27,7 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     if (url.pathname === '/auth/v1/verify') data = {access_token:'verified-test-token',refresh_token:'refresh-test',expires_in:3600};
     else if (url.pathname === '/auth/v1/user') data = {id:'verified-auth-id',email_confirmed_at:'2026-11-01T00:00:00Z'};
     else if (url.pathname === '/rest/v1/users') data = [{id:7,name:'Verified Buyer',email:'buyer@example.test',phone:'+260970000001',is_staff:false}];
-    else if (url.pathname === '/rest/v1/rpc/catalogue_page') data = [product];
+    else if (url.pathname === '/rest/v1/rpc/catalogue_page' || url.pathname === '/rest/v1/rpc/catalogue_browse') data = [product];
     else if (url.pathname === '/rest/v1/rpc/checkout_quote') data = quote;
     else if (url.pathname === '/rest/v1/rpc/cart_reminder_settings') data = {on:remind.on,channel:remind.channel,can_whatsapp:true,can_email:true};
     else if (url.pathname === '/rest/v1/rpc/set_cart_reminders') { remind.on = body.turn_on; remind.channel = body.turn_on ? body.p_channel : null; data = {on:remind.on,channel:remind.channel}; }
@@ -98,8 +98,8 @@ test('verified sign-in, server search and quote-before-order use trusted identit
   await expect(page.getByRole('heading',{name:'Approved studio lamp',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Add to cart',exact:true}).click();
   await page.goto('/index.html?demo=0#/cart');
-  await expect(page.getByRole('link',{name:'Review server total',exact:true})).toBeVisible();
-  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Review server total',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Review server total',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Review your server total'})).toBeVisible();
   expect(calls.filter(c => c.path.endsWith('/place-order'))).toHaveLength(0);
   await page.getByRole('button',{name:'Place order for K100 before delivery',exact:true}).click();
@@ -118,7 +118,7 @@ test('a changed checkout field invalidates the reviewed quote', async ({page}) =
   await page.goto('/index.html?demo=0#/product/LIVE1');
   await page.getByRole('button',{name:'Add to cart',exact:true}).click();
   await page.goto('/index.html?demo=0#/cart');
-  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await page.getByRole('button',{name:'Review server total',exact:true}).click();
   await expect(page.getByRole('button',{name:'Place order for K100 before delivery',exact:true})).toBeVisible();
   await page.getByLabel('Recipient phone (+260…)').fill('+260970000002');
   await expect(page.getByRole('button',{name:'Place order for K100 before delivery',exact:true})).toHaveCount(0);
@@ -242,7 +242,7 @@ test('a business buyer saves their details once and they go with the order', asy
   await page.goto('/index.html?demo=0#/cart');
   await expect(page.getByLabel("I'm buying for a business")).toBeChecked();
   await expect(page.getByLabel('Business name *')).toHaveValue('Mwila Farms');
-  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await page.getByRole('button',{name:'Review server total',exact:true}).click();
   await page.getByRole('button',{name:/Place order for/}).click();
   await expect.poll(() => calls.filter(c => c.path === '/functions/v1/place-order').length).toBe(1);
   const order = calls.find(c => c.path === '/functions/v1/place-order').body;
@@ -275,7 +275,7 @@ test('the cart checks a voucher with the server, shows what it takes off, and th
   await page.getByRole('button',{name:'Apply',exact:true}).click();
   await expect(page.getByText('TAKE50 applied: K50 off your order.')).toBeVisible();
   await expect(page.locator('#co-totals')).toContainText('−K50');
-  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await page.getByRole('button',{name:'Review server total',exact:true}).click();
   const review = page.locator('#server-checkout-review');
   await expect(review).toContainText('Voucher TAKE50');
   await expect(review).toContainText('after the voucher');
@@ -300,7 +300,7 @@ test('a priced server quote shows delivery and the order total, and the order is
   await page.getByRole('button',{name:'Add to cart',exact:true}).click();
   await page.goto('/index.html?demo=0#/cart');
   await page.getByLabel('Email (optional)').fill('buyer@example.test');
-  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await page.getByRole('button',{name:'Review server total',exact:true}).click();
   const review = page.locator('#server-checkout-review');
   await expect(review).toContainText('Delivery · Standard');
   await expect(review).toContainText('Order total');
@@ -340,7 +340,7 @@ for (const wished of [false, true]) test('connected wishlist purchase survives r
   await page.goto('/index.html?demo=0#/product/LIVE1');
   await page.getByRole('button',{name:'Add to cart',exact:true}).click();
   await page.goto('/index.html?demo=0#/cart');
-  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await page.getByRole('button',{name:'Review server total',exact:true}).click();
   await page.getByRole('button',{name:/Place order for/}).click();
   await expect(page.getByText('Thank you, your order is placed')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('zs-bought')).LIVE1)).toBeTruthy();
@@ -373,7 +373,7 @@ test('delivery prices come from the database, and a courier\'s live price is cha
   await expect(page.locator('#co-totals')).toContainText('Live price from');
   const quote = calls.find(c => c.path === '/functions/v1/courier-quote');
   expect([quote.body.buyer_town, quote.body.items]).toEqual(['Lusaka', [{product_id:'LIVE1',variant_id:null,quantity:1}]]);
-  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await page.getByRole('button',{name:'Review server total',exact:true}).click();
   await page.getByRole('button',{name:'Place order for K100 before delivery',exact:true}).click();
   await expect(page.getByText('Thank you, your order is placed')).toBeVisible();
   const placed = calls.find(c => c.path.endsWith('/place-order'));
@@ -454,7 +454,7 @@ test('a voucher entered before signing in is checked again after, and a rejected
   await page.getByRole('button',{name:'Apply',exact:true}).click();
   await expect(page.locator('.voucher ~ .form-status.is-error')).toHaveText('That voucher has been used up.');
   await expect(page.getByLabel('Notes for your order (optional)')).toHaveValue('Call at the gate');
-  await page.getByRole('link',{name:'Review server total',exact:true}).click();
+  await page.getByRole('button',{name:'Review server total',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Review your server total'})).toBeVisible();
   expect(calls.filter(c => c.path === '/rest/v1/rpc/checkout_quote').pop().body.p).toMatchObject({voucher_code:'',notes:'Call at the gate'});
   // A reload rechecks eligibility for the current session
@@ -617,5 +617,84 @@ test('the seller panel shows the server record with on-time delivery, and a sign
   await report.getByLabel('Unsafe').check();
   await report.getByRole('button',{name:'Send report'}).click();
   await expect(report.locator('#report-status')).toHaveText("You've already reported this listing. We're looking at it.");
+  expect(errors).toEqual([]);
+});
+
+test('department pages browse every listing on the server by subcategory, stock and price, and carry on in order', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page);
+  const browse = () => calls.filter(c => c.path === '/rest/v1/rpc/catalogue_browse').map(c => c.body);
+  await page.goto('/index.html?demo=0#/dept/tech');
+  await expect(page.getByRole('link',{name:'All Electronics'})).toHaveAttribute('aria-current','page');
+  await expect.poll(() => browse().length).toBe(1);
+  expect(browse()[0]).toMatchObject({department:'tech', subcategory:null, sort:'', in_stock:false, after_id:'', after_value:null, page_size:25});
+  await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
+  await page.getByRole('link',{name:'Mobile Phones & Accessories'}).click();
+  await expect(page.getByRole('heading',{name:'Mobile Phones & Accessories',level:1})).toBeVisible();
+  expect(browse().pop()).toMatchObject({department:'tech', subcategory:'phones'});
+  // The server sorts and filters everything; the page shows its order as it comes
+  const rows = Array.from({length: 25}, (_, i) => ({...product, id:'LIVEP' + String(i).padStart(2, '0'), title:'Item ' + i, subcategory_id:'phones', price_zmw: 10 + i * 5}));
+  await page.route('**/rest/v1/rpc/catalogue_browse', route => { calls.push({path:'/rest/v1/rpc/catalogue_browse', body:route.request().postDataJSON()}); route.fulfill({json: rows}); });
+  await page.getByLabel('Sort by').selectOption('asc');
+  await page.getByLabel('In stock').check();
+  await page.locator('#server-search').getByRole('button',{name:'Search',exact:true}).click();
+  await expect(page.locator('.pcard')).toHaveCount(24);
+  await expect(page.locator('.pcard .ptitle').first()).toHaveText('Item 0');
+  expect(browse().pop()).toMatchObject({subcategory:'phones', sort:'asc', in_stock:true});
+  await expect(page.getByRole('status').filter({hasText:'Showing'})).toHaveText('Showing 24 results on this page. More are on the next page.');
+  // The next page starts after the last listing and its price
+  await page.getByRole('link',{name:'Next page'}).click();
+  await expect.poll(() => browse().pop()).toMatchObject({subcategory:'phones', sort:'asc', in_stock:true, after_id:'LIVEP23', after_value:125});
+  expect(errors).toEqual([]);
+});
+
+test('before the browse function is on the server, department pages filter one page at a time and say so', async ({page}) => {
+  await setup(page);
+  await page.route('**/rest/v1/rpc/catalogue_browse', route => route.fulfill({status:404, contentType:'application/json', body:JSON.stringify({message:'Could not find the function'})}));
+  let pageRows = [
+    {...product, id:'LIVE1', title:'Phone case', subcategory_id:'phones', price_zmw:100, stock_qty:3},
+    {...product, id:'LIVE2', title:'Earbuds', subcategory_id:'headphones', price_zmw:250, stock_qty:3},
+    {...product, id:'LIVE3', title:'Phone charger', subcategory_id:'phones', price_zmw:60, stock_qty:0}
+  ];
+  await page.route('**/rest/v1/rpc/catalogue_page', route => route.fulfill({json: pageRows}));
+  await page.goto('/index.html?demo=0#/dept/tech?sub=phones&sort=asc');
+  await expect(page.locator('.pcard')).toHaveCount(2);
+  await expect(page.locator('.pcard .ptitle').first()).toHaveText('Phone charger');
+  await page.goto('/index.html?demo=0#/dept/tech?sub=phones&stock=1');
+  await expect(page.locator('.pcard')).toHaveCount(1);
+  await expect(page.locator('.pcard .ptitle')).toHaveText('Phone case');
+  pageRows = Array.from({length: 25}, (_, i) => ({...product, id:'LIVEP' + i, title:'Item ' + i, subcategory_id: i ? 'headphones' : 'phones'}));
+  await page.goto('/index.html?demo=0#/dept/tech?sub=phones&sort=asc');
+  await expect(page.getByRole('status').filter({hasText:'Showing'})).toHaveText('Showing 1 result on this page, sorted and filtered within this page. More are on the next page.');
+  pageRows = Array.from({length: 25}, (_, i) => ({...product, id:'LIVEQ' + i, title:'Item ' + i, subcategory_id:'headphones'}));
+  await page.goto('/index.html?demo=0#/dept/tech?sub=phones');
+  await expect(page.getByText('None of the listings on this page match. Try the next page.')).toBeVisible();
+});
+
+test('orders page through, show product names, and a cart drops listings that are gone', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  const order = i => ({id:100 + i,ref:'ZS-PAGE' + String(i).padStart(4, '0'),status:'placed',created_at:'2026-11-01T00:00:00Z',total_zmw:100,delivery_zmw:null,paid_zmw:0,payment_status:'unpaid',fulfilment:'delivery',
+    order_items:[{id:1,product_id:'LIVE1',quantity:1,unit_price_zmw:100,products:{title:'Approved studio lamp'},order_item_addons:[]}]});
+  await page.route('**/rest/v1/orders?**', route => {
+    const q = new URL(route.request().url()).searchParams;
+    const offset = Number(q.get('offset') || 0), limit = Number(q.get('limit'));
+    route.fulfill({json: Array.from({length: Math.min(limit, 30 - offset)}, (_, i) => order(offset + i))});
+  });
+  await page.goto('/index.html?demo=0#/orders');
+  await expect(page.locator('.order-row')).toHaveCount(24);
+  await page.getByRole('link',{name:'Next page'}).click();
+  await expect(page.locator('.order-row')).toHaveCount(6);
+  await expect(page.getByRole('link',{name:'Next page'})).toHaveCount(0);
+  await page.getByRole('link',{name:'ZS-PAGE0024'}).click();
+  await expect(page.getByRole('link',{name:'Approved studio lamp'})).toHaveAttribute('href','#/product/LIVE1');
+  // A listing that's gone is taken out of the cart, with a message
+  await page.unroute('**/rest/v1/orders?**');
+  await page.route('**/rest/v1/rpc/catalogue_page', route => { const b = route.request().postDataJSON(); route.fulfill({json: b.product_id === 'GONE1' ? [] : [product]}); });
+  await page.evaluate(() => { window.ZS.setCart([{id:'LIVE1',qty:1},{id:'GONE1',qty:2}]); });
+  await page.goto('/index.html?demo=0#/cart');
+  await expect(page.getByText('Removed 1 unavailable item from your cart.')).toBeVisible();
+  expect(await page.evaluate(() => window.ZS.cart().map(l => l.id))).toEqual(['LIVE1']);
+  await expect(page.getByRole('button',{name:'Review server total',exact:true})).toBeVisible();
   expect(errors).toEqual([]);
 });
