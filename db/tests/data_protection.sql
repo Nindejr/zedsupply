@@ -104,6 +104,8 @@ SELECT pg_temp.assert_true((SELECT user_id = (SELECT buyer FROM ids) FROM orders
 INSERT INTO orders (status, ref, contact_name, recipient_phone, created_at)
   SELECT 'placed', 'ZS-DPG' || lpad(g::text, 5, '0'), 'Guest', '+260970000999', now() FROM generate_series(1, 10) g;
 SELECT pg_temp.expect_rejection($q$INSERT INTO orders (status, ref, contact_name, recipient_phone) VALUES ('placed', 'ZS-DPG00011', 'Guest', '+260970000999')$q$);
+SELECT pg_temp.expect_rejection($q$INSERT INTO orders (status, ref, contact_name, recipient_phone) VALUES ('placed', 'ZS-DPG00011', 'Guest', '260 97 000 0999')$q$);
+SELECT pg_temp.expect_rejection($q$INSERT INTO orders (status, ref, contact_name, recipient_phone) VALUES ('placed', 'ZS-DPG00011', 'Guest', '0970000999')$q$);
 INSERT INTO orders (status, ref, contact_name, recipient_phone) VALUES ('placed', 'ZS-DPG00012', 'Guest', '+260970000998');
 
 -- ---------- 7. Retention ----------

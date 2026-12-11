@@ -1,7 +1,7 @@
 # Production readiness
 
 **Status, 7 November 2026.** The website orders through WhatsApp; connected mode is built but
-off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–038 applied
+off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–039 applied
 (accounts, server quotes and checkout, stock, payment attempts and refunds, shipments and
 handover codes, priced delivery, receipts, seller teams and applications, rider applications)
 and the server functions deployed. Every push runs the unit, database (all migrations and SQL
@@ -49,7 +49,7 @@ Checked against Zambia's Data Protection Act No. 3 of 2021, every table, functio
 
 **Already in place:** row-level security on every table; every privileged function sets its search path and checks who is calling; staff need an authenticator app code (aal2) and every staff change is logged; sign-in is by email code, and the session is kept only for the open tab (sessionStorage); uploads have size and type limits, and support files and delivery photos are in private buckets with per-person folders; photos added in the browser are re-drawn on a canvas, which drops location (EXIF) data; analytics and advertising load only after Accept; no secrets in the repository or its published history; `npm audit` finds no vulnerable packages; user text is escaped before it is shown.
 
-**Fixed (migration 038, the account page, admin and daily-jobs):** who wrote a review or question is no longer visible through the public API; shop settings (including staff security switches and AI cost limits) are owner-only; staff read only their own staff log entries; staff can no longer edit listings directly without a log; buyers can download their data and delete their account themselves; guest orders are limited per phone number; old message logs, AI records and quotes are removed on a schedule; the admin panel refuses to run inside another site's frame; delivery photos are re-drawn before upload so they no longer carry where they were taken (the buyer's home); the local auth settings use 10-minute sign-in codes and a 60-second resend gap.
+**Fixed (migration 038, the account page, admin and daily-jobs):** who wrote a review or question is no longer visible through the public API; shop settings (including staff security switches and AI cost limits) are owner-only; staff read only their own staff log entries; staff can no longer edit listings directly without a log; buyers can download their data and delete their account themselves; guest orders are limited per phone number, however the number is written (migration 039); old message logs, AI records and quotes are removed on a schedule; the admin panel refuses to run inside another site's frame; delivery photos are re-drawn before upload so they no longer carry where they were taken (the buyer's home), and a photo that can't be re-drawn is refused rather than sent as it was; the local auth settings use 10-minute sign-in codes and a 60-second resend gap.
 
 **For the owner to do (not code):**
 - Apply the same auth settings to the hosted project in the Supabase dashboard (Authentication): email code expiry 600 seconds, 60 seconds between emails, secure password change on, and leaked-password protection on if passwords are ever enabled. `config.toml` only configures local development.

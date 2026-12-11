@@ -425,17 +425,24 @@
     }, 1500);
     cartTimer = timer;
   };
-  // Phone photos carry where they were taken (EXIF), here the buyer's home. Re-drawing the
-  // photo keeps only the pixels. PDFs, and browsers that can't decode the image, go as chosen.
+  // Phone photos carry where they were taken (EXIF), here the buyer's home. Re-drawing the photo
+  // keeps only the pixels. If it can't be re-drawn it is refused, never sent as it was; PDFs go as chosen.
   async function withoutLocation(file) {
-    if (!file || !/^image\/(jpeg|webp|png)$/.test(file.type) || typeof createImageBitmap !== 'function') return file;
+    if (!file || !/^image\/(jpeg|webp|png)$/.test(file.type)) return file;
+    var bitmap;
     try {
-      var bitmap = await createImageBitmap(file), scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
-      var canvas = document.createElement('canvas'); canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
-      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+      bitmap = await createImageBitmap(file);
+      var scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height)), canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       var blob = await new Promise(function (done) { canvas.toBlob(done, 'image/jpeg', 0.85); });
-      return blob ? new File([blob], 'proof.jpg', { type: 'image/jpeg' }) : file;
-    } catch (e) { return file; }
+      if (blob) return new File([blob], 'proof.jpg', { type: 'image/jpeg' });
+    } catch (e) {
+      // An unreadable photo must never fall back to uploading the original.
+    } finally {
+      if (bitmap) bitmap.close();
+    }
+    throw new Error('The photo could not be processed to remove location data. Choose another photo or use the buyer’s handover code.');
   }
   // Data rights under the Data Protection Act: a copy of everything held, and deleting the account
   function yourDataHTML() {

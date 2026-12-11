@@ -743,3 +743,17 @@ test('a delivery photo loses where it was taken before it is uploaded', async ({
   expect(upload.body.includes('Exif')).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('an unreadable delivery photo is never uploaded', async ({page}) => {
+  const calls = await setup(page); await signIn(page);
+  await page.goto('/index.html?demo=0#/fulfilment');
+  await page.getByLabel('Order reference').fill('ZS-LIVE0001');
+  await page.getByLabel('Event').selectOption('delivered');
+  await page.getByLabel('Private receipt evidence (for delivery or collection without the code)').setInputFiles({
+    name: 'unreadable.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('unreadable photo')
+  });
+  await page.getByRole('button',{name:'Save event'}).click();
+  await expect(page.locator('#shipment-form [role="status"]')).toContainText('could not be processed to remove location data');
+  expect(calls.some(c => c.path.startsWith('/storage/v1/object/delivery-proofs/'))).toBe(false);
+  expect(calls.some(c => c.path === '/rest/v1/rpc/record_shipment')).toBe(false);
+});
