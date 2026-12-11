@@ -34,7 +34,7 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     else if (url.pathname === '/rest/v1/rpc/cancel_my_order') data = {state:'cancelled',message:'Your order is cancelled.'};
     else if (url.pathname === '/rest/v1/rpc/order_tracking_link') data = body.share === false ? {token:null} : {token:TRACK_TOKEN,until:null};
     else if (url.pathname === '/rest/v1/rpc/track_parcel') data = body.token === TRACK_TOKEN ? {available:true,ref:'ZS-LIVE0001',status:'dispatched',fulfilment:'delivery',dispatched_at:'2026-11-02T08:00:00Z',delivered_at:null,
-      parcels:[{store:'Live store',speed:'standard',latest_date:'2026-11-04',courier_id:null,tracking_ref:null,updates:[{status:'in_transit',description:null,location:'Lusaka',at:'2026-11-02T10:00:00Z'}]}],
+      parcels:[{store:'Live store',speed:'standard',latest_date:'2026-11-04',updates:[{status:'in_transit',at:'2026-11-02T10:00:00Z'}]}],
       events:[{status:'dispatched',at:'2026-11-02T08:00:00Z',handover:false}]} : {available:false};
     else if (url.pathname === '/rest/v1/rpc/seller_orders') data = [{ref:'ZS-LIVE0001',status:'confirmed',town:'Lusaka',contact_open:true,contact_closes:null,items:[{title:'Live product',quantity:1}]},
       {ref:'ZS-LIVE0002',status:'placed',town:'Kitwe',contact_open:false,contact_closes:null,items:[{title:'Live product',quantity:2}]}];
@@ -786,7 +786,7 @@ test('the order page says first whether cancelling is instant, and cancels with 
   expect(errors).toEqual([]);
 });
 
-test('a buyer shares a tracking link that shows progress only, and can stop sharing', async ({page}) => {
+test('a buyer shares a tracking link that shows progress only, and can stop sharing', async ({page, browser}) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   const calls = await setup(page); await signIn(page);
   await page.route(/\/rest\/v1\/orders\?/, route => route.fulfill({json:[{id:41,ref:'ZS-LIVE0001',status:'dispatched',created_at:'2026-11-01T00:00:00Z',total_zmw:100,delivery_zmw:45,paid_zmw:145,payment_status:'paid',fulfilment:'delivery',order_items:[{id:81,product_id:'LIVE1',quantity:1,unit_price_zmw:100,order_item_addons:[]}]}]}));
@@ -796,18 +796,25 @@ test('a buyer shares a tracking link that shows progress only, and can stop shar
   const link = box.getByLabel('Tracking link');
   await expect(link).toHaveValue(new RegExp('#/track/' + TRACK_TOKEN + '$'));
   await expect(box.getByRole('link',{name:/Send on WhatsApp/})).toHaveAttribute('href', new RegExp('^https://wa\\.me/\\?text=.*' + TRACK_TOKEN));
+  const sharedUrl = await link.inputValue();
   await box.getByRole('button',{name:'Stop sharing'}).click();
   await expect(box.getByRole('status')).toHaveText('Sharing stopped. The old link no longer works.');
   expect(calls.filter(c => c.path === '/rest/v1/rpc/order_tracking_link').map(c => c.body)).toEqual([{order_ref:'ZS-LIVE0001'},{order_ref:'ZS-LIVE0001',share:false}]);
-  // Anyone holding the link, signed in or not, sees the parcel's progress
-  await page.goto('/index.html?demo=0#/track/' + TRACK_TOKEN);
-  await expect(page.getByRole('heading',{name:'Order ZS-LIVE0001'})).toBeVisible();
-  await expect(page.getByText('Live store')).toBeVisible();
-  await expect(page.locator('.track-events__what').first()).toHaveText('On the way');
-  const tracked = calls.filter(c => c.path === '/rest/v1/rpc/track_parcel').pop();
-  expect(tracked.body).toEqual({token:TRACK_TOKEN});
-  await page.goto('/index.html?demo=0#/track/ffffffffffffffffffffffffffffffff');
-  await expect(page.getByText('This tracking link has expired or was switched off.')).toBeVisible();
+  const guest = await browser.newPage({serviceWorkers:'block'});
+  try {
+    const guestCalls = await setup(guest);
+    await guest.goto(sharedUrl);
+    await expect(guest.getByRole('heading',{name:'Order ZS-LIVE0001'})).toBeVisible();
+    await expect(guest.getByText('Live store')).toBeVisible();
+    await expect(guest.locator('.track-events__what').first()).toHaveText('On the way');
+    const tracked = guestCalls.find(c => c.path === '/rest/v1/rpc/track_parcel');
+    expect(tracked.body).toEqual({token:TRACK_TOKEN});
+    expect(tracked.headers.authorization).toBeUndefined();
+    await guest.goto(new URL('/index.html?demo=0#/track/ffffffffffffffffffffffffffffffff', page.url()).href);
+    await expect(guest.getByText('This tracking link has expired or was switched off.')).toBeVisible();
+  } finally {
+    await guest.close();
+  }
   expect(errors).toEqual([]);
 });
 

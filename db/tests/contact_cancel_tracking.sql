@@ -41,8 +41,9 @@ UPDATE orders SET delivered_at = now() - interval '5 days' WHERE ref = 'ZS-CTOLD
 INSERT INTO order_items (order_id, product_id, quantity, unit_price_zmw) SELECT id, 'CTA', 1, 400 FROM orders WHERE ref LIKE 'ZS-CT%';
 INSERT INTO order_parcels (order_id, seller_id, zone, speed, fee_zmw, free, min_days, max_days)
   SELECT id, 'ct-store', 'town', 'standard', 45, false, 1, 2 FROM orders WHERE ref = 'ZS-CTDISPAT1';
-INSERT INTO courier_tracking_events (order_id, seller_id, courier_id, provider_event_id, status, occurred_at)
-  SELECT id, 'ct-store', 'test-courier', 'ev-ct-1', 'in_transit', now() FROM orders WHERE ref = 'ZS-CTDISPAT1';
+UPDATE order_parcels SET tracking_ref = 'PRIVATE-COURIER-REF' WHERE order_id = (SELECT id FROM orders WHERE ref = 'ZS-CTDISPAT1');
+INSERT INTO courier_tracking_events (order_id, seller_id, courier_id, provider_event_id, status, occurred_at, description, location)
+  SELECT id, 'ct-store', 'test-courier', 'ev-ct-1', 'in_transit', now(), 'Call Chileshe Buyer', 'Plot 1, Kabulonga' FROM orders WHERE ref = 'ZS-CTDISPAT1';
 
 -- ---------- 1. Seller contact window ----------
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000e1e2');
@@ -67,6 +68,9 @@ SELECT pg_temp.admin();
 SELECT pg_temp.assert_true((SELECT count(*) = 2 FROM buyer_contact_views v JOIN orders o ON o.id = v.order_id WHERE o.ref LIKE 'ZS-CT%'), 'each look is recorded');
 
 -- ---------- 2. Cancelling ----------
+INSERT INTO payment_attempts (order_id, attempt_key, provider_reference, amount_zmw, phone, state)
+  SELECT id, 'PAY-TEST0001', 'ct-payment', 50, '+260970000201', 'submitted'
+  FROM orders WHERE ref = 'ZS-CTCONFIR1';
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000e1e3');
 SELECT pg_temp.expect_rejection($q$SELECT public.cancel_options('ZS-CTPLACED1')$q$);
 SELECT pg_temp.expect_rejection($q$SELECT public.cancel_my_order('ZS-CTPLACED1')$q$);
@@ -81,12 +85,26 @@ SELECT pg_temp.assert_true((SELECT public.cancel_my_order('ZS-CTCONFIR1') ->> 's
 SELECT pg_temp.assert_true((SELECT public.cancel_options('ZS-CTCONFIR1') ->> 'state' = 'pending'), 'shown as waiting');
 SELECT pg_temp.expect_rejection($q$SELECT public.cancel_my_order('ZS-CTCONFIR1')$q$);
 SELECT pg_temp.expect_rejection($q$SELECT public.cancel_my_order('ZS-CTDISPAT1')$q$);
-SELECT pg_temp.expect_rejection($q$SELECT public.cancel_my_order('ZS-CTPAIDPL1', repeat('x', 301))$q$);
+SELECT pg_temp.expect_rejection($q$SELECT public.cancel_my_order('ZS-CTPAIDPL1', repeat('x', 201))$q$);
 SELECT pg_temp.admin();
 SELECT pg_temp.assert_true((SELECT o.status = 'cancelled' AND c.status = 'approved' AND c.reason = 'Ordered twice'
   FROM orders o JOIN order_cancellations c ON c.order_id = o.id WHERE o.ref = 'ZS-CTPLACED1'), 'the instant cancel is on record');
 SELECT pg_temp.assert_true((SELECT o.status = 'confirmed' AND c.status = 'requested'
   FROM orders o JOIN order_cancellations c ON c.order_id = o.id WHERE o.ref = 'ZS-CTCONFIR1'), 'the request waits for staff');
+
+SELECT pg_temp.expect_rejection($q$UPDATE order_cancellations SET status = 'approved', decided_at = now()
+  WHERE order_id = (SELECT id FROM orders WHERE ref = 'ZS-CTCONFIR1')$q$);
+UPDATE payment_attempts SET state = 'failed' WHERE provider_reference = 'ct-payment';
+UPDATE orders SET status = 'dispatched' WHERE ref = 'ZS-CTCONFIR1';
+SELECT pg_temp.expect_rejection($q$UPDATE order_cancellations SET status = 'approved', decided_at = now()
+  WHERE order_id = (SELECT id FROM orders WHERE ref = 'ZS-CTCONFIR1')$q$);
+INSERT INTO payment_attempts (order_id, attempt_key, provider_reference, amount_zmw, phone, state)
+  SELECT id, 'PAY-TEST0002', 'ct-unpaid-prompt', 50, '+260970000201', 'unknown'
+  FROM orders WHERE ref = 'ZS-CTPAIDPL1';
+UPDATE orders SET paid_zmw = 0 WHERE ref = 'ZS-CTPAIDPL1';
+SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000e1e1');
+SELECT pg_temp.assert_true(public.cancel_options('ZS-CTPAIDPL1') ->> 'state' = 'request', 'an unsettled payment requires review');
+SELECT pg_temp.assert_true(public.cancel_my_order('ZS-CTPAIDPL1', repeat('x', 200)) ->> 'state' = 'pending', 'a 200-character reason is accepted without instant cancellation');
 
 -- ---------- 3. Tracking link ----------
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000e1e1');
@@ -104,7 +122,7 @@ SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
 SET LOCAL ROLE anon;
 SELECT pg_temp.assert_true((SELECT t ->> 'available' = 'true' AND t ->> 'ref' = 'ZS-CTDISPAT1' AND t -> 'parcels' -> 0 ->> 'store' = 'Contact store'
   AND t -> 'parcels' -> 0 -> 'updates' -> 0 ->> 'status' = 'in_transit' FROM link, public.track_parcel(link.token) t), 'anyone with the link sees progress');
-SELECT pg_temp.assert_true((SELECT t::text !~ 'Chileshe|0000201|Kabulonga|ct\.test|1000000001' FROM link, public.track_parcel(link.token) t), 'and nothing personal');
+SELECT pg_temp.assert_true((SELECT t::text !~ 'Chileshe|0000201|Kabulonga|PRIVATE-COURIER-REF|ct\.test|1000000001' FROM link, public.track_parcel(link.token) t), 'and nothing personal');
 SELECT pg_temp.assert_true((SELECT public.track_parcel('0123456789abcdef0123456789abcdef') ->> 'available' = 'false'), 'an unknown link');
 SELECT pg_temp.assert_true((SELECT public.track_parcel('not a token') ->> 'available' = 'false'), 'a malformed link');
 SELECT pg_temp.expect_rejection($q$SELECT public.order_tracking_link('ZS-CTDISPAT1')$q$);

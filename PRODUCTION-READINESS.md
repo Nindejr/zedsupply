@@ -1,7 +1,7 @@
 # Production readiness
 
 **Status, 7 November 2026.** The website orders through WhatsApp; connected mode is built but
-off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–040 applied
+off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–041 applied
 (accounts, server quotes and checkout, stock, payment attempts and refunds, shipments and
 handover codes, priced delivery, receipts, seller teams and applications, rider applications)
 and the server functions deployed. Every push runs the unit, database (all migrations and SQL

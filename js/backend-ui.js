@@ -298,7 +298,7 @@
       if (ticket !== navigation || !cancelBox.isConnected || !c || !c.message || c.state === 'cancelled') return;
       var can = c.state === 'instant' || c.state === 'request';
       cancelBox.innerHTML = '<section class="card order-cancel"><h3>Cancel this order</h3><p>' + esc(c.message) + '</p>' +
-        (can ? '<form class="form" id="cancel-form"><label for="cancel-why">Reason (optional)</label><input id="cancel-why" maxlength="300">' +
+        (can ? '<form class="form" id="cancel-form"><label for="cancel-why">Reason (optional)</label><input id="cancel-why" maxlength="200">' +
           '<button class="btn btn--secondary btn--danger" type="submit">' + (c.state === 'instant' ? 'Cancel order now' : 'Ask to cancel') + '</button><p class="form-status" role="status"></p></form>' : '') + '</section>';
       if (can) bind('cancel-form', async function () {
         var r = await B.rpc('cancel_my_order', { order_ref: o.ref, reason: document.getElementById('cancel-why').value.trim() || null });
@@ -314,14 +314,15 @@
       get.disabled = true; status.textContent = ''; status.classList.remove('is-error');
       try {
         var r = await B.rpc('order_tracking_link', { order_ref: o.ref });
-        var url = location.origin + location.pathname + '#/track/' + r.token;
+        var url = location.origin + location.pathname + '?demo=0#/track/' + r.token;
         get.hidden = true;
         out.innerHTML = '<label for="share-url">Tracking link</label><input id="share-url" readonly value="' + esc(url) + '">' +
           '<div class="btn-row"><a class="btn btn--primary btn--sm" href="https://wa.me/?text=' + encodeURIComponent('Follow my Zed Supply parcel ' + o.ref + ': ' + url) + '" target="_blank" rel="noopener noreferrer">Send on WhatsApp<span class="visually-hidden"> (opens in a new tab)</span></a>' +
           '<button class="btn btn--secondary btn--sm" type="button" id="share-copy">Copy link</button><button class="btn btn--secondary btn--sm" type="button" id="share-stop">Stop sharing</button></div>';
         document.getElementById('share-copy').onclick = function () {
           var field = document.getElementById('share-url'); field.select();
-          Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(url)).then(function () { status.textContent = 'Link copied.'; }, function () { status.textContent = 'Select the link and copy it.'; });
+          if (!navigator.clipboard || !navigator.clipboard.writeText) { status.textContent = 'Select the link and copy it.'; return; }
+          navigator.clipboard.writeText(url).then(function () { status.textContent = 'Link copied.'; }, function () { status.textContent = 'Select the link and copy it.'; });
         };
         document.getElementById('share-stop').onclick = async function () {
           this.disabled = true;
@@ -340,11 +341,9 @@
     var when = function (v) { return v ? new Date(v).toLocaleString('en-GB', { timeZone: 'Africa/Lusaka', dateStyle: 'medium', timeStyle: 'short' }) : ''; };
     show('<section class="card"><h2>Order ' + esc(t.ref) + '</h2><p>' + (t.status === 'delivered' ? 'Delivered ' + esc(when(t.delivered_at)) : 'On its way' + (t.dispatched_at ? ' since ' + esc(when(t.dispatched_at)) : '')) + '</p>' +
       (t.parcels || []).map(function (p) {
-        var c = p.courier_id ? Z().courier(p.courier_id) : null, url = Z().trackUrl(c, p.tracking_ref);
         return '<article class="parcel"><p class="parcel__head"><strong>' + esc(p.store) + '</strong><span>' + esc(Z().speedName(p.speed)) + '</span></p>' +
           (p.latest_date && t.status !== 'delivered' ? '<p class="pmeta">Promised by ' + esc(Z().dayText(p.latest_date)) + '</p>' : '') +
-          (url ? '<a class="btn btn--secondary btn--sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Track with ' + esc(c.name) + '<span class="visually-hidden"> (opens in a new tab)</span></a>' : '') +
-          (p.updates.length ? '<ol class="track-events" aria-label="Courier updates, newest first">' + p.updates.map(function (u, i) { return '<li' + (i ? '' : ' class="is-latest"') + '><span class="track-events__what">' + esc(Z().TRACK[u.status] || u.status) + '</span>' + (u.description ? '<span>' + esc(u.description) + '</span>' : '') + '<small>' + esc([u.location, when(u.at)].filter(Boolean).join(' · ')) + '</small></li>'; }).join('') + '</ol>' : '') + '</article>';
+          (p.updates.length ? '<ol class="track-events" aria-label="Courier updates, newest first">' + p.updates.map(function (u, i) { return '<li' + (i ? '' : ' class="is-latest"') + '><span class="track-events__what">' + esc(Z().TRACK[u.status] || u.status) + '</span>' + '<small>' + esc(when(u.at)) + '</small></li>'; }).join('') + '</ol>' : '') + '</article>';
       }).join('') +
       (t.events.length ? '<h3>Updates</h3><ol class="track-events">' + t.events.slice().reverse().map(function (e) { return '<li><span class="track-events__what">' + esc(e.status.replace(/_/g, ' ')) + (e.handover ? ', confirmed with the handover code' : '') + '</span><small>' + esc(when(e.at)) + '</small></li>'; }).join('') + '</ol>' : '') +
       '<p class="pmeta">This page shows the parcel\'s progress only. It stops working 2 days after delivery.</p></section>', 'Parcel tracking');
@@ -375,7 +374,12 @@
           out.innerHTML = '<p><strong>' + esc(c.name || '') + '</strong>' + (c.phone ? ' · <a href="tel:' + esc(c.phone) + '">' + esc(c.phone) + '</a>' : '') + '<br>' +
             esc(c.fulfilment === 'collection' ? 'Collecting' : (c.deliver_to || c.town || '')) + '</p><p class="pmeta">' + (c.closes ? 'Available until ' + esc(new Date(c.closes).toLocaleString('en-GB', { timeZone: 'Africa/Lusaka', dateStyle: 'medium', timeStyle: 'short' })) : 'Available until 3 days after delivery') + '</p>';
           out.hidden = false; b.hidden = true;
-          var field = document.getElementById('shipment-order'); if (field && !field.value) field.value = c.ref;
+          if (ticket !== navigation || !box.isConnected) return;
+          var field = document.getElementById('shipment-order');
+          if (!field.value) {
+            field.value = c.ref;
+            document.getElementById('shipment-store').value = b.dataset.contactStore;
+          }
         } catch (err) { out.innerHTML = '<p class="form-status is-error" role="alert">' + esc(err.message) + '</p>'; out.hidden = false; b.disabled = false; }
       };
     });
@@ -410,7 +414,7 @@
       '<p class="pmeta" id="shipment-code-hint">Ask for it only once the parcel is in the buyer\'s hands. With the code, no photo is needed. Five wrong codes lock it.</p>' +
       '<label for="shipment-proof">Private receipt evidence (for delivery or collection without the code)</label><input id="shipment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">' +
       '<button class="btn btn--primary" type="submit">Save event</button><p class="form-status" role="status"></p></form><div id="store-orders"></div>', 'Store fulfilment');
-    storeOrders(members.map(function (m) { return m.seller_id; }).filter(function (id, i, all) { return all.indexOf(id) === i; }).slice(0, 3), ticket);
+    storeOrders(members.map(function (m) { return m.seller_id; }).filter(function (id, i, all) { return all.indexOf(id) === i; }), ticket);
     bind('shipment-form', async function (form) {
       var state = document.getElementById('shipment-state').value, evidence = null, status = form.querySelector('[role="status"]');
       var code = document.getElementById('shipment-code').value.replace(/\s/g, '');
