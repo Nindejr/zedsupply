@@ -162,7 +162,7 @@ test('a store invitation is accepted from My Account and owners manage the team'
   await page.getByRole('button',{name:'Remove Packer'}).click();
   await expect.poll(() => calls.find(c => c.path === '/rest/v1/rpc/seller_remove_member')?.body).toEqual({sid:'live-store',member:8});
   await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'));
-  expect(await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa','wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
+  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa','wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
   expect(errors).toEqual([]);
 });
 
