@@ -39,6 +39,9 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     else if (url.pathname === '/rest/v1/rpc/seller_orders') data = [{ref:'ZS-LIVE0001',status:'confirmed',town:'Lusaka',contact_open:true,contact_closes:null,items:[{title:'Live product',quantity:1}]},
       {ref:'ZS-LIVE0002',status:'placed',town:'Kitwe',contact_open:false,contact_closes:null,items:[{title:'Live product',quantity:2}]}];
     else if (url.pathname === '/rest/v1/rpc/seller_order_contact') data = {ref:'ZS-LIVE0001',name:'Verified Buyer',phone:'+260970000001',deliver_to:'Kabulonga, Lusaka',town:'Lusaka',fulfilment:'delivery',closes:null};
+    else if (url.pathname === '/rest/v1/rpc/seller_price_rules') data = [{id:'LIVE1',title:'Approved studio lamp',status:'approved',price:100,floor:null,ceiling:null,alert_cheaper:true,
+      schedules:[{id:41,price:90,starts_on:'2026-12-20',ends_on:'2026-12-27',status:'scheduled'}],alerts:[{id:5,rival_product_id:'RIVAL1',rival_price:95,own_price:100,at:'2026-12-11T05:00:00Z'}]}];
+    else if (['/rest/v1/rpc/seller_set_price_rule','/rest/v1/rpc/seller_schedule_price','/rest/v1/rpc/seller_cancel_price_schedule','/rest/v1/rpc/seller_dismiss_price_alert'].includes(url.pathname)) data = {ok:true};
     else if (url.pathname === '/rest/v1/rpc/my_data') data = {exported_at:'2026-12-11T08:00:00Z',account:{id:7,name:'Verified Buyer',email:'buyer@example.test'},orders:[]};
     else if (url.pathname === '/rest/v1/rpc/delete_my_account') data = {deleted:true,sign_in_removed:true};
     else if (url.pathname === '/rest/v1/rpc/cart_reminder_settings') data = {on:remind.on,channel:remind.channel,can_whatsapp:true,can_email:true};
@@ -831,5 +834,35 @@ test('a store opens the buyer\'s contact only for confirmed orders, from its ord
   await expect(list.getByText('Kabulonga, Lusaka')).toBeVisible();
   await expect(page.getByLabel('Order reference')).toHaveValue('ZS-LIVE0001');
   expect(calls.find(c => c.path === '/rest/v1/rpc/seller_order_contact').body).toEqual({order_ref:'ZS-LIVE0001',store_id:'live-store'});
+  expect(errors).toEqual([]);
+});
+
+test('a seller sets price limits, schedules a price, and sees a cheaper listing without any automatic change', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  await page.goto('/index.html?demo=0#/pricing');
+  await expect(page.getByRole('heading',{level:1,name:'Price rules'})).toBeVisible();
+  await expect(page.getByText('We never change your prices for you.')).toBeVisible();
+  const item = page.locator('details.pr-item').first();
+  await expect(item).toHaveAttribute('open','');
+  await expect(item.getByRole('link',{name:'See their listing'})).toHaveAttribute('href','#/product/RIVAL1');
+  await item.getByLabel('Lowest price (K)').fill('80');
+  await item.getByLabel('Highest price (K)').fill('150');
+  await item.getByLabel('Tell me when another seller lists it for less').uncheck();
+  await item.getByRole('button',{name:'Save limits'}).click();
+  await expect(item.getByText('Limits saved.')).toBeVisible();
+  expect(calls.find(c => c.path === '/rest/v1/rpc/seller_set_price_rule').body).toEqual({pid:'LIVE1',lowest:80,highest:150,alert_cheaper:false});
+  await item.getByLabel('Scheduled price (K)').fill('85');
+  await item.getByLabel('From').fill('2027-01-05');
+  await item.getByRole('button',{name:'Schedule price'}).click();
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/seller_schedule_price').length).toBe(1);
+  expect(calls.find(c => c.path === '/rest/v1/rpc/seller_schedule_price').body).toEqual({pid:'LIVE1',new_price:85,starts:'2027-01-05',ends:null});
+  await page.locator('details.pr-item').first().getByRole('button',{name:'Cancel this scheduled price'}).click();
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/seller_cancel_price_schedule').length).toBe(1);
+  expect(calls.find(c => c.path === '/rest/v1/rpc/seller_cancel_price_schedule').body).toEqual({schedule_id:41});
+  await page.locator('details.pr-item').first().getByRole('button',{name:'Dismiss'}).click();
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/seller_dismiss_price_alert').length).toBe(1);
+  expect(calls.find(c => c.path === '/rest/v1/rpc/seller_dismiss_price_alert').body).toEqual({alert_id:5});
+  expect(calls.some(c => /rest\/v1\/products/.test(c.path) && c.body)).toBe(false);
   expect(errors).toEqual([]);
 });

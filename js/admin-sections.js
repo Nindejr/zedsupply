@@ -325,7 +325,7 @@
   section('listings', { title: 'Listings', roles: ['catalogue'], badge: function (c) { return (c.listings_to_review || 0) + (c.listing_reports || 0); }, render: function (arg, q, mine) {
     return Promise.all([
       A.read('products?select=id,title,price_zmw,status,seller_id,department_id,updated_at,image&status=eq.pending&order=updated_at.asc&limit=100'),
-      A.read('sellers?select=id,name,city,verified,vat_registered&order=name.asc&limit=200'),
+      A.read('sellers?select=id,name,city,verified,vat_registered,tpin&order=name.asc&limit=200'),
       // Before migration 036 there are no reports to read
       A.rpc('staff_listing_reports', { p_status: 'open' }).catch(function () { return null; })
     ]).then(function (r) {
@@ -342,14 +342,27 @@
           return '<tr><th scope="row"><div class="admin-listing">' + listingPhoto(p) + '<div>' + e(p.title) + '<br><small>' + e(p.id) + ' · ' + e(p.department_id) + '</small></div></div></th><td>' + e(p.seller_id) + '</td><td>' + A.kwacha(p.price_zmw) + '</td><td>' +
             (can ? '<div class="btn-row"><button class="btn btn--primary btn--sm" type="button" data-moderate="active|' + e(p.id) + '">Approve</button><button class="btn btn--secondary btn--sm btn--danger" type="button" data-moderate="removed|' + e(p.id) + '">Reject</button></div>' : '') + '</td></tr>';
         })) : empty('Nothing waiting. New and changed listings appear here.')) +
-        '<h2>Sellers</h2>' + table(['Seller', 'Town', 'Verified', ''], r[1].map(function (s) {
+        '<h2>Sellers</h2>' + table(['Seller', 'Town', 'Verified', 'Tax', ''], r[1].map(function (s, i) {
           return '<tr><th scope="row">' + e(s.name) + '<br><small>' + e(s.id) + '</small></th><td>' + e(s.city || '') + '</td><td>' + (s.verified ? A.status('verified') : 'No') + '</td><td>' +
+            (can ? '<form class="admin-tax" data-tax="' + e(s.id) + '"><label for="ad-tpin-' + i + '">TPIN<span class="visually-hidden"> for ' + e(s.name) + '</span></label><input id="ad-tpin-' + i + '" inputmode="numeric" maxlength="12" value="' + e(s.tpin || '') + '">' +
+              '<div class="check"><input type="checkbox" id="ad-vat-' + i + '"' + (s.vat_registered ? ' checked' : '') + '><label for="ad-vat-' + i + '">Registered for VAT<span class="visually-hidden"> (' + e(s.name) + ')</span></label></div>' +
+              '<button class="btn btn--secondary btn--sm" type="submit">Save tax details<span class="visually-hidden"> for ' + e(s.name) + '</span></button></form>'
+              : (s.vat_registered ? 'VAT · TPIN ' + e(s.tpin || '') : s.tpin ? 'TPIN ' + e(s.tpin) : 'Not recorded')) + '</td><td>' +
             (can ? '<button class="btn btn--secondary btn--sm" type="button" data-verify="' + (s.verified ? 'no' : 'yes') + '|' + e(s.id) + '">' + (s.verified ? 'Remove verification' : 'Verify') + '</button>' : '') + '</td></tr>';
-        })) + '<p class="pmeta">Verify a seller only after checking their PACRA registration, ID and a physical or online presence.</p>');
+        })) + '<p class="pmeta">Verify a seller only after checking their PACRA registration, ID and a physical or online presence. Turn VAT on for a store only after checking its TPIN and VAT registration on ZRA\'s record: a store that isn\'t registered must not charge VAT. Each store accounts to ZRA for VAT on its own sales, and registered stores issue their tax invoices through ZRA Smart Invoice.</p>');
       A.$$('.admin-listing-photo img').forEach(function (img) {
         var failed = function () { img.parentNode.hidden = true; img.parentNode.nextElementSibling.hidden = false; };
         img.addEventListener('error', failed);
         if (img.complete && !img.naturalWidth) failed();
+      });
+      A.$$('[data-tax]').forEach(function (f) {
+        f.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var tpin = f.querySelector('input[inputmode]').value.replace(/\s+/g, ''), vat = f.querySelector('input[type="checkbox"]').checked;
+          A.act(f.querySelector('button'), function () {
+            return A.rpc('staff_set_seller_tax', { sid: f.getAttribute('data-tax'), tpin: tpin || null, vat_registered: vat });
+          }, function () { A.toast(vat ? 'Tax details saved. VAT is on for this store' : 'Tax details saved', 'success'); });
+        });
       });
       A.$$('[data-report]').forEach(function (f) {
         f.addEventListener('submit', function (ev) {

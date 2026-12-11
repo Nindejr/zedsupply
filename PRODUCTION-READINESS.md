@@ -1,7 +1,7 @@
 # Production readiness
 
 **Status, 7 November 2026.** The website orders through WhatsApp; connected mode is built but
-off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–041 applied
+off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–043 applied
 (accounts, server quotes and checkout, stock, payment attempts and refunds, shipments and
 handover codes, priced delivery, receipts, seller teams and applications, rider applications)
 and the server functions deployed. Every push runs the unit, database (all migrations and SQL
@@ -60,7 +60,24 @@ Checked against Zambia's Data Protection Act No. 3 of 2021, every table, functio
 
 **Yango review (11 December 2026, migration 040):** sellers no longer read whole order rows; they see the buyer's name, phone and address only from confirmation until 3 days after delivery, and each look is recorded. Buyers see whether cancelling is instant, needs approval or is too late, and can share a tracking link that shows progress only.
 
-**Seller School (11 December 2026):** `#/learn` has seven short lessons (getting started, listing, pricing, stock, delivering, getting paid, reviews and complaints) linking to the tools that do each job. It describes only features the shop has; fees and the payout holding period show the same placeholders as the seller agreement. Ticks stay on the device. Named "Seller School" rather than Amazon's "Seller University".
+**Tax and registrations (11 December 2026, migration 043 applied):** checked against ZRA's *VAT Guide 2023*, the Parliamentary Budget Office's *Brief on the Money Bills Supporting the Implementation of the 2026 Budget* (November 2025) and the Data Protection Commission's *Guide to Registration of Data Controllers and Processors*. Figures from the 2026 Money Bills were proposals in that brief; confirm the enacted Acts with ZRA or a tax adviser before relying on them.
+
+| Obligation | Rule (source) | Status in the shop |
+|---|---|---|
+| Company and TPIN | Register with PACRA, then ZRA for a TPIN | PACRA number and TPIN are placeholders in every footer |
+| Turnover tax or income tax | Turnover tax for turnover up to K5 million a year; 2026 Bill: first K30,000 a year exempt, late payment penalty cut from 5% to 0.5% a month (PBO brief) | Owner's choice with an accountant; the Seller School lesson explains it to sellers |
+| VAT | Must register when taxable turnover exceeds or is likely to exceed K800,000 in 12 months; voluntary above K400,000; standard rate 16%; returns by the 18th of the next month; records kept 6 years (VAT Guide). Threshold unchanged for 2026 | VAT stays off (`vat.registered: false`) until registration is confirmed |
+| Marketplace as agent | Each seller accounts for VAT on its own sales; the agent charges VAT on its commission and invoices the seller for it; an agent may invoice in its own name only if both it and the seller are VAT-registered (VAT Guide part 9) | 043: a store charges VAT only with a checked TPIN; commission invoices to sellers aren't built yet |
+| Tax invoices | VAT-registered suppliers issue tax invoices through ZRA Smart Invoice (Electronic Invoicing System), with fiscal code and serial numbers (VAT Guide 6.3) | Receipts always say they aren't tax invoices; Smart Invoice isn't connected. Needed before Zed Supply charges VAT itself |
+| Electronic payment at point of sale | VAT-registered suppliers must offer an electronic payment machine, unless they take payment only electronically (VAT Guide 8.7) | Check before VAT registration if cash on delivery is kept |
+| Employer | PAYE with ZRA, NAPSA and NHIMA once staff are employed | Not applicable until staff are hired |
+| Mobile money | The 2026 Mobile Money Transaction Levy Bill raises the levy on person-to-person transfers | Affects payout costs; no change in the shop |
+| Packaging | The 2026 Customs and Excise Bill raises excise duty on single-use plastics from 30% to 100% | Consider paper or reusable packaging |
+| Data protection | Every data controller and processor must register with the Data Protection Commission, renewed every 12 months, and display the certificate; fees depend on size (micro K66.80 application plus K666.80 certificate); appoint a Data Protection Officer (s.48); storing personal data outside Zambia needs separate authorisation (s.70) | Registration number and authorisation reference are placeholders on the privacy page; Supabase, Google and Microsoft Clarity store data outside Zambia |
+
+**Price rules (11 December 2026, migration 042 applied):** connected sellers get `#/pricing` with price limits that refuse mistyped prices, prices scheduled by date, and a note when another seller lists the same item for less. Prices are never changed automatically in response. Named "Price rules" rather than Amazon's "Automate Pricing". `daily-jobs` runs the schedules and checks each day.
+
+**Seller School (11 December 2026):** `#/learn` has eight short lessons (getting started, listing, pricing, stock, delivering, getting paid, tax and registering, reviews and complaints) linking to the tools that do each job. It describes only features the shop has; fees and the payout holding period show the same placeholders as the seller agreement. Ticks stay on the device. Named "Seller School" rather than Amazon's "Seller University".
 
 **Earnings calculator (11 December 2026):** Seller Centre has a free calculator (`#/earnings`, `js/earnings-calculator.js`) comparing profit per order when Zed Supply arranges the courier, when the seller delivers and when the buyer collects, like Amazon's revenue calculator but without a warehouse option. It runs in the browser and keeps figures only if the seller asks. Commission stays a placeholder (`[COMMISSION RATE]`) that sellers can type over. Still to decide: whether a seller who delivers keeps the buyer's delivery fee (the calculator shows it only as a marked "what if").
 

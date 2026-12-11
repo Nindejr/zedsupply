@@ -49,6 +49,7 @@ async function setup(page, { roles = ['owner'], staff = true, enrolled = false, 
     else if (p === '/rest/v1/rpc/staff_notifications') data = [{ id: 7, channel: 'whatsapp', to: '+260970000001', template: 'handover_code', status: 'failed', attempts: 5, last_error: 'Provider HTTP 400', created_at: '2026-11-07T08:00:00Z', order_ref: 'ZS-ADMIN001', payload: { ref: 'ZS-ADMIN001' } }];
     else if (p === '/rest/v1/rpc/staff_audit') data = [{ id: 3, action: 'set_delivery_fee', target: 'ZS-ADMIN001', detail: { fee: 350 }, at: '2026-11-07T09:00:00Z', by: 'Mutinta Staff' }];
     else if (p === '/rest/v1/rpc/delivery_settings') data = { rates: [{ id: 1, courier: null, zone: 'town', speed: 'standard', fee: 45, kg: 5, perKg: 5, days: [1, 2], active: true }], freeDelivery: { min: null, zones: [] }, defaultKg: 1, origin: null, sameDay: { cutoff: 11, towns: [] }, closedDays: [0] };
+    else if (p === '/rest/v1/sellers') data = [{ id: 'sa-store', name: 'Admin test store', city: 'Lusaka', verified: true, vat_registered: false, tpin: null }];
     else if (p === '/rest/v1/seller_applications' || p === '/rest/v1/rider_applications') data = applications;
     else if (p === '/rest/v1/rpc/staff_approve_application') data = body.store_id;
     else if (p === '/rest/v1/rpc/staff_list') data = [{ id: 9, name: 'Mutinta Staff', email: 'staff@example.test', you: true, roles: ['owner'], last_action: '2026-11-07T09:00:00Z' },
@@ -493,4 +494,16 @@ test('catalogue staff see reported listings, and pause one while closing its rep
   await row.getByRole('button', { name: 'Pause listing and close' }).click();
   await expect.poll(() => (calls.find(c => c.path === '/rest/v1/rpc/staff_decide_listing_report') || {}).body).toEqual({ report_id: 5, decision: 'actioned', note: 'Asked the seller for receipts', pause_listing: true });
   await expect(page.locator('#admin-toast')).toHaveText('Listing paused and report closed');
+});
+
+test('catalogue staff record a store\'s TPIN and VAT status, and VAT needs a TPIN', async ({ page }) => {
+  const { calls } = await setup(page, { enrolled: true, roles: ['catalogue'] });
+  await signIn(page); await confirmApp(page); await navTo(page, 'Listings');
+  const row = page.locator('tr', { has: page.getByRole('rowheader').filter({ hasText: 'Admin test store' }) });
+  await expect(page.getByText('a store that isn\'t registered must not charge VAT')).toBeVisible();
+  await row.getByLabel('TPIN for Admin test store').fill('100 123 4567');
+  await row.getByLabel('Registered for VAT (Admin test store)').check();
+  await row.getByRole('button', { name: 'Save tax details for Admin test store' }).click();
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/staff_set_seller_tax').length).toBe(1);
+  expect(calls.find(c => c.path === '/rest/v1/rpc/staff_set_seller_tax').body).toEqual({ sid: 'sa-store', tpin: '1001234567', vat_registered: true });
 });

@@ -11,7 +11,7 @@
     var p = B.profile();
     if (p) {
       show('<section class="card"><h2>Hello, ' + esc(p.name || p.email || 'shopper') + '</h2><p>Your contact is verified. Orders and support requests below are stored securely for this account.</p>' +
-        '<div class="btn-row"><a class="btn btn--primary" href="#/orders">Your orders</a><a class="btn btn--secondary" href="#/complaints">Support requests</a><a class="btn btn--secondary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a>' + (p.is_staff ? '<a class="btn btn--primary" href="admin/index.html">Admin panel</a>' : '') + '<a class="btn btn--secondary" href="#/device">Data on this device</a>' +
+        '<div class="btn-row"><a class="btn btn--primary" href="#/orders">Your orders</a><a class="btn btn--secondary" href="#/complaints">Support requests</a><a class="btn btn--secondary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/pricing">Price rules</a>' + (p.is_staff ? '<a class="btn btn--primary" href="admin/index.html">Admin panel</a>' : '') + '<a class="btn btn--secondary" href="#/device">Data on this device</a>' +
         '<button class="btn btn--secondary" id="secure-signout" type="button">Sign out</button></div><p class="form-status" role="status"></p></section>' +
         Z().businessFormHTML({ name: p.business_name || '', tpin: p.business_tpin || '', address: p.business_address || '' }) + '<div id="cart-reminders"></div><div id="team-invites"></div><div id="seller-application"></div>' + yourDataHTML(), 'My Account');
       teamInvites(); applicationStatus(); cartReminders(); bindYourData();
@@ -384,6 +384,75 @@
       };
     });
   }
+  /* Price rules (#/pricing): limits that refuse a mistyped price, prices scheduled by date, and an
+     alert when another seller lists the same item for less. Nothing reprices automatically. */
+  async function pricing(ticket) {
+    if (!requireUser()) return;
+    var members = await B.read('seller_members?select=seller_id&user_id=eq.' + B.profile().id);
+    if (ticket !== navigation) return;
+    var stores = members.map(function (m) { return m.seller_id; }).filter(function (id, i, all) { return all.indexOf(id) === i; });
+    var lists = [], failure = null;
+    for (var n = 0; n < stores.length; n++) {
+      try { var rows = await B.rpc('seller_price_rules', { store_id: stores[n] }); if (Array.isArray(rows)) lists.push({ store: stores[n], rows: rows }); } catch (e) { failure = e; }
+    }
+    if (ticket !== navigation) return;
+    if (!lists.length) throw failure && !/permission|not allowed|role/i.test(failure.message) ? failure : new Error('Price rules need a store role that includes listings.');
+    var day = function (offset) { return new Date(Date.now() + offset * 864e5).toLocaleDateString('en-CA', { timeZone: 'Africa/Lusaka' }); };
+    var k = function (v) { return v == null ? '' : Z().kwacha(Number(v)); };
+    show('<p>Set the lowest and highest price you\'ll accept for each product, so a mistyped price is refused. Schedule prices for sales and seasons, and we\'ll tell you when another seller lists the same item for less. We never change your prices for you.</p>' +
+      lists.map(function (l) {
+        return '<section class="card"><h2>' + esc((Z().seller(l.store) || {}).name || l.store) + '</h2>' + (l.rows.length ? l.rows.map(function (p, i) {
+          var key = l.store + '-' + i;
+          return '<details class="pr-item"' + (p.alerts.length ? ' open' : '') + '><summary><strong>' + esc(p.title) + '</strong> <span class="pmeta">' + k(p.price) + ' · ' + esc(p.status) + '</span>' +
+              (p.alerts.length ? ' <span class="badge">Cheaper elsewhere</span>' : '') + '</summary>' +
+            p.alerts.map(function (a) {
+              return '<p class="notice">Another seller lists this item for ' + k(a.rival_price) + ' (yours was ' + k(a.own_price) + '). <a href="#/product/' + encodeURIComponent(a.rival_product_id) + '">See their listing</a> ' +
+                '<button class="btn btn--secondary btn--sm" type="button" data-alert-dismiss="' + a.id + '">Dismiss</button></p>';
+            }).join('') +
+            '<form class="form" id="pr-limits-' + key + '" data-product="' + esc(p.id) + '"><div class="field-row">' +
+              '<div class="field"><label for="pr-lo-' + key + '">Lowest price (K)</label><input id="pr-lo-' + key + '" type="number" min="0.01" step="0.01" value="' + esc(p.floor == null ? '' : p.floor) + '"></div>' +
+              '<div class="field"><label for="pr-hi-' + key + '">Highest price (K)</label><input id="pr-hi-' + key + '" type="number" min="0.01" step="0.01" value="' + esc(p.ceiling == null ? '' : p.ceiling) + '"></div></div>' +
+              '<div class="check"><input type="checkbox" id="pr-al-' + key + '"' + (p.alert_cheaper ? ' checked' : '') + '><label for="pr-al-' + key + '">Tell me when another seller lists it for less</label></div>' +
+              '<button class="btn btn--secondary btn--sm" type="submit">Save limits</button><p class="form-status" role="status"></p></form>' +
+            (p.schedules.length ? '<ul class="pr-schedules">' + p.schedules.map(function (sc) {
+              return '<li>' + k(sc.price) + ' from ' + esc(Z().dayText(sc.starts_on)) + (sc.ends_on ? ' to ' + esc(Z().dayText(sc.ends_on)) : ', lasting') + (sc.status === 'active' ? ' <span class="badge">On now</span>' : '') +
+                ' <button class="btn btn--secondary btn--sm" type="button" data-schedule-cancel="' + sc.id + '">Cancel<span class="visually-hidden"> this scheduled price</span></button></li>';
+            }).join('') + '</ul>' : '') +
+            '<form class="form" id="pr-sched-' + key + '" data-product="' + esc(p.id) + '"><div class="field-row">' +
+              '<div class="field"><label for="pr-np-' + key + '">Scheduled price (K)</label><input id="pr-np-' + key + '" type="number" min="0.01" step="0.01" required></div>' +
+              '<div class="field"><label for="pr-from-' + key + '">From</label><input id="pr-from-' + key + '" type="date" min="' + day(1) + '" max="' + day(90) + '" required></div>' +
+              '<div class="field"><label for="pr-to-' + key + '">Until (optional)</label><input id="pr-to-' + key + '" type="date" min="' + day(1) + '"></div></div>' +
+              '<p class="hint">Without an end date the new price stays. With one, your current price comes back the day after.</p>' +
+              '<button class="btn btn--secondary btn--sm" type="submit">Schedule price</button><p class="form-status" role="status"></p></form></details>';
+        }).join('') : '<p>No products yet.</p>') + '</section>';
+      }).join(''), 'Price rules');
+    document.querySelectorAll('form[id^="pr-limits-"]').forEach(function (f) {
+      var key = f.id.slice('pr-limits-'.length);
+      bind(f.id, async function () {
+        var lo = document.getElementById('pr-lo-' + key).value, hi = document.getElementById('pr-hi-' + key).value;
+        await B.rpc('seller_set_price_rule', { pid: f.dataset.product, lowest: lo === '' ? null : Number(lo), highest: hi === '' ? null : Number(hi), alert_cheaper: document.getElementById('pr-al-' + key).checked });
+        var st = f.querySelector('[role="status"]'); st.classList.remove('is-error'); st.textContent = 'Limits saved.';
+      });
+    });
+    document.querySelectorAll('form[id^="pr-sched-"]').forEach(function (f) {
+      var key = f.id.slice('pr-sched-'.length);
+      bind(f.id, async function () {
+        var to = document.getElementById('pr-to-' + key).value;
+        await B.rpc('seller_schedule_price', { pid: f.dataset.product, new_price: Number(document.getElementById('pr-np-' + key).value), starts: document.getElementById('pr-from-' + key).value, ends: to || null });
+        Z().toast('Price scheduled', 'success'); Z().route();
+      });
+    });
+    document.querySelectorAll('[data-schedule-cancel], [data-alert-dismiss]').forEach(function (b) {
+      b.onclick = async function () {
+        b.disabled = true;
+        try {
+          if (b.dataset.scheduleCancel) await B.rpc('seller_cancel_price_schedule', { schedule_id: Number(b.dataset.scheduleCancel) });
+          else await B.rpc('seller_dismiss_price_alert', { alert_id: Number(b.dataset.alertDismiss) });
+          Z().route();
+        } catch (err) { b.disabled = false; Z().toast(err.message, 'error'); }
+      };
+    });
+  }
   async function support(query, ticket) {
     if (!requireUser()) return;
     var records = await B.read('complaints?select=id,ref,status,details,reply_due_at,escalated_at,complaint_messages(author,body,created_at)&user_id=eq.' + B.profile().id + '&order=created_at.desc&limit=50');
@@ -744,16 +813,16 @@
       }).catch(function (e) { if (ticket === navigation) show(errorHTML(e), 'Cart unavailable'); });
       return true;
     }
-    if (path[0] === 'seller') { show('<p>Your store team and shipments use secure server records. Listing, promotion and store-detail tools are awaiting their authenticated integration.</p><div class="btn-row"><a class="btn btn--primary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/sell">Apply to sell</a><a class="btn btn--secondary" href="#/account">My Account</a></div>', 'Seller Centre'); return true; }
+    if (path[0] === 'seller') { show('<p>Your store team and shipments use secure server records. Listing, promotion and store-detail tools are awaiting their authenticated integration.</p><div class="btn-row"><a class="btn btn--primary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/pricing">Price rules</a><a class="btn btn--secondary" href="#/sell">Apply to sell</a><a class="btn btn--secondary" href="#/account">My Account</a></div>', 'Seller Centre'); return true; }
     if (['staff', 'addresses', 'alerts'].indexOf(path[0]) !== -1) { show('<p>This account uses secure server records. These management tools are awaiting their authenticated integration.</p><a class="btn btn--secondary" href="#/account">My Account</a>', 'Secure account tools'); return true; }
     // Staff tools live in the admin panel now
     var moved = { 'staff-applications': 'applications', 'staff-riders': 'applications?show=riders', 'staff-delivery': 'delivery', 'staff-support': 'support' };
     if (moved[path[0]]) { location.replace('admin/index.html#/' + moved[path[0]]); return true; }
     if (path[0] === 'riders' && !(Z().S.riders || {}).open) return false;
-    if (['search', 'dept', 'orders', 'order', 'receipt', 'complaints', 'product', 'fulfilment', 'team', 'sell', 'riders'].indexOf(path[0]) === -1) return false;
+    if (['search', 'dept', 'orders', 'order', 'receipt', 'complaints', 'product', 'fulfilment', 'team', 'sell', 'riders', 'pricing'].indexOf(path[0]) === -1) return false;
     if (path[0] === 'product' && ready[path[1]]) return false;
     show('<p role="status">Loading secure marketplace data…</p>', 'Loading');
-    var action = path[0] === 'riders' ? riderApply(ticket) : path[0] === 'sell' ? sellApply(ticket) : path[0] === 'team' ? team(path[1] ? decodeURIComponent(path[1]) : '', ticket) : path[0] === 'fulfilment' ? fulfilment(ticket) : path[0] === 'search' || path[0] === 'dept' ? catalogue(path, query, ticket) : path[0] === 'receipt' ? receipt(decodeURIComponent(path[1] || ''), query, ticket) : path[0] === 'orders' || path[0] === 'order' ? orders(path[1], ticket, query) : path[0] === 'complaints' ? support(query, ticket) :
+    var action = path[0] === 'riders' ? riderApply(ticket) : path[0] === 'sell' ? sellApply(ticket) : path[0] === 'team' ? team(path[1] ? decodeURIComponent(path[1]) : '', ticket) : path[0] === 'fulfilment' ? fulfilment(ticket) : path[0] === 'pricing' ? pricing(ticket) : path[0] === 'search' || path[0] === 'dept' ? catalogue(path, query, ticket) : path[0] === 'receipt' ? receipt(decodeURIComponent(path[1] || ''), query, ticket) : path[0] === 'orders' || path[0] === 'order' ? orders(path[1], ticket, query) : path[0] === 'complaints' ? support(query, ticket) :
       B.rpc('catalogue_page', { product_id: path[1], page_size: 1 }).then(function (rows) { if (ticket !== navigation) return; if (!rows.length) throw new Error('This listing is not available.'); Z().ingest(rows); ready[path[1]] = true; Z().route(); });
     Promise.resolve(action).catch(function (error) { if (ticket === navigation) show(errorHTML(error) + '<a class="btn btn--secondary" href="#/account">My Account</a>', 'Request unavailable'); });
     return true;

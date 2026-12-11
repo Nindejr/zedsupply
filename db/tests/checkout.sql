@@ -30,7 +30,7 @@ CREATE FUNCTION pg_temp.place(p jsonb) RETURNS jsonb LANGUAGE sql AS $$ SELECT a
 -- ---------- Fixtures ----------
 INSERT INTO provinces VALUES ('lusaka', 'Lusaka'), ('copperbelt', 'Copperbelt') ON CONFLICT DO NOTHING;
 INSERT INTO departments (id, name) VALUES ('ct', 'Checkout test');
-INSERT INTO sellers (id, name) VALUES ('cs', 'Checkout seller');
+INSERT INTO sellers (id, name, tpin, vat_registered) VALUES ('cs', 'Checkout seller', '1009876543', true); -- VAT needs a TPIN on record (043)
 INSERT INTO auth.users (id, email, email_confirmed_at) VALUES
   ('00000000-0000-0000-0000-00000000c0b1', 'cbuyer1@example.com', now()),
   ('00000000-0000-0000-0000-00000000c0b2', 'cbuyer2@example.com', now());

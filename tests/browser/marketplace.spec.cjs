@@ -736,15 +736,15 @@ test('Seller School walks through each stage of selling and remembers ticked les
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('index.html?demo=1&theme=off#/learn');
   await expect(page.getByRole('heading', { name: 'Seller School', level: 1 })).toBeVisible();
-  await expect(page.locator('.ss-lesson')).toHaveCount(7);
-  await expect(page.locator('.ss-progress')).toHaveText('0 of 7 lessons done');
+  await expect(page.locator('.ss-lesson')).toHaveCount(8);
+  await expect(page.locator('.ss-progress')).toHaveText('0 of 8 lessons done');
   // Lessons point at the real tools, and undecided fees stay marked as placeholders
   await expect(page.locator('#ss-price').locator('..').getByRole('link', { name: 'earnings calculator' })).toHaveAttribute('href', '#/earnings');
   await expect(page.locator('.ss-lesson .placeholder')).toHaveText(['[SELLER FEES OR COMMISSION]', '[HOLD DAYS]']);
   await page.getByRole('checkbox').first().check();
-  await expect(page.locator('.ss-progress')).toHaveText('1 of 7 lessons done');
+  await expect(page.locator('.ss-progress')).toHaveText('1 of 8 lessons done');
   await page.reload();
-  await expect(page.locator('.ss-progress')).toHaveText('1 of 7 lessons done');
+  await expect(page.locator('.ss-progress')).toHaveText('1 of 8 lessons done');
   await expect(page.locator('.ss-lesson.is-done')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

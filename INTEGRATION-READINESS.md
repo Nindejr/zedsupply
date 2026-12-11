@@ -1,7 +1,7 @@
 # Connected marketplace implementation and activation
 
 Updated 7 November 2026. Integrations were built while live activation stays disabled
-(`settings.api.enabled: false`). The hosted project has migrations **001–041** applied and the
+(`settings.api.enabled: false`). The hosted project has migrations **001–043** applied and the
 server functions deployed; the website still orders through WhatsApp until the staging
 rehearsal below passes and the owner approves activation. Follow the `supabase/migrations`
 folder (every file, in name order) and `npm run check:launch`, not a fixed range in this note.
@@ -92,6 +92,16 @@ Migration **032** is applied to the hosted project. It adds:
 - **Vouchers in the admin panel.** The catalogue role creates and changes vouchers, and finance can see how each is used. A voucher takes off either a percentage, optionally capped, or a whole-kwacha amount, with a minimum spend and dates. It can be limited to a number of uses in total and per buyer, counted by account or by phone number for guests. Uses come only from orders that weren't cancelled. The voucher row is locked while an order uses it, so two orders can't both take its last use.
 - **Voucher check in the cart.** In connected mode the cart asks `voucher_check` what a code takes off. It checks one exact code, for signed-in buyers only, so codes can't be listed. The order is checked again when it's placed.
 - **Sales on the Dashboard.** Finance and operations see sales by day for 7, 30 or 90 days, with a table and a CSV, plus the best-selling products, departments and payment methods.
+
+Migration **043** (seller tax) is applied to the hosted project. Following ZRA's VAT Guide 2023 (part 9, supplies through agents), each store is the seller of its goods and accounts for its own VAT; Zed Supply is the agent and owes VAT only on its commission once registered. 043:
+- makes `sellers.vat_registered` default to false, switches VAT off for any store marked VAT-registered without a TPIN, and adds a check (`sellers_vat_needs_tpin`) so VAT can't be on without one;
+- adds `sellers.tax_checked_at` and `staff_set_seller_tax(sid, tpin, vat_registered)` for catalogue staff (logged as `verify_seller`), with a TPIN and VAT control on each store in Admin → Listings → Sellers.
+Receipts now always say they aren't tax invoices: tax invoices from VAT-registered suppliers come from ZRA Smart Invoice, which isn't connected.
+
+Migration **042** (price rules) is applied to the hosted project, and `daily-jobs` is redeployed to run `app.apply_price_schedules()` and `app.check_rival_prices()`. It adds, for stores with the listings role, through `#/pricing`:
+- a lowest and highest price per product (`price_rules`); a trigger refuses any price outside them, so a mistyped price never goes live;
+- prices scheduled by date (`price_schedules`), at most 90 days ahead and 10 per product, never overlapping. A dated sale restores the old price the day after it ends, unless the seller changed it meanwhile; a schedule with no end date is a lasting change;
+- a note when another seller lists the same item (same `match_key`) for less (`price_alerts`), one open note per product, closed automatically when it no longer holds. Nothing is repriced in response: each seller sets their own prices, which keeps clear of coordinated pricing. Dismissed notes are purged after 90 days.
 
 Migration **041** (order safety) is applied to the hosted project. It tightens 040:
 - an order with a mobile money prompt still unsettled can't be cancelled instantly; the buyer asks, and staff can't approve until the payment is resolved;

@@ -2447,7 +2447,8 @@
         row(known ? 'Order total' : 'Total before delivery', kwacha(m.total), 'is-total') + '</dl>') +
       '<footer class="receipt__foot"><p><strong>Zed Supply</strong>' + (legal ? ' · ' + esc(legal) : '') + ' · Lusaka, Zambia' + (tpin ? ' · TPIN ' + esc(tpin) : '') + '</p>' +
         '<p>WhatsApp ' + esc(shopPhone()) + ' · ' + esc(siteAddress()) + '</p>' +
-        '<p class="pmeta">Thank you for shopping with Zed Supply. This receipt confirms your order' + (tpin ? '' : '; it is not a tax invoice') + '. Keep it for returns and buyer protection.</p></footer></article>';
+        '<p class="pmeta">Thank you for shopping with Zed Supply. This receipt confirms your order; it is not a tax invoice. Keep it for returns and buyer protection.</p>' +
+        (hide ? '' : '<p class="pmeta">Need a tax invoice to claim VAT? A VAT-registered seller issues one from ZRA Smart Invoice: ask us on WhatsApp with this order number.</p>') + '</footer></article>';
   }
   function receiptText(m) {
     var d = m.delivery, ps = (d && d.parcels) || [], known = d ? !d.pending && d.fee != null : m.mode === 'collection';
@@ -2506,7 +2507,8 @@
       parcels: ps.map(function (p) { return [parcelText(p), hide ? '' : (p.pending || p.fee == null ? 'To be quoted' : feeText(p.fee, p.free))]; }),
       totals: totals, note: hide ? 'Gift receipt: prices are left out.' : '',
       foot: ['Zed Supply' + (legal ? ' · ' + legal : '') + ' · Lusaka, Zambia' + (tpin ? ' · TPIN ' + tpin : ''), 'WhatsApp ' + shopPhone() + ' · ' + siteAddress(),
-        'Thank you for shopping with Zed Supply. This receipt confirms your order' + (tpin ? '' : '; it is not a tax invoice') + '. Keep it for returns and buyer protection.'] };
+        'Thank you for shopping with Zed Supply. This receipt confirms your order; it is not a tax invoice. Keep it for returns and buyer protection.'].concat(
+        hide ? [] : ['Need a tax invoice to claim VAT? A VAT-registered seller issues one from ZRA Smart Invoice: ask us on WhatsApp with this order number.']) };
   }
   function downloadReceiptPdf(ref, btn) {
     var m = receiptModels[ref];
@@ -3593,6 +3595,7 @@
           'Work out what each order leaves you with the <a href="#/earnings">earnings calculator</a>, for each way of delivering, and the lowest price that covers your costs.',
           'Offer lower prices for bigger quantities so businesses and families buy more at once.',
           'Run seasonal or store promotions from <a href="#/seller">Seller Centre</a>, with a discount and start and end dates.',
+          'With a secure seller account, set <strong>price rules</strong>: a lowest and highest price for each product so a mistyped price is refused, prices scheduled by date, and a note when another seller lists the same item for less. Prices never change on their own, so you decide every price.',
           'Zed Supply\'s fees: <span class="placeholder">[SELLER FEES OR COMMISSION]</span>.'] },
         { id: 'stock', title: 'Keeping the right stock', steps: [
           'Paste your stock list into the <a href="#/stock">stock planner</a> to see what ties up cash, what\'s about to run out and when to reorder.',
@@ -3605,6 +3608,13 @@
         { id: 'paid', title: 'Getting paid', steps: [
           'Zed Supply pays you for an order after the buyer receives it and the holding period passes: <span class="placeholder">[HOLD DAYS]</span>.',
           'If an order is cancelled before it\'s paid out, its payout is cancelled too.'] },
+        { id: 'tax', title: 'Tax and registering your business', steps: [
+          'Register your business with PACRA, then with the Zambia Revenue Authority (ZRA) for a TPIN, your taxpayer number. Each store on Zed Supply is the seller of its own goods, so each store keeps its own tax records and pays its own tax.',
+          'Turnover tax is for businesses with turnover up to K5 million a year. Under the 2026 budget, the first K30,000 of turnover a year is tax-free and late payment costs 0.5% a month.',
+          'You must register for VAT once your taxable sales reach, or are likely to reach, K800,000 in 12 months. The standard rate is 16%. Charge VAT only if you\'re registered, and include it in your listed price.',
+          'Registered for VAT? Issue every tax invoice from ZRA Smart Invoice, and send us your TPIN so we can show VAT on your orders. Business buyers need a Smart Invoice to claim back VAT.',
+          'File VAT returns by the 18th of the next month, and keep your invoices and records for at least 6 years. Taking on staff? Register as an employer for PAYE, NAPSA and NHIMA too.',
+          'This is a short guide, not tax advice. Check the details with <a href="https://www.zra.org.zm" target="_blank" rel="noopener noreferrer">ZRA (opens in a new tab)</a> or an accountant.'] },
         { id: 'trust', title: 'Reviews, questions and complaints', steps: [
           'Answer buyers\' questions quickly: buyers see how quickly you usually reply, with your rating and orders delivered.',
           'Reviews come from buyers who received the item. Fast, honest service earns better ones.',
