@@ -730,8 +730,13 @@ test('the earnings calculator compares the three ways of delivering, keeps nothi
   await expect(page.getByLabel('Selling price per item (K)')).toHaveValue('250');
   await page.getByLabel('Keep these figures on this device').uncheck();
   expect(await page.evaluate(() => Object.keys(localStorage).filter(k => /earnings/.test(k)))).toEqual([]);
+  await expect(page.locator('.toast')).toContainText('Figures removed from this device');
+  // Check accessibility from the top of the page, once the notice has slid away: otherwise wherever the
+  // last tick left the page scrolled can put a control under the sticky header or the notice
+  await expect.poll(() => page.evaluate(() => document.querySelector('.toast').getBoundingClientRect().top >= window.innerHeight), { timeout: 8000 }).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-  const results = await page.evaluate(async () => (await axe.run('#ec-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id));
+  const results = await page.evaluate(async () => (await axe.run('#ec-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')));
   expect(results).toEqual([]);
   expect(errors).toEqual([]);
 });

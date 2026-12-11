@@ -670,7 +670,7 @@ input, select, textarea {
 textarea { min-height: 120px; resize: vertical; }
 @media (prefers-color-scheme: dark) { input, select, textarea { border-color: #5B6E96; } }
 .check { display: flex; gap: 0.65rem; align-items: flex-start; }
-.check input { width: 22px; height: 22px; min-height: 0; margin-top: 0.1rem; flex-shrink: 0; accent-color: var(--color-accent-ink); }
+.check input { width: 24px; height: 24px; min-height: 0; margin-top: 0.1rem; flex-shrink: 0; accent-color: var(--color-accent-ink); }
 .check label { font-weight: 400; color: var(--color-text); }
 .checks { display: grid; gap: 0.4rem; }
 @media (min-width: 600px) { .checks { grid-template-columns: 1fr 1fr; } }
@@ -1224,7 +1224,7 @@ input, select, textarea { border-color: #737F96; }
 
 /* Show working */
 .sp-working { margin-top: 0.5rem; }
-.sp-working > summary { cursor: pointer; font-weight: 600; color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 0.18em; }
+.sp-working > summary { display: flex; align-items: center; min-height: 24px; cursor: pointer; font-weight: 600; color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 0.18em; }
 .sp-working p, .sp-working li { font-size: 0.88rem; }
 .sp-working ol { padding-left: 1.25rem; margin: 0.5rem 0 0; }
 .sp-working li { margin-bottom: 0.35rem; font-variant-numeric: tabular-nums; }
