@@ -91,6 +91,7 @@ SELECT app.apply_price_schedules();
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f1f3');
 SELECT pg_temp.expect_rejection($q$SELECT public.seller_cancel_price_schedule((SELECT sale FROM sched2))$q$);
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f1f1');
+SELECT pg_temp.expect_rejection($q$SELECT public.seller_set_price_rule('PRA', 400, 450)$q$);
 SELECT public.seller_cancel_price_schedule((SELECT sale FROM sched2));
 SELECT pg_temp.expect_rejection($q$SELECT public.seller_cancel_price_schedule((SELECT sale FROM sched2))$q$);
 SELECT pg_temp.admin();
@@ -106,6 +107,34 @@ SELECT pg_temp.assert_true(NOT EXISTS (SELECT 1 FROM price_alerts WHERE product_
 UPDATE products SET price_zmw = 430 WHERE id = 'PRR';
 SELECT pg_temp.assert_true(app.check_rival_prices() = 1, 'a new rival price');
 SELECT pg_temp.assert_true((SELECT count(*) = 1 FROM price_alerts WHERE product_id = 'PRA' AND dismissed_at IS NULL), 'one open alert at a time');
+UPDATE products SET price_zmw = 450 WHERE id = 'PRR';
+SELECT pg_temp.assert_true(app.check_rival_prices() = 1, 'a return to an earlier rival price replaces the stale alert');
+SELECT pg_temp.assert_true((SELECT rival_price_zmw = 450 FROM price_alerts WHERE product_id = 'PRA' AND dismissed_at IS NULL), 'the alert reflects the current price');
+SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f1f1');
+SELECT public.seller_set_price_rule('PRA', 400, 600, false);
+SELECT pg_temp.admin();
+SELECT pg_temp.assert_true(NOT EXISTS (SELECT FROM price_alerts WHERE product_id = 'PRA' AND dismissed_at IS NULL), 'disabling alerts closes open alerts immediately');
+SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f1f1');
+SELECT public.seller_set_price_rule('PRA', 400, 600, true);
+SELECT pg_temp.admin();
+UPDATE products SET price_zmw = 445 WHERE id = 'PRR';
+SELECT app.check_rival_prices();
+-- An undercut that goes away and comes back is raised again
+UPDATE products SET price_zmw = 600 WHERE id = 'PRR';
+SELECT app.check_rival_prices();
+SELECT pg_temp.assert_true(NOT EXISTS (SELECT FROM price_alerts WHERE product_id = 'PRA' AND dismissed_at IS NULL), 'closed once the rival is dearer');
+UPDATE products SET price_zmw = 445 WHERE id = 'PRR';
+SELECT app.check_rival_prices();
+SELECT pg_temp.assert_true(EXISTS (SELECT FROM price_alerts WHERE product_id = 'PRA' AND dismissed_at IS NULL AND rival_price_zmw = 445), 'raised again when the rival is cheaper again');
+-- The seller's own Dismiss keeps that same undercut quiet
+CREATE TEMP TABLE back_alert ON COMMIT DROP AS SELECT id FROM price_alerts WHERE product_id = 'PRA' AND dismissed_at IS NULL;
+GRANT SELECT ON back_alert TO authenticated;
+SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f1f1');
+SELECT public.seller_dismiss_price_alert((SELECT id FROM back_alert));
+SELECT pg_temp.admin();
+SELECT pg_temp.assert_true(app.check_rival_prices() = 0 AND NOT EXISTS (SELECT FROM price_alerts WHERE product_id = 'PRA' AND dismissed_at IS NULL), 'a dismissed alert is not raised again');
+UPDATE products SET price_zmw = 440 WHERE id = 'PRR';
+SELECT pg_temp.assert_true(app.check_rival_prices() = 1, 'a new rival price is raised after a dismiss');
 -- Turned off, or no longer true: no alert
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f1f3');
 SELECT pg_temp.expect_rejection($q$SELECT public.seller_dismiss_price_alert((SELECT id FROM price_alerts WHERE product_id = 'PRA' AND dismissed_at IS NULL))$q$);

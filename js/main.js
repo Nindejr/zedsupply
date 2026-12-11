@@ -3595,7 +3595,7 @@
           'Work out what each order leaves you with the <a href="#/earnings">earnings calculator</a>, for each way of delivering, and the lowest price that covers your costs.',
           'Offer lower prices for bigger quantities so businesses and families buy more at once.',
           'Run seasonal or store promotions from <a href="#/seller">Seller Centre</a>, with a discount and start and end dates.',
-          'With a secure seller account, set <strong>price rules</strong>: a lowest and highest price for each product so a mistyped price is refused, prices scheduled by date, and a note when another seller lists the same item for less. Prices never change on their own, so you decide every price.',
+          'With a secure seller account, set <strong>price rules</strong>: a lowest and highest price for each product so a mistyped price is refused, prices scheduled by date, and a note when another seller lists the same item for less. Scheduled prices take effect on the dates you choose. Rival alerts leave your prices as they are.',
           'Zed Supply\'s fees: <span class="placeholder">[SELLER FEES OR COMMISSION]</span>.'] },
         { id: 'stock', title: 'Keeping the right stock', steps: [
           'Paste your stock list into the <a href="#/stock">stock planner</a> to see what ties up cash, what\'s about to run out and when to reorder.',
@@ -3603,17 +3603,17 @@
         { id: 'deliver', title: 'Packing and delivering', steps: [
           'Follow the <a href="help.html#shipping-tips">tips for sending parcels</a>, and meet the delivery deadlines shown in Seller Centre.',
           'Each parcel has a promised day. Late parcels earn the buyer a credit, so send on time.',
-          'Hand the parcel over only once the buyer gives you their handover code, and record it in Store fulfilment. Without a code, add a photo of the delivery.',
+          'Ask for the handover code once the parcel is in the buyer\'s hands, then record it in Store fulfilment. If the buyer cannot give you a code, upload private delivery evidence.',
           'You see the buyer\'s name, phone and address from when we confirm the order until 3 days after delivery, and each look is recorded.'] },
         { id: 'paid', title: 'Getting paid', steps: [
           'Zed Supply pays you for an order after the buyer receives it and the holding period passes: <span class="placeholder">[HOLD DAYS]</span>.',
           'If an order is cancelled before it\'s paid out, its payout is cancelled too.'] },
         { id: 'tax', title: 'Tax and registering your business', steps: [
           'Register your business with PACRA, then with the Zambia Revenue Authority (ZRA) for a TPIN, your taxpayer number. Each store on Zed Supply is the seller of its own goods, so each store keeps its own tax records and pays its own tax.',
-          'Turnover tax is for businesses with turnover up to K5 million a year. Under the 2026 budget, the first K30,000 of turnover a year is tax-free and late payment costs 0.5% a month.',
+          'Check whether turnover tax applies to your business and use the <a href="https://www.zra.org.zm/tax-information/" target="_blank" rel="noopener noreferrer">current ZRA rates and filing guidance (opens in a new tab)</a>.',
           'You must register for VAT once your taxable sales reach, or are likely to reach, K800,000 in 12 months. The standard rate is 16%. Charge VAT only if you\'re registered, and include it in your listed price.',
           'Registered for VAT? Issue every tax invoice from ZRA Smart Invoice, and send us your TPIN so we can show VAT on your orders. Business buyers need a Smart Invoice to claim back VAT.',
-          'File VAT returns by the 18th of the next month, and keep your invoices and records for at least 6 years. Taking on staff? Register as an employer for PAYE, NAPSA and NHIMA too.',
+          'File online VAT returns by the 18th of the next month, and keep your invoices and records for at least 6 years. Taking on staff? Register as an employer for PAYE, NAPSA and NHIMA too.',
           'This is a short guide, not tax advice. Check the details with <a href="https://www.zra.org.zm" target="_blank" rel="noopener noreferrer">ZRA (opens in a new tab)</a> or an accountant.'] },
         { id: 'trust', title: 'Reviews, questions and complaints', steps: [
           'Answer buyers\' questions quickly: buyers see how quickly you usually reply, with your rating and orders delivered.',

@@ -1,7 +1,7 @@
 # Connected marketplace implementation and activation
 
 Updated 7 November 2026. Integrations were built while live activation stays disabled
-(`settings.api.enabled: false`). The hosted project has migrations **001–043** applied and the
+(`settings.api.enabled: false`). The hosted project has migrations **001–044** applied and the
 server functions deployed; the website still orders through WhatsApp until the staging
 rehearsal below passes and the owner approves activation. Follow the `supabase/migrations`
 folder (every file, in name order) and `npm run check:launch`, not a fixed range in this note.
@@ -92,6 +92,8 @@ Migration **032** is applied to the hosted project. It adds:
 - **Vouchers in the admin panel.** The catalogue role creates and changes vouchers, and finance can see how each is used. A voucher takes off either a percentage, optionally capped, or a whole-kwacha amount, with a minimum spend and dates. It can be limited to a number of uses in total and per buyer, counted by account or by phone number for guests. Uses come only from orders that weren't cancelled. The voucher row is locked while an order uses it, so two orders can't both take its last use.
 - **Voucher check in the cart.** In connected mode the cart asks `voucher_check` what a code takes off. It checks one exact code, for signed-in buyers only, so codes can't be listed. The order is checked again when it's placed.
 - **Sales on the Dashboard.** Finance and operations see sales by day for 7, 30 or 90 days, with a table and a CSV, plus the best-selling products, departments and payment methods.
+
+Migration **044** (seller tools review) is applied to the hosted project. It restricts seller TPINs to the catalogue staff RPC, removes saved TPIN values from verification logs, and protects scheduled-price restoration and rival alerts. Alerts the system closes (no longer true, or alerts switched off) are marked `auto_closed`, so the same undercut is raised again if it comes back; only the seller's own Dismiss keeps it quiet. Apply it together with storefront release r47, which reads the new RPC in Admin → Listings: the old admin page reads `sellers.tpin` directly, which 044 no longer allows.
 
 Migration **043** (seller tax) is applied to the hosted project. Following ZRA's VAT Guide 2023 (part 9, supplies through agents), each store is the seller of its goods and accounts for its own VAT; Zed Supply is the agent and owes VAT only on its commission once registered. 043:
 - makes `sellers.vat_registered` default to false, switches VAT off for any store marked VAT-registered without a TPIN, and adds a check (`sellers_vat_needs_tpin`) so VAT can't be on without one;

@@ -49,7 +49,7 @@ async function setup(page, { roles = ['owner'], staff = true, enrolled = false, 
     else if (p === '/rest/v1/rpc/staff_notifications') data = [{ id: 7, channel: 'whatsapp', to: '+260970000001', template: 'handover_code', status: 'failed', attempts: 5, last_error: 'Provider HTTP 400', created_at: '2026-11-07T08:00:00Z', order_ref: 'ZS-ADMIN001', payload: { ref: 'ZS-ADMIN001' } }];
     else if (p === '/rest/v1/rpc/staff_audit') data = [{ id: 3, action: 'set_delivery_fee', target: 'ZS-ADMIN001', detail: { fee: 350 }, at: '2026-11-07T09:00:00Z', by: 'Mutinta Staff' }];
     else if (p === '/rest/v1/rpc/delivery_settings') data = { rates: [{ id: 1, courier: null, zone: 'town', speed: 'standard', fee: 45, kg: 5, perKg: 5, days: [1, 2], active: true }], freeDelivery: { min: null, zones: [] }, defaultKg: 1, origin: null, sameDay: { cutoff: 11, towns: [] }, closedDays: [0] };
-    else if (p === '/rest/v1/sellers') data = [{ id: 'sa-store', name: 'Admin test store', city: 'Lusaka', verified: true, vat_registered: false, tpin: null }];
+    else if (p === '/rest/v1/rpc/staff_sellers_for_listings') data = [{ id: 'sa-store', name: 'Admin test store', city: 'Lusaka', verified: true, vat_registered: false, tpin: null }];
     else if (p === '/rest/v1/seller_applications' || p === '/rest/v1/rider_applications') data = applications;
     else if (p === '/rest/v1/rpc/staff_approve_application') data = body.store_id;
     else if (p === '/rest/v1/rpc/staff_list') data = [{ id: 9, name: 'Mutinta Staff', email: 'staff@example.test', you: true, roles: ['owner'], last_action: '2026-11-07T09:00:00Z' },

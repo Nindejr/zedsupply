@@ -135,6 +135,10 @@
       if (cardFee != null) { feeInput.value = cardFee; feeInput.readOnly = true; v.buyerFee = String(cardFee); feeHint.textContent = 'Standard delivery from Zed Supply\'s price list.'; }
       else { feeInput.readOnly = false; feeHint.textContent = 'Zed Supply confirms delivery fees on WhatsApp for now, so enter what you expect.'; }
       if (keep) H.store.set(KEY, FIELDS.reduce(function (o, k) { o[k] = v[k]; return o; }, {}));
+      var invalid = Array.prototype.find.call(form.querySelectorAll('input[type="number"]'), function (input) {
+        return !input.closest('[hidden]') && !input.validity.valid;
+      });
+      if (invalid) { out.innerHTML = '<p>Check the value for ' + esc(invalid.labels[0].textContent) + '.</p>'; return; }
       if (!num(v.price)) { out.innerHTML = '<p>Enter a selling price to see your earnings.</p>'; return; }
       var results = calc(v), best = results.reduce(function (a, b) { return b.profit > a.profit ? b : a; });
       // A redraw (typing, or a field reporting its change when focus leaves it) keeps open working open
@@ -146,7 +150,7 @@
             '<p class="ec-profit"><span>Profit per order</span><strong class="' + (r.profit < 0 ? 'is-loss' : '') + '">' + kwacha(r.profit) + '</strong></p>' +
             '<dl class="totals"><div><dt>Per item</dt><dd>' + kwacha(r.perItem) + '</dd></div><div><dt>Margin</dt><dd>' + pct(r.margin) + '</dd></div>' +
               '<div><dt>Zed Supply pays you</dt><dd>' + kwacha(r.payout) + '</dd></div>' +
-              '<div><dt>Lowest price that covers costs</dt><dd>' + (r.breakEven == null ? 'None: charges take the whole price' : kwacha(r.breakEven) + ' per item') + '</dd></div></dl>' +
+              '<div><dt>Estimated break-even price</dt><dd>' + (r.breakEven == null ? 'None: charges take the whole price' : kwacha(r.breakEven) + ' per item') + '</dd></div></dl>' +
             '<details class="sp-working" data-method="' + r.id + '"' + (open.indexOf(r.id) !== -1 ? ' open' : '') + '><summary>Show working</summary><ol>' + r.lines.map(function (l) {
               return '<li>' + esc(l[0]) + ': <strong>' + kwacha(l[1]) + '</strong>' + (l[2] ? ' <small>(' + esc(l[2]) + ')</small>' : '') + '</li>';
             }).join('') + '<li>Profit: <strong>' + kwacha(r.profit) + '</strong></li></ol></details></article>';

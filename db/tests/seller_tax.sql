@@ -28,6 +28,8 @@ UPDATE users SET is_staff = true WHERE email IN ('catalogue@tax.test', 'finance@
 INSERT INTO staff_roles (user_id, role) SELECT id, 'catalogue' FROM users WHERE email = 'catalogue@tax.test';
 INSERT INTO staff_roles (user_id, role) SELECT id, 'finance' FROM users WHERE email = 'finance@tax.test';
 INSERT INTO sellers (id, name) VALUES ('tax-store', 'Tax store');
+INSERT INTO departments (id, name) VALUES ('tax-test', 'Tax test');
+INSERT INTO products (id, title, seller_id, department_id, price_zmw, status) VALUES ('TAX001', 'Tax test item', 'tax-store', 'tax-test', 100, 'active');
 INSERT INTO seller_members (seller_id, user_id, role) SELECT 'tax-store', id, 'owner' FROM users WHERE email = 'owner@tax.test';
 
 -- New stores start with VAT off, and VAT can't be on without a TPIN
@@ -49,15 +51,32 @@ SELECT pg_temp.expect_rejection($q$SELECT staff_set_seller_tax('tax-store', '123
 SELECT pg_temp.expect_rejection($q$SELECT staff_set_seller_tax('tax-store', NULL, true)$q$);
 SELECT pg_temp.expect_rejection($q$SELECT staff_set_seller_tax('no-such-store', '1001234567', false)$q$);
 SELECT staff_set_seller_tax('tax-store', '100 123 4567', true);
+SELECT pg_temp.assert_true(EXISTS (
+  SELECT FROM jsonb_array_elements(staff_sellers_for_listings()) s
+  WHERE s ->> 'id' = 'tax-store' AND s ->> 'tpin' = '1001234567'
+), 'catalogue staff read the TPIN through the admin RPC');
 SELECT pg_temp.admin();
 SELECT pg_temp.assert_true((SELECT vat_registered AND tpin = '1001234567' AND tax_checked_at IS NOT NULL FROM sellers WHERE id = 'tax-store'), 'TPIN recorded, VAT on');
-SELECT pg_temp.assert_true(EXISTS (SELECT 1 FROM staff_actions WHERE action = 'verify_seller' AND target = 'tax-store' AND detail ? 'tpin'), 'change logged');
+SELECT pg_temp.assert_true(EXISTS (SELECT 1 FROM staff_actions WHERE action = 'verify_seller' AND target = 'tax-store' AND detail @> '{"tpin_recorded":true}' AND NOT (detail ? 'tpin')), 'change logged');
 -- Taking the TPIN away is refused while VAT is on; turning VAT off keeps the TPIN
 SELECT pg_temp.expect_rejection($q$UPDATE sellers SET tpin = NULL WHERE id = 'tax-store'$q$);
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f2f1');
 SELECT staff_set_seller_tax('tax-store', '1001234567', false);
 SELECT pg_temp.admin();
 SELECT pg_temp.assert_true((SELECT NOT vat_registered AND tpin = '1001234567' FROM sellers WHERE id = 'tax-store'), 'VAT off, TPIN kept');
+
+SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f2f3');
+SELECT pg_temp.expect_rejection($q$SELECT tpin FROM sellers WHERE id = 'tax-store'$q$);
+SELECT pg_temp.expect_rejection($q$SELECT staff_sellers_for_listings()$q$);
+SELECT pg_temp.signed_in('00000000-0000-0000-0000-00000000f2f2');
+SELECT pg_temp.expect_rejection($q$SELECT staff_sellers_for_listings()$q$);
+SELECT pg_temp.admin();
+SET LOCAL ROLE anon;
+SELECT pg_temp.assert_true(EXISTS (SELECT id FROM sellers WHERE id = 'tax-store'), 'public seller fields still work');
+SELECT pg_temp.expect_rejection($q$SELECT tpin FROM sellers WHERE id = 'tax-store'$q$);
+SELECT pg_temp.assert_true((SELECT seller ->> 'name' = 'Tax store' AND NOT (seller ? 'tpin') AND NOT (seller ? 'tax_checked_at')
+  FROM (SELECT catalogue_browse(department => 'tax-test') -> 0 -> 'seller' AS seller) q), 'public browse omits private tax fields');
+RESET ROLE;
 
 -- Not callable without signing in
 SELECT pg_temp.assert_true(NOT has_function_privilege('anon', 'public.staff_set_seller_tax(text, text, boolean)', 'EXECUTE'), 'anon cannot call');

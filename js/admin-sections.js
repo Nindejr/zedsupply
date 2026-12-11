@@ -325,7 +325,7 @@
   section('listings', { title: 'Listings', roles: ['catalogue'], badge: function (c) { return (c.listings_to_review || 0) + (c.listing_reports || 0); }, render: function (arg, q, mine) {
     return Promise.all([
       A.read('products?select=id,title,price_zmw,status,seller_id,department_id,updated_at,image&status=eq.pending&order=updated_at.asc&limit=100'),
-      A.read('sellers?select=id,name,city,verified,vat_registered,tpin&order=name.asc&limit=200'),
+      A.rpc('staff_sellers_for_listings', {}),
       // Before migration 036 there are no reports to read
       A.rpc('staff_listing_reports', { p_status: 'open' }).catch(function () { return null; })
     ]).then(function (r) {

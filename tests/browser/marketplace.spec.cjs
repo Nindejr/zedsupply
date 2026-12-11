@@ -701,6 +701,10 @@ test('the earnings calculator compares the three ways of delivering, keeps nothi
   await page.getByLabel('Fuel or fares per delivery (K)').fill('40');
   const cols = page.locator('.ec-col');
   await expect(cols).toHaveCount(3);
+  await page.getByLabel('What each item costs you (K)').fill('-1');
+  await expect(page.getByText('Check the value for What each item costs you (K).')).toBeVisible();
+  await expect(cols).toHaveCount(0);
+  await page.getByLabel('What each item costs you (K)').fill('150');
   await expect(page.getByText('commission isn\'t decided yet', { exact: false })).toBeVisible();
   // K250 − K150 − K10: collection and the Zed Supply courier tie at K90, delivering yourself costs K40 more
   await expect(cols.nth(0).locator('.ec-profit strong')).toHaveText('K90.00');
