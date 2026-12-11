@@ -760,12 +760,14 @@ test('Seller School walks through each stage of selling and remembers ticked les
 test('campaign notices swap artwork at Zambia midnight and keep the shopping link visible', async ({ page }) => {
   const notice = page.getByRole('complementary', { name: 'Store announcement' });
   const image = notice.locator('img');
-  await page.clock.setFixedTime(new Date('2026-12-11T22:01:00Z'));
+  await page.clock.install({ time: new Date('2026-12-11T21:59:45Z') });
   await page.goto('/index.html?demo=0');
+  await expect(notice.getByText('14 days to Christmas')).toBeVisible();
+  await page.clock.fastForward(16000);
   await expect(notice.getByText('13 days to Christmas')).toBeVisible();
   await expect(image).toHaveAttribute('src', /notices\/christmas\.webp$/);
   await expect(notice.getByRole('link', { name: 'Shop gifts' })).toBeVisible();
-  await expect(page.locator('#ads-slides .ad:not([hidden])')).toContainText('13 days to Christmas');
+  await expect(page.locator('#ads-slides .ad').first()).toContainText('13 days to Christmas');
   expect(await accessibilityViolations(page, '.fest-bar')).toEqual([]);
 
   await page.clock.setFixedTime(new Date('2026-12-25T22:00:00Z'));
@@ -801,6 +803,7 @@ test('an eligible seller promotion gets a notice between seasonal campaigns in D
   await page.goto('/index.html?demo=0');
   const notice = page.getByRole('complementary', { name: 'Store announcement' });
   await expect(notice.getByText('June office offers')).toBeVisible();
+  await expect(notice.getByText(/15% off until/)).toBeVisible();
   await expect(notice.getByRole('link', { name: 'View promotion' })).toHaveAttribute('href', '#/promo/SUMMER');
   await expect(notice.locator('img')).toHaveCount(0);
 });

@@ -224,10 +224,8 @@
      ?theme=off hides them. */
   var FEST = S.festive || { enabled: true, independenceYear: 1964, periods: [{ id: 'independence', start: '10-01', end: '10-31', day: '10-24' }] };
   var DAY = 86400000;
-  var zambiaDate = Object.fromEntries(new Intl.DateTimeFormat('en', { timeZone: 'Africa/Lusaka', year: 'numeric', month: 'numeric', day: 'numeric' })
-    .formatToParts(now).map(function (part) { return [part.type, Number(part.value)]; }));
-  var today0 = dayOf(zambiaDate.year, zambiaDate.month - 1, zambiaDate.day);
-  var festiveDate = zambiaDate.year + '-' + pad(zambiaDate.month) + '-' + pad(zambiaDate.day);
+  var campaignDateFormat = new Intl.DateTimeFormat('en', { timeZone: 'Africa/Lusaka', year: 'numeric', month: 'numeric', day: 'numeric' });
+  var today0, festiveDate, fest, zambia, campaignTimer;
   function dayOf(y, m, d) { return new Date(y, m, d); }
   function shift(d, n) { return dayOf(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function fromMonthDay(y, s) { var p = String(s).split('-'); return dayOf(y, Number(p[0]) - 1, Number(p[1])); }
@@ -265,15 +263,35 @@
   }
   var themeParam = new URLSearchParams(location.search).get('theme');
   if (themeParam === 'zambia') themeParam = 'independence';
-  var fest = null;
-  if (themeParam && themeParam !== 'off') {
-    var previews = festiveCalendar(zambiaDate.year).filter(function (w) { return w.id === themeParam; });
-    fest = previews.find(function (w) { return w.start <= today0 && today0 <= w.end; }) || previews[previews.length - 1] || null;
-  } else if (!themeParam && FEST.enabled !== false) {
-    festiveCalendar(zambiaDate.year).forEach(function (w) { if (w.start <= today0 && today0 <= w.end) fest = w; });
+  function updateCampaignDate(date) {
+    var parts = Object.fromEntries(campaignDateFormat.formatToParts(date).map(function (part) { return [part.type, Number(part.value)]; }));
+    var dateKey = parts.year + '-' + pad(parts.month) + '-' + pad(parts.day);
+    if (dateKey === festiveDate) return false;
+    festiveDate = dateKey;
+    today0 = dayOf(parts.year, parts.month - 1, parts.day);
+    fest = null;
+    if (themeParam !== 'off' && (themeParam || FEST.enabled !== false)) {
+      var windows = festiveCalendar(parts.year).filter(function (w) { return !themeParam || w.id === themeParam; });
+      fest = windows.find(function (w) { return w.start <= today0 && today0 <= w.end; })
+        || (themeParam ? windows[windows.length - 1] : null);
+    }
+    zambia = !!fest && fest.id === 'independence';
+    root.classList.toggle('theme-zambia', zambia);
+    return true;
   }
-  var zambia = !!fest && fest.id === 'independence';
-  root.classList.toggle('theme-zambia', zambia);
+  updateCampaignDate(now);
+
+  function refreshCampaignDate() {
+    clearTimeout(campaignTimer);
+    var date = new Date();
+    if (updateCampaignDate(date)) {
+      renderCampaignNotice();
+      if (onIndex && home && !home.hidden) buildAds();
+    }
+    // Lusaka is UTC+02:00 year-round. Recheck when a background tab returns as well.
+    var midnight = Date.UTC(today0.getFullYear(), today0.getMonth(), today0.getDate() + 1, -2);
+    campaignTimer = setTimeout(refreshCampaignDate, Math.max(0, midnight - date.getTime()));
+  }
 
   function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function longDate(d) { return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + d.getDate() + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()]; }
@@ -359,7 +377,7 @@
     campaignNotice.style.setProperty('--fest-a', theme.colours[0]);
     campaignNotice.style.setProperty('--fest-b', theme.colours[1]);
     campaignNotice.innerHTML = '<div class="container fest-bar__inner">' +
-      (artwork ? '<img class="fest-bar__art" src="' + esc(artwork) + '" alt="" width="32" height="32" decoding="async">' : '') +
+      (artwork ? '<img class="fest-bar__art" src="' + esc(artwork) + '" alt="" width="36" height="36" decoding="async">' : '') +
       '<p><strong>' + esc(copy.lead) + '</strong>' + (copy.line ? ' <span>' + esc(copy.line) + '</span>' : '') + '</p>' +
       '<a href="' + esc(R + link.href.slice(2)) + '">' + esc(link.text) + '</a></div>';
   }
@@ -1858,6 +1876,10 @@
   updateCounts();
   saverArt(document);
   refreshLoc();
+  refreshCampaignDate();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) refreshCampaignDate();
+  });
 
   if (!onIndex) return;
 
