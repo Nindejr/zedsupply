@@ -1224,7 +1224,7 @@ input, select, textarea { border-color: #737F96; }
 
 /* Show working */
 .sp-working { margin-top: 0.5rem; }
-.sp-working > summary { display: flex; align-items: center; min-height: 24px; cursor: pointer; font-weight: 600; color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 0.18em; }
+.sp-working > summary { min-height: 24px; cursor: pointer; font-weight: 600; color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 0.18em; }
 .sp-working p, .sp-working li { font-size: 0.88rem; }
 .sp-working ol { padding-left: 1.25rem; margin: 0.5rem 0 0; }
 .sp-working li { margin-bottom: 0.35rem; font-variant-numeric: tabular-nums; }

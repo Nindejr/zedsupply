@@ -1,7 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const axe = require.resolve('axe-core/axe.min.js');
-// Each accessibility check starts from the top of the page: wherever the last action left the page scrolled
-// can put a control under the sticky header, which axe counts as obscured (target-size).
+const { accessibilityViolations } = require('./accessibility.cjs');
 
 test.beforeEach(async ({ page }) => {
   // No analytics, advertisements, maps or payment provider traffic during local checks.
@@ -32,8 +30,7 @@ for (const route of ['', '#/departments', '#/search?q=solar', '#/product/L041', 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     const broken = await page.locator('img:visible').evaluateAll(images => images.filter(img => img.complete && img.naturalWidth === 0 && img.getAttribute('src')).map(img => img.getAttribute('src')));
     expect(broken).toEqual([]);
-    await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-    const results = await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })));
+    const results = await accessibilityViolations(page);
     expect(results).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -125,8 +122,7 @@ test('a seller builds a team with roles in the Seller Centre preview', async ({ 
   await expect(page.locator('#sc-team .form-status')).toHaveText('That person is already on the team. Change their role instead.');
   await page.locator('#sc-team details summary').click();
   await expect(page.locator('#sc-team .mx-roles')).toContainText('Orders, packing, shipments and delivery proof.');
-  await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-  const results = await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('#sc-team', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id));
+  const results = await accessibilityViolations(page, '#sc-team');
   expect(results).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
@@ -349,8 +345,7 @@ test('trade buyers order by the bag, sellers set minimums and heavy items get a 
   await expect(send).toHaveAttribute('data-wa-message', /Truck delivery needed: Cement, 50 kg bag \(30 bags\)/);
   // A message still showing over the page would count as covering its controls
   await expect(page.locator('#toast')).not.toHaveClass(/is-on/, { timeout: 10000 });
-  await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-  const results = await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('main', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target.join(' ') + ': ' + n.failureSummary) })));
+  const results = await accessibilityViolations(page, 'main');
   expect(results).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
@@ -400,8 +395,7 @@ test('checkout prices delivery as choices change, reviews the order, then gives 
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Kabulonga, Lusaka');
   await expect(dialog).toContainText('Sample Store B · Standard · Arrives Mon 9 Nov – Fri 13 Nov · Zampost EMS');
-  await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-  const a11y = await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('#co-review-dialog', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id));
+  const a11y = await accessibilityViolations(page, '#co-review-dialog');
   expect(a11y).toEqual([]);
   // Placing the order opens WhatsApp with the delivery and total, and the receipt is ready
   await page.context().route('https://wa.me/**', route => route.fulfill({ body: 'WhatsApp' }));
@@ -434,7 +428,7 @@ test('checkout prices delivery as choices change, reviews the order, then gives 
   await expect(page.locator('.receipt-actions')).toBeHidden();
   await expect(receipt).toBeVisible();
   await page.emulateMedia({ media: 'screen' });
-  const a11yReceipt = await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('main', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).join(', ')));
+  const a11yReceipt = await accessibilityViolations(page, 'main');
   expect(a11yReceipt).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
@@ -499,8 +493,7 @@ test('staff change delivery prices in the back office and the cart reprices stra
   await editor.getByLabel('For items worth at least (K)').fill('');
   await editor.getByRole('button', { name: 'Save delivery prices' }).click();
   await expect(editor.locator('[role="status"]')).toContainText('Delivery prices saved');
-  await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('#delivery-editor', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')))).toEqual([]);
+  expect(await accessibilityViolations(page, '#delivery-editor')).toEqual([]);
   // The cart uses the new price at once, and it survives a reload
   await page.goto('/index.html?demo=1&theme=off#/cart');
   await expect(page.locator('label[for="co-speed-standard"]')).toContainText('K100');
@@ -554,8 +547,7 @@ test('riders apply, and staff approve only after the in-person checks', async ({
   await form.getByRole('button', { name: 'Send application' }).click();
   await expect(form.locator('[role="status"]')).toHaveText('You need a valid driving licence for a motorbike.');
   await form.getByLabel(/valid driving licence/).check();
-  await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('main', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
+  expect(await accessibilityViolations(page, 'main')).toEqual([]);
   await form.getByRole('button', { name: 'Send application' }).click();
   await expect(page.locator('#rd-status-title')).toBeVisible();
   await expect(page.locator('.card')).toContainText('Received');
@@ -614,8 +606,7 @@ test('after an order, the buyer chooses whether bought items leave the wishlist,
   await ask.getByRole('button', { name: 'Undo' }).click();
   await expect(ask).toHaveText('Back on your wishlist.');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('zs-wish')).sort())).toEqual(['L001', 'L012']);
-  await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('main', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
+  expect(await accessibilityViolations(page, 'main')).toEqual([]);
   // Keeping it is remembered: the question isn't asked again for this order
   await page.reload();
   await page.locator('[data-wish-prompt]').getByRole('button', { name: 'Keep on wishlist' }).click();
@@ -718,7 +709,16 @@ test('the earnings calculator compares the three ways of delivering, keeps nothi
   // A commission comes off every column; the working shows it
   await page.getByLabel('Zed Supply commission (%)').fill('10');
   await expect(cols.nth(0).locator('.ec-profit strong')).toHaveText('K65.00');
-  await cols.nth(0).getByText('Show working').click();
+  const working = cols.nth(0).locator('summary');
+  await expect(working).toHaveCSS('display', 'list-item');
+  expect((await working.boundingBox()).height).toBeGreaterThanOrEqual(24);
+  // A tap opens it and it stays open (a redraw between press and release once closed it again)
+  await working.click();
+  await expect(cols.nth(0).getByText('10% of sales (not confirmed)')).toBeVisible();
+  // It opens from the keyboard too
+  await working.press('Enter');
+  await expect(cols.nth(0).getByText('10% of sales (not confirmed)')).toBeHidden();
+  await working.press('Enter');
   await expect(cols.nth(0).getByText('10% of sales (not confirmed)')).toBeVisible();
   // Keeping the buyer's fee is a what-if; in demo mode the fee comes from the sample rate card
   await page.getByLabel(/Show it as if I keep the buyer's delivery fee/).check();
@@ -735,8 +735,7 @@ test('the earnings calculator compares the three ways of delivering, keeps nothi
   await expect(page.locator('.toast')).toContainText('Figures removed from this device');
   // Check accessibility once the notice has slid away, so it doesn't cover the controls being checked
   await expect.poll(() => page.evaluate(() => document.querySelector('.toast').getBoundingClientRect().top >= window.innerHeight), { timeout: 8000 }).toBe(true);
-  await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
-  const results = await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('#ec-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')));
+  const results = await accessibilityViolations(page, '#ec-root');
   expect(results).toEqual([]);
   expect(errors).toEqual([]);
 });

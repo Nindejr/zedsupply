@@ -1,9 +1,9 @@
 // The admin panel (/admin/) against local stand-ins for Supabase Auth and the database.
 // Nothing is activated and no message or money moves.
 const { test, expect } = require('@playwright/test');
+const { accessibilityViolations } = require('./accessibility.cjs');
 const fs = require('node:fs');
 const live = fs.readFileSync('js/catalogue.js', 'utf8').replace("api: { enabled: false, url: '', key: '' }", "api: { enabled: true, url: 'https://test-project.supabase.co', key: 'test-publishable-key' }");
-const axe = require.resolve('axe-core/axe.min.js');
 const token = aal => 'h.' + Buffer.from(JSON.stringify({ sub: 'staff-auth-id', aal })).toString('base64url') + '.s';
 
 const application = { id: 'app-1', business: 'Kafue Solar Traders', contact_name: 'Mwila Banda', phone: '+260977123456', email: 'buyer@example.test', town: 'Kafue', pacra: null,
@@ -102,8 +102,7 @@ test('staff sign in, set up an authenticator app, and see what needs attention',
   const nav = page.getByRole('navigation', { name: 'Admin sections' });
   for (const s of ['Dashboard', 'Orders', 'Payments', 'Support', 'Applications', 'Listings', 'Delivery prices', 'Messages', 'Audit log']) await expect(nav.getByRole('link', { name: new RegExp('^' + s) })).toBeVisible();
   await expect(page.locator('#admin-who')).toContainText('Mutinta Staff · Owner');
-  await page.evaluate(fs.readFileSync(axe, 'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(', ')))).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -202,8 +201,7 @@ test('listing moderation shows real photos, opens the original, and explains mis
   for (const title of ['Missing photo', 'Broken photo', 'Unsafe photo']) {
     await expect(page.locator('tr', { has: page.getByRole('rowheader').filter({ hasText: title }) }).getByText('Photo unavailable')).toBeVisible();
   }
-  await page.evaluate(fs.readFileSync(axe, 'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('main', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
+  expect(await accessibilityViolations(page, 'main')).toEqual([]);
 });
 
 test('pending admin reads cannot redraw private content after sign-out', async ({ page }) => {
@@ -359,8 +357,7 @@ test('the owner manages staff roles and shop settings; finance records a payout;
   const csv = fs.readFileSync(await download.path(), 'utf8');
   expect(csv.split('\r\n')[0]).toBe('\ufeffSeller,Store ID,Order,Amount (K),Commission (K),Status,Release after,Paid,Reference');
   expect(csv).toContain('Admin test store,sa-store,ZS-ADMIN001,270,30,due');
-  await page.evaluate(fs.readFileSync(axe, 'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('main', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
+  expect(await accessibilityViolations(page, 'main')).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -392,8 +389,7 @@ test('finance and operations see sales by day, the best sellers and how buyers p
   await sales.getByRole('link', { name: '7 days', exact: true }).click();
   await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/staff_sales_report').pop().body).toEqual({ p_days: 7 });
   await expect(page.locator('.admin-chart__hits rect')).toHaveCount(7);
-  await page.evaluate(fs.readFileSync(axe, 'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('main', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
+  expect(await accessibilityViolations(page, 'main')).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -442,8 +438,7 @@ test('the catalogue role creates, changes and switches off vouchers; finance onl
   await expect(page.getByLabel('A kwacha amount')).toBeChecked();
   await expect(page.getByLabel('Most it takes off (K)')).toBeDisabled();
   await expect(page.getByLabel('Minimum spend (K)')).toHaveValue('200');
-  await page.evaluate(fs.readFileSync(axe, 'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run('main', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
+  expect(await accessibilityViolations(page, 'main')).toEqual([]);
   expect(errors).toEqual([]);
 });
 

@@ -1,6 +1,7 @@
 // Staging contract tests: all Auth, database and payment endpoints are local stand-ins.
 // They validate the integration without activating services or sending messages/money.
 const { test, expect } = require('@playwright/test');
+const { accessibilityViolations } = require('./accessibility.cjs');
 const fs = require('node:fs');
 const source = fs.readFileSync('js/catalogue.js','utf8').replace("api: { enabled: false, url: '', key: '' }", "api: { enabled: true, url: 'https://test-project.supabase.co', key: 'test-publishable-key' }");
 const product = { id:'LIVE1',title:'Approved studio lamp',department_id:'tech',subcategory_id:'phones',seller_id:'live-store',price_zmw:100,stock_qty:3,stock_status:'in',
@@ -161,8 +162,7 @@ test('a store invitation is accepted from My Account and owners manage the team'
   page.once('dialog', d => d.accept());
   await page.getByRole('button',{name:'Remove Packer'}).click();
   await expect.poll(() => calls.find(c => c.path === '/rest/v1/rpc/seller_remove_member')?.body).toEqual({sid:'live-store',member:8});
-  await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'));
-  expect(await page.evaluate(async () => (window.scrollTo({ top: 0, behavior: 'instant' }), await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa','wcag22aa'] } })).violations.map(v => v.id))).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
 
