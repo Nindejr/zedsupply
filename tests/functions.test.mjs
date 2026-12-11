@@ -159,7 +159,7 @@ test('replayed payment attempts never send another provider prompt', async () =>
 test('daily jobs need the schedule\'s secret', async () => {
   assert.equal((await dailyJobs(post({}), fakeDeps())).status, 401);
   const res = await dailyJobs(post({}, { authorization: 'Bearer cron' }), fakeDeps({ CRON_SECRET: 'cron' }, () => [{ n: 2 }]));
-  assert.deepEqual(await res.json(), { payouts_released: 2, laybys_expired: 2, cart_reminders: 2, late_credits: 2 });
+  assert.deepEqual(await res.json(), { payouts_released: 2, laybys_expired: 2, cart_reminders: 2, late_credits: 2, records_purged: 2 });
 });
 
 test('start-payment asks for the deposit on a new lay-by, and only for the buyer\'s own order', async () => {

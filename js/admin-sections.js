@@ -537,9 +537,9 @@
 
   // ---------- Shop settings (owner) ----------
   section('settings', { title: 'Settings', roles: ['owner'], render: function (arg, q, mine) {
-    return Promise.all([A.read('shop_settings?select=*&limit=1'), A.rpc('staff_ai_usage', { p_days: 30 }).catch(function () { return null; })]).then(function (both) {
+    return Promise.all([A.rpc('staff_shop_settings', {}), A.rpc('staff_ai_usage', { p_days: 30 }).catch(function () { return null; })]).then(function (both) {
       if (stale(mine)) return;
-      var s = both[0][0] || {}, ai = both[1];
+      var s = both[0] || {}, ai = both[1];
       var num = function (k, label, attrs, hint) { return field('ad-set-' + k, label, '<input id="ad-set-' + k + '" data-k="' + k + '" type="number" ' + attrs + ' value="' + e(s[k] == null ? '' : s[k]) + '">', hint); };
       var tick = function (k, label, hint) { return '<div class="check"><input type="checkbox" id="ad-set-' + k + '" data-k="' + k + '"' + (s[k] ? ' checked' : '') + '><label for="ad-set-' + k + '">' + label + (hint ? ' <small>' + hint + '</small>' : '') + '</label></div>'; };
       A.show('Settings', '<p>How the shop charges and pays. Each change is logged with what it was before. Delivery prices have their own section.</p>' +

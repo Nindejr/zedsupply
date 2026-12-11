@@ -22,13 +22,15 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
       return route.continue();
     }
     if (url.hostname !== 'test-project.supabase.co') return route.fulfill({status:200,body:''});
-    const body = req.postDataJSON(); calls.push({path:url.pathname,body,headers:req.headers(),query:url.search});
+    const binary = url.pathname.startsWith('/storage/'), body = binary ? req.postDataBuffer() : req.postDataJSON(); calls.push({path:url.pathname,body,headers:req.headers(),query:url.search});
     let data = {};
     if (url.pathname === '/auth/v1/verify') data = {access_token:'verified-test-token',refresh_token:'refresh-test',expires_in:3600};
     else if (url.pathname === '/auth/v1/user') data = {id:'verified-auth-id',email_confirmed_at:'2026-11-01T00:00:00Z'};
     else if (url.pathname === '/rest/v1/users') data = [{id:7,name:'Verified Buyer',email:'buyer@example.test',phone:'+260970000001',is_staff:false}];
     else if (url.pathname === '/rest/v1/rpc/catalogue_page' || url.pathname === '/rest/v1/rpc/catalogue_browse') data = [product];
     else if (url.pathname === '/rest/v1/rpc/checkout_quote') data = quote;
+    else if (url.pathname === '/rest/v1/rpc/my_data') data = {exported_at:'2026-12-11T08:00:00Z',account:{id:7,name:'Verified Buyer',email:'buyer@example.test'},orders:[]};
+    else if (url.pathname === '/rest/v1/rpc/delete_my_account') data = {deleted:true,sign_in_removed:true};
     else if (url.pathname === '/rest/v1/rpc/cart_reminder_settings') data = {on:remind.on,channel:remind.channel,can_whatsapp:true,can_email:true};
     else if (url.pathname === '/rest/v1/rpc/set_cart_reminders') { remind.on = body.turn_on; remind.channel = body.turn_on ? body.p_channel : null; data = {on:remind.on,channel:remind.channel}; }
     else if (url.pathname === '/rest/v1/rpc/save_cart') data = {saved:remind.on,lines:body.items.length};
@@ -696,5 +698,48 @@ test('orders page through, show product names, and a cart drops listings that ar
   await expect(page.getByText('Removed 1 unavailable item from your cart.')).toBeVisible();
   expect(await page.evaluate(() => window.ZS.cart().map(l => l.id))).toEqual(['LIVE1']);
   await expect(page.getByRole('button',{name:'Review server total',exact:true})).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a signed-in buyer downloads a copy of their data and deletes their account', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  const box = page.locator('#your-data');
+  await expect(box.getByRole('heading',{name:'Your data'})).toBeVisible();
+  const download = page.waitForEvent('download');
+  await box.getByRole('button',{name:'Download my data'}).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^zed-supply-my-data-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(JSON.parse(require('fs').readFileSync(await file.path(),'utf8')).account.email).toBe('buyer@example.test');
+  // Nothing is deleted until DELETE is typed
+  await box.getByLabel('To delete your account, type DELETE').fill('delete');
+  await box.getByRole('button',{name:'Delete my account'}).click();
+  expect(calls.some(c => c.path === '/rest/v1/rpc/delete_my_account')).toBe(false);
+  await box.getByLabel('To delete your account, type DELETE').fill('DELETE');
+  await box.getByRole('button',{name:'Delete my account'}).click();
+  await expect(page.getByRole('heading',{name:'Sign in with a one-time code'})).toBeVisible();
+  expect(calls.find(c => c.path === '/rest/v1/rpc/delete_my_account').body).toEqual({confirm:'DELETE'});
+  expect(calls.some(c => c.path === '/auth/v1/logout')).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('a delivery photo loses where it was taken before it is uploaded', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  await page.goto('/index.html?demo=0#/fulfilment');
+  // A real JPEG with an EXIF block carrying a marker where a phone would put GPS coordinates
+  const jpeg = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 40; c.height = 30; c.getContext('2d').fillRect(0, 0, 20, 30); return c.toDataURL('image/jpeg').split(',')[1]; }), 'base64');
+  const payload = Buffer.concat([Buffer.from('Exif\0\0', 'binary'), Buffer.from('GPS-15.4167S-28.2833E')]);
+  const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, (payload.length + 2) >> 8, (payload.length + 2) & 255]), payload]);
+  await page.getByLabel('Order reference').fill('ZS-LIVE0001');
+  await page.getByLabel('Event').selectOption('delivered');
+  await page.getByLabel('Private receipt evidence (for delivery or collection without the code)').setInputFiles({name:'IMG_0001.jpg',mimeType:'image/jpeg',buffer:Buffer.concat([jpeg.subarray(0, 2), app1, jpeg.subarray(2)])});
+  await page.getByRole('button',{name:'Save event'}).click();
+  await expect(page.locator('#shipment-form [role="status"]')).toHaveText('Shipment event saved.');
+  const upload = calls.find(c => c.path.startsWith('/storage/v1/object/delivery-proofs/'));
+  expect(upload.path).toMatch(/\.jpeg$/);
+  expect(upload.body.subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
+  expect(upload.body.includes('GPS-15.4167S')).toBe(false);
+  expect(upload.body.includes('Exif')).toBe(false);
   expect(errors).toEqual([]);
 });

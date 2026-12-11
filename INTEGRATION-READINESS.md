@@ -1,7 +1,7 @@
 # Connected marketplace implementation and activation
 
 Updated 7 November 2026. Integrations were built while live activation stays disabled
-(`settings.api.enabled: false`). The hosted project has migrations **001–037** applied and the
+(`settings.api.enabled: false`). The hosted project has migrations **001–038** applied and the
 server functions deployed; the website still orders through WhatsApp until the staging
 rehearsal below passes and the owner approves activation. Follow the `supabase/migrations`
 folder (every file, in name order) and `npm run check:launch`, not a fixed range in this note.
@@ -92,6 +92,15 @@ Migration **032** is applied to the hosted project. It adds:
 - **Vouchers in the admin panel.** The catalogue role creates and changes vouchers, and finance can see how each is used. A voucher takes off either a percentage, optionally capped, or a whole-kwacha amount, with a minimum spend and dates. It can be limited to a number of uses in total and per buyer, counted by account or by phone number for guests. Uses come only from orders that weren't cancelled. The voucher row is locked while an order uses it, so two orders can't both take its last use.
 - **Voucher check in the cart.** In connected mode the cart asks `voucher_check` what a code takes off. It checks one exact code, for signed-in buyers only, so codes can't be listed. The order is checked again when it's placed.
 - **Sales on the Dashboard.** Finance and operations see sales by day for 7, 30 or 90 days, with a table and a CSV, plus the best-selling products, departments and payment methods.
+
+Migration **038** (data protection) is applied to the hosted project, and `daily-jobs` is redeployed. It:
+- stops the public API from showing who wrote a review or question (`reviews.user_id`, `order_item_id`, `product_questions.user_id`);
+- makes shop settings owner-only (admin Settings reads them through `staff_shop_settings`);
+- limits the staff log to each person's own entries (the owner sees all), matching the Audit log page;
+- removes the policy that let any staff member edit any listing directly and unlogged (moderation stays in `staff_moderate_listing`);
+- adds `my_data` (download a copy) and `delete_my_account` (type DELETE) for signed-in people, shown as "Your data" under My Account. Deleting empties the account, removes addresses, reviews, saved items and the sign-in, and keeps orders for the legal period. Staff, store team members, and anyone with an order on its way or an open support request are asked to finish those first. `account_deletions` records each one for the owner, including whether the sign-in was removed;
+- limits guest orders to 10 a day per phone number;
+- adds `app.purge_expired`, which daily-jobs now runs: sent messages after 180 days, AI request records after 90 days, and delivery quotes a week after they expire.
 
 Migration **037** (browsing on the server) is applied to the hosted project. It adds `catalogue_browse`, which applies a department page's or search's subcategory, in-stock filter and sort (price low to high, high to low, or rating) across every listing. It pages with a marker that includes the price or rating, so the next page carries on in order. The connected shop uses it; until it's applied, the shop falls back to filtering one page at a time and says so.
 

@@ -325,8 +325,9 @@ export async function sendNotifications(req: Request, deps: Deps): Promise<Respo
 }
 
 // POST /daily-jobs (scheduled once a day): releases payouts whose hold has passed, cancels
-// lay-bys not paid by their date, queues cart reminders for buyers who asked for them, and
-// credits buyers whose parcels missed their promised day
+// lay-bys not paid by their date, queues cart reminders for buyers who asked for them,
+// credits buyers whose parcels missed their promised day, and removes expired technical
+// records (old quotes, sent messages, AI request logs)
 export async function dailyJobs(req: Request, deps: Deps): Promise<Response> {
   if (req.headers.get('authorization') !== 'Bearer ' + deps.env('CRON_SECRET') || !deps.env('CRON_SECRET')) return reply(401, { error: 'Not allowed' });
   if (req.method !== 'POST') return reply(405, { error: 'Use POST' });
@@ -334,7 +335,8 @@ export async function dailyJobs(req: Request, deps: Deps): Promise<Response> {
   const expired = await deps.sql('SELECT app.expire_laybys() AS n', []);
   const reminded = await deps.sql('SELECT app.queue_cart_reminders() AS n', []);
   const late = await deps.sql('SELECT app.issue_late_credits() AS n', []);
-  return reply(200, { payouts_released: released[0].n, laybys_expired: expired[0].n, cart_reminders: reminded[0].n, late_credits: late[0].n });
+  const purged = await deps.sql('SELECT app.purge_expired() AS n', []);
+  return reply(200, { payouts_released: released[0].n, laybys_expired: expired[0].n, cart_reminders: reminded[0].n, late_credits: late[0].n, records_purged: purged[0].n });
 }
 
 // POST /start-payment { order_ref, phone }: asks the payment provider to send a mobile money

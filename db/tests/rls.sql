@@ -198,7 +198,10 @@ SELECT pg_temp.admin();
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-0000000000f1');
 SELECT pg_temp.assert_true((SELECT count(*) = 2 FROM orders WHERE id IN (7101, 7102)), 'staff see all orders');
 SELECT pg_temp.assert_true((SELECT count(*) = 2 FROM complaints WHERE ref LIKE 'ZC-RLS%'), 'staff see all complaints');
+-- Listings change only through the logged moderation function (038)
 UPDATE products SET status = 'active' WHERE id IN ('RA', 'RP');
+SELECT pg_temp.assert_true((SELECT count(*) = 0 FROM products WHERE id IN ('RA', 'RP') AND status = 'active'), 'staff can''t edit listings directly');
+SELECT public.staff_moderate_listing('RA', 'active'), public.staff_moderate_listing('RP', 'active');
 SELECT pg_temp.assert_true((SELECT count(*) = 2 FROM products WHERE id IN ('RA', 'RP') AND status = 'active'), 'staff publish listings');
 SELECT pg_temp.assert_true((SELECT count(*) = 1 FROM storage.objects WHERE bucket_id = 'complaint-files'), 'staff open complaint files');
 SELECT pg_temp.admin();

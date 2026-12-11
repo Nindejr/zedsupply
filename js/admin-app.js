@@ -8,6 +8,13 @@
    use. */
 (function () {
   'use strict';
+  // GitHub Pages can't send frame-blocking headers, so the panel refuses to run inside another
+  // site's frame, where hidden buttons could be clicked on a staff member's behalf
+  if (window.top !== window.self) {
+    document.documentElement.innerHTML = '';
+    try { window.top.location.replace(window.self.location.href); } catch (e) { /* the frame stays blank */ }
+    return;
+  }
   var B = window.ZSBackend, S = (window.ZS_CATALOGUE || {}).settings || {};
   var A = window.ZSAdmin = window.ZSAdmin || { sections: [] };
   var main = document.getElementById('admin-main'), nav = document.getElementById('admin-nav'), who = document.getElementById('admin-who');

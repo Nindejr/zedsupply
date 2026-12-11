@@ -13,8 +13,8 @@
       show('<section class="card"><h2>Hello, ' + esc(p.name || p.email || 'shopper') + '</h2><p>Your contact is verified. Orders and support requests below are stored securely for this account.</p>' +
         '<div class="btn-row"><a class="btn btn--primary" href="#/orders">Your orders</a><a class="btn btn--secondary" href="#/complaints">Support requests</a><a class="btn btn--secondary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a>' + (p.is_staff ? '<a class="btn btn--primary" href="admin/index.html">Admin panel</a>' : '') + '<a class="btn btn--secondary" href="#/device">Data on this device</a>' +
         '<button class="btn btn--secondary" id="secure-signout" type="button">Sign out</button></div><p class="form-status" role="status"></p></section>' +
-        Z().businessFormHTML({ name: p.business_name || '', tpin: p.business_tpin || '', address: p.business_address || '' }) + '<div id="cart-reminders"></div><div id="team-invites"></div><div id="seller-application"></div>', 'My Account');
-      teamInvites(); applicationStatus(); cartReminders();
+        Z().businessFormHTML({ name: p.business_name || '', tpin: p.business_tpin || '', address: p.business_address || '' }) + '<div id="cart-reminders"></div><div id="team-invites"></div><div id="seller-application"></div>' + yourDataHTML(), 'My Account');
+      teamInvites(); applicationStatus(); cartReminders(); bindYourData();
       Z().bindBusinessForm(function (b) {
         return B.rpc('set_business_details', { business: b ? b.name : null, tpin: b ? b.tpin || null : null, address: b ? b.address || null : null }).then(function () { return B.identity(); });
       });
@@ -327,7 +327,7 @@
         if (!r || !r.ok) throw new Error('That code isn\'t right. ' + (r && r.attempts_left > 0 ? r.attempts_left + (r.attempts_left === 1 ? ' try' : ' tries') + ' left.' : 'No tries left: record it with private receipt evidence instead.'));
         status.classList.remove('is-error'); status.textContent = (r.status === 'collected' ? 'Collection' : 'Delivery') + ' confirmed with the buyer\'s code.'; return;
       }
-      if (state === 'delivered' || state === 'collected') evidence = await B.uploadProof(document.getElementById('shipment-proof').files[0]);
+      if (state === 'delivered' || state === 'collected') evidence = await B.uploadProof(await withoutLocation(document.getElementById('shipment-proof').files[0]));
       await B.rpc('record_shipment', { order_ref: document.getElementById('shipment-order').value.trim(), store_id: document.getElementById('shipment-store').value.trim(), new_status: state,
         tracking: document.getElementById('shipment-tracking').value.trim() || null, message: document.getElementById('shipment-note').value.trim() || null, evidence: evidence });
       status.classList.remove('is-error'); status.textContent = 'Shipment event saved.';
@@ -425,6 +425,50 @@
     }, 1500);
     cartTimer = timer;
   };
+  // Phone photos carry where they were taken (EXIF), here the buyer's home. Re-drawing the
+  // photo keeps only the pixels. PDFs, and browsers that can't decode the image, go as chosen.
+  async function withoutLocation(file) {
+    if (!file || !/^image\/(jpeg|webp|png)$/.test(file.type) || typeof createImageBitmap !== 'function') return file;
+    try {
+      var bitmap = await createImageBitmap(file), scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+      var canvas = document.createElement('canvas'); canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+      var blob = await new Promise(function (done) { canvas.toBlob(done, 'image/jpeg', 0.85); });
+      return blob ? new File([blob], 'proof.jpg', { type: 'image/jpeg' }) : file;
+    } catch (e) { return file; }
+  }
+  // Data rights under the Data Protection Act: a copy of everything held, and deleting the account
+  function yourDataHTML() {
+    return '<section class="card" id="your-data"><h2>Your data</h2><p>Download a copy of the personal data we hold for this account, or delete the account. ' +
+      'Orders stay on record for as long as tax law requires, but your name, contact details, addresses, reviews and saved items are removed. <a href="privacy.html#rights">Your rights</a></p>' +
+      '<div class="btn-row"><button class="btn btn--secondary" type="button" id="my-data-download">Download my data</button></div>' +
+      '<form class="form" id="delete-account-form"><label for="delete-confirm">To delete your account, type DELETE</label><input id="delete-confirm" autocomplete="off" maxlength="6" required pattern="DELETE">' +
+      '<button class="btn btn--secondary btn--danger" type="submit">Delete my account</button><p class="form-status" role="status"></p></form></section>';
+  }
+  function bindYourData() {
+    var profile = B.profile(), download = document.getElementById('my-data-download');
+    download.onclick = async function () {
+      var status = document.querySelector('#delete-account-form [role="status"]');
+      download.disabled = true; status.textContent = ''; status.classList.remove('is-error');
+      try {
+        var data = await B.rpc('my_data', {});
+        if (B.profile() !== profile) return;
+        var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })), a = document.createElement('a');
+        a.href = url; a.download = 'zed-supply-my-data-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        status.textContent = 'Your data is downloading.';
+      } catch (err) { status.textContent = err.message; status.classList.add('is-error'); }
+      finally { download.disabled = false; }
+    };
+    bind('delete-account-form', async function () {
+      if (document.getElementById('delete-confirm').value !== 'DELETE') throw new Error('Type DELETE in capitals to confirm.');
+      await B.rpc('delete_my_account', { confirm: 'DELETE' });
+      clearTimeout(cartTimer); cartTimer = null;
+      try { await B.signOut(); } catch (e) { /* the account is gone; local tokens are cleared anyway */ }
+      ready = {}; remindOn = null; Z().refreshCounts(); Z().toast('Your account is deleted'); Z().route();
+    });
+  }
   function cartReminders() {
     var profile = syncReminderProfile(), box = document.getElementById('cart-reminders');
     B.rpc('cart_reminder_settings', {}).then(function (s) {

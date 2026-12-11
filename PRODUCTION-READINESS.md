@@ -1,7 +1,7 @@
 # Production readiness
 
 **Status, 7 November 2026.** The website orders through WhatsApp; connected mode is built but
-off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–037 applied
+off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–038 applied
 (accounts, server quotes and checkout, stock, payment attempts and refunds, shipments and
 handover codes, priced delivery, receipts, seller teams and applications, rider applications)
 and the server functions deployed. Every push runs the unit, database (all migrations and SQL
@@ -42,6 +42,23 @@ So there are two possible launches:
 
 1. **Stage 1, WhatsApp marketplace (close to ready).** Zed Supply manages the catalogue and every order. This needs only the "Before launch" list below.
 2. **Stage 2, self-service marketplace.** Sellers manage their own stores and buyers have real accounts. This also needs the backend work further down.
+
+## Data protection review (11 December 2026)
+
+Checked against Zambia's Data Protection Act No. 3 of 2021, every table, function, storage bucket, server function and page.
+
+**Already in place:** row-level security on every table; every privileged function sets its search path and checks who is calling; staff need an authenticator app code (aal2) and every staff change is logged; sign-in is by email code, and the session is kept only for the open tab (sessionStorage); uploads have size and type limits, and support files and delivery photos are in private buckets with per-person folders; photos added in the browser are re-drawn on a canvas, which drops location (EXIF) data; analytics and advertising load only after Accept; no secrets in the repository or its published history; `npm audit` finds no vulnerable packages; user text is escaped before it is shown.
+
+**Fixed (migration 038, the account page, admin and daily-jobs):** who wrote a review or question is no longer visible through the public API; shop settings (including staff security switches and AI cost limits) are owner-only; staff read only their own staff log entries; staff can no longer edit listings directly without a log; buyers can download their data and delete their account themselves; guest orders are limited per phone number; old message logs, AI records and quotes are removed on a schedule; the admin panel refuses to run inside another site's frame; delivery photos are re-drawn before upload so they no longer carry where they were taken (the buyer's home); the local auth settings use 10-minute sign-in codes and a 60-second resend gap.
+
+**For the owner to do (not code):**
+- Apply the same auth settings to the hosted project in the Supabase dashboard (Authentication): email code expiry 600 seconds, 60 seconds between emails, secure password change on, and leaked-password protection on if passwords are ever enabled. `config.toml` only configures local development.
+- Fill in the privacy policy placeholders (retention period for enquiries, Data Protection Commissioner registration, street address) and have a Zambian legal adviser review it and the terms.
+- Register with the Data Protection Commissioner if the Act requires it for Zed Supply, and keep a short written breach plan: who decides, how buyers are told, and how the Commissioner is notified within the time the Act sets.
+- Turn on daily backups (Point-in-Time Recovery needs a paid Supabase plan) and keep the database password and service key only in the password manager.
+- Check the `account_deletions` list in Supabase occasionally: any row with `sign_in_removed = false` needs the sign-in removed under Authentication, Users.
+
+**Still to consider:** staff with any role can read every account's email and phone, and sellers can read the whole order row (including the buyer's receipt email and business TPIN) for orders that include their products. Narrowing these needs the admin and seller pages to read through functions first.
 
 ## Fixed in this review
 

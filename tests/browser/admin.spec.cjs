@@ -54,9 +54,9 @@ async function setup(page, { roles = ['owner'], staff = true, enrolled = false, 
     else if (p === '/rest/v1/rpc/staff_list') data = [{ id: 9, name: 'Mutinta Staff', email: 'staff@example.test', you: true, roles: ['owner'], last_action: '2026-11-07T09:00:00Z' },
       { id: 12, name: 'Bwalya Ops', email: 'ops@example.test', you: false, roles: ['operations'], last_action: null }];
     else if (p === '/rest/v1/rpc/staff_set_roles') data = { email: body.account_email, roles: body.new_roles };
-    else if (p === '/rest/v1/shop_settings') data = [{ vat_registered: false, vat_registration_verified: false, vat_rate: 16, vat_included: true, commission_pct: 0, payout_hold_days: 3, cod_max_zmw: 1500, cod_min_delivered: 1,
+    else if (p === '/rest/v1/rpc/staff_shop_settings') data = { vat_registered: false, vat_registration_verified: false, vat_rate: 16, vat_included: true, commission_pct: 0, payout_hold_days: 3, cod_max_zmw: 1500, cod_min_delivered: 1,
       layby_enabled: false, layby_deposit_pct: 20, layby_weeks: 8, support_reply_hours: null, staff_mfa_required: true, site_url: 'https://nindejr.github.io/zedsupply/',
-      ...(beforeAiMigration ? {} : { ai_enabled: true, ai_daily_per_person: 20, ai_daily_for_shop: 300, late_credit_pct: 7, order_cutoff_hour: 14 }) }];
+      ...(beforeAiMigration ? {} : { ai_enabled: true, ai_daily_per_person: 20, ai_daily_for_shop: 300, late_credit_pct: 7, order_cutoff_hour: 14 }) };
     else if (p === '/rest/v1/seller_payouts') data = [{ id: 31, seller_id: 'sa-store', amount_zmw: 270, commission_zmw: 30, status: 'due', release_after: '2026-11-06T00:00:00Z', paid_at: null, reference: null, created_at: '2026-11-01T00:00:00Z', sellers: { name: 'Admin test store' }, orders: { ref: 'ZS-ADMIN001' } },
       { id: 32, seller_id: 'sa-store', amount_zmw: 90, commission_zmw: 10, status: 'due', release_after: '2026-11-06T00:00:00Z', paid_at: null, reference: null, created_at: '2026-11-02T00:00:00Z', sellers: { name: 'Admin test store' }, orders: { ref: 'ZS-ADMIN002' } }];
     else if (p === '/rest/v1/rpc/staff_mark_payouts_paid') data = body.payout_ids.length;
