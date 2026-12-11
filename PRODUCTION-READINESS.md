@@ -1,7 +1,7 @@
 # Production readiness
 
 **Status, 7 November 2026.** The website orders through WhatsApp; connected mode is built but
-off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–039 applied
+off (`settings.api.enabled: false`). The hosted Supabase project has migrations 001–040 applied
 (accounts, server quotes and checkout, stock, payment attempts and refunds, shipments and
 handover codes, priced delivery, receipts, seller teams and applications, rider applications)
 and the server functions deployed. Every push runs the unit, database (all migrations and SQL
@@ -58,7 +58,9 @@ Checked against Zambia's Data Protection Act No. 3 of 2021, every table, functio
 - Turn on daily backups (Point-in-Time Recovery needs a paid Supabase plan) and keep the database password and service key only in the password manager.
 - Check the `account_deletions` list in Supabase occasionally: any row with `sign_in_removed = false` needs the sign-in removed under Authentication, Users.
 
-**Still to consider:** staff with any role can read every account's email and phone, and sellers can read the whole order row (including the buyer's receipt email and business TPIN) for orders that include their products. Narrowing these needs the admin and seller pages to read through functions first.
+**Yango review (11 December 2026, migration 040):** sellers no longer read whole order rows; they see the buyer's name, phone and address only from confirmation until 3 days after delivery, and each look is recorded. Buyers see whether cancelling is instant, needs approval or is too late, and can share a tracking link that shows progress only.
+
+**Still to consider:** staff with any role can read every account's email and phone. Narrowing this needs the admin pages to read through functions first.
 
 ## Fixed in this review
 

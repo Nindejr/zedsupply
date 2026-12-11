@@ -282,11 +282,103 @@
           (evs.length ? '<ol class="track-events" aria-label="Courier updates, newest first">' + evs.map(function (t, i) { return '<li' + (i ? '' : ' class="is-latest"') + '><span class="track-events__what">' + esc(Z().TRACK[t.status] || t.status) + '</span>' + (t.description ? '<span>' + esc(t.description) + '</span>' : '') + '<small>' + esc([t.location, new Date(t.occurred_at).toLocaleString('en-GB', { timeZone: 'Africa/Lusaka', dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' · ')) + '</small></li>'; }).join('') + '</ol>' : '') + '</article>';
       }).join('') + '</section>' : '') +
       '<h2>Delivery updates</h2><ol>' + events.map(function (ev) { return '<li>' + esc(ev.status) + (ev.handover ? ' · confirmed with your handover code' : '') + ' · ' + esc(ev.tracking_ref || '') + '<p>' + esc(ev.note || '') + '</p></li>'; }).join('') + '</ol>' + (!events.length ? '<p>No delivery updates have been recorded yet.</p>' : '') +
+      '<div id="order-share"></div><div id="order-cancel"></div>' +
       '<a class="btn btn--secondary" href="#/complaints?order=' + encodeURIComponent(o.ref) + '">Return or report a problem</a>' +
       ((Z().S.payments || {}).prompt && (o.fulfilment === 'collection' || o.delivery_zmw !== null) && o.status !== 'cancelled' && Number(o.total_zmw) + Number(o.delivery_zmw || 0) > Number(o.paid_zmw) ? '<form id="server-pay" class="form"><label for="pay-phone">Mobile number (+260…)</label><input id="pay-phone" type="tel" required pattern="\\+?260[0-9]{9}"><button type="submit" class="btn btn--primary">Request payment prompt</button><p role="status"></p></form>' : '') + '</section>', 'Order ' + o.ref);
+    orderExtras(o, ticket);
     // One key per page view: a retry after a dropped connection replays the same request.
     var attemptKey = 'PAY-' + crypto.randomUUID();
     if (document.getElementById('server-pay')) bind('server-pay', async function (form) { await B.startPayment({ order_ref: o.ref, phone: document.getElementById('pay-phone').value, attempt_key: attemptKey }); form.querySelector('[role="status"]').textContent = 'Payment request submitted. Do not repeat it while its status is being confirmed.'; });
+  }
+  // Before acting, the buyer sees whether cancelling is instant, needs approval or is too late;
+  // once the parcel is out they can share a link that shows its progress and nothing personal
+  function orderExtras(o, ticket) {
+    var cancelBox = document.getElementById('order-cancel'), shareBox = document.getElementById('order-share');
+    if (o.status !== 'cancelled') B.rpc('cancel_options', { order_ref: o.ref }).then(function (c) {
+      if (ticket !== navigation || !cancelBox.isConnected || !c || !c.message || c.state === 'cancelled') return;
+      var can = c.state === 'instant' || c.state === 'request';
+      cancelBox.innerHTML = '<section class="card order-cancel"><h3>Cancel this order</h3><p>' + esc(c.message) + '</p>' +
+        (can ? '<form class="form" id="cancel-form"><label for="cancel-why">Reason (optional)</label><input id="cancel-why" maxlength="300">' +
+          '<button class="btn btn--secondary btn--danger" type="submit">' + (c.state === 'instant' ? 'Cancel order now' : 'Ask to cancel') + '</button><p class="form-status" role="status"></p></form>' : '') + '</section>';
+      if (can) bind('cancel-form', async function () {
+        var r = await B.rpc('cancel_my_order', { order_ref: o.ref, reason: document.getElementById('cancel-why').value.trim() || null });
+        Z().toast(r.message, 'success'); Z().route();
+      });
+    }).catch(function () { /* a server without cancel_options: the return/problem link still works */ });
+    if (!/^(dispatched|delivered)$/.test(o.status)) return;
+    shareBox.innerHTML = '<section class="card order-share"><h3>Share tracking</h3><p>Send a link so someone else can follow this parcel. It shows progress only, not your name, address or phone number, and stops working 2 days after delivery.</p>' +
+      '<div class="btn-row"><button class="btn btn--secondary" type="button" id="share-get">Get a tracking link</button></div><div id="share-out"></div><p class="form-status" role="status"></p></section>';
+    var status = shareBox.querySelector('[role="status"]'), out = document.getElementById('share-out'), get = document.getElementById('share-get');
+    function fail(err) { status.textContent = err.message; status.classList.add('is-error'); }
+    get.onclick = async function () {
+      get.disabled = true; status.textContent = ''; status.classList.remove('is-error');
+      try {
+        var r = await B.rpc('order_tracking_link', { order_ref: o.ref });
+        var url = location.origin + location.pathname + '#/track/' + r.token;
+        get.hidden = true;
+        out.innerHTML = '<label for="share-url">Tracking link</label><input id="share-url" readonly value="' + esc(url) + '">' +
+          '<div class="btn-row"><a class="btn btn--primary btn--sm" href="https://wa.me/?text=' + encodeURIComponent('Follow my Zed Supply parcel ' + o.ref + ': ' + url) + '" target="_blank" rel="noopener noreferrer">Send on WhatsApp<span class="visually-hidden"> (opens in a new tab)</span></a>' +
+          '<button class="btn btn--secondary btn--sm" type="button" id="share-copy">Copy link</button><button class="btn btn--secondary btn--sm" type="button" id="share-stop">Stop sharing</button></div>';
+        document.getElementById('share-copy').onclick = function () {
+          var field = document.getElementById('share-url'); field.select();
+          Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(url)).then(function () { status.textContent = 'Link copied.'; }, function () { status.textContent = 'Select the link and copy it.'; });
+        };
+        document.getElementById('share-stop').onclick = async function () {
+          this.disabled = true;
+          try { await B.rpc('order_tracking_link', { order_ref: o.ref, share: false }); out.innerHTML = ''; get.hidden = false; status.textContent = 'Sharing stopped. The old link no longer works.'; }
+          catch (err) { this.disabled = false; fail(err); }
+        };
+      } catch (err) { fail(err); }
+      finally { get.disabled = false; }
+    };
+  }
+  // The page behind a shared link: progress only, for anyone holding it
+  async function trackShared(token, ticket) {
+    var t = await B.rpc('track_parcel', { token: token });
+    if (ticket !== navigation) return;
+    if (!t || !t.available) { show('<p>This tracking link has expired or was switched off. Ask the person who sent it for a new one.</p>', 'Parcel tracking'); return; }
+    var when = function (v) { return v ? new Date(v).toLocaleString('en-GB', { timeZone: 'Africa/Lusaka', dateStyle: 'medium', timeStyle: 'short' }) : ''; };
+    show('<section class="card"><h2>Order ' + esc(t.ref) + '</h2><p>' + (t.status === 'delivered' ? 'Delivered ' + esc(when(t.delivered_at)) : 'On its way' + (t.dispatched_at ? ' since ' + esc(when(t.dispatched_at)) : '')) + '</p>' +
+      (t.parcels || []).map(function (p) {
+        var c = p.courier_id ? Z().courier(p.courier_id) : null, url = Z().trackUrl(c, p.tracking_ref);
+        return '<article class="parcel"><p class="parcel__head"><strong>' + esc(p.store) + '</strong><span>' + esc(Z().speedName(p.speed)) + '</span></p>' +
+          (p.latest_date && t.status !== 'delivered' ? '<p class="pmeta">Promised by ' + esc(Z().dayText(p.latest_date)) + '</p>' : '') +
+          (url ? '<a class="btn btn--secondary btn--sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Track with ' + esc(c.name) + '<span class="visually-hidden"> (opens in a new tab)</span></a>' : '') +
+          (p.updates.length ? '<ol class="track-events" aria-label="Courier updates, newest first">' + p.updates.map(function (u, i) { return '<li' + (i ? '' : ' class="is-latest"') + '><span class="track-events__what">' + esc(Z().TRACK[u.status] || u.status) + '</span>' + (u.description ? '<span>' + esc(u.description) + '</span>' : '') + '<small>' + esc([u.location, when(u.at)].filter(Boolean).join(' · ')) + '</small></li>'; }).join('') + '</ol>' : '') + '</article>';
+      }).join('') +
+      (t.events.length ? '<h3>Updates</h3><ol class="track-events">' + t.events.slice().reverse().map(function (e) { return '<li><span class="track-events__what">' + esc(e.status.replace(/_/g, ' ')) + (e.handover ? ', confirmed with the handover code' : '') + '</span><small>' + esc(when(e.at)) + '</small></li>'; }).join('') + '</ol>' : '') +
+      '<p class="pmeta">This page shows the parcel\'s progress only. It stops working 2 days after delivery.</p></section>', 'Parcel tracking');
+  }
+  // A store's orders, and the buyer's contact only while it's needed (each look is recorded)
+  async function storeOrders(stores, ticket) {
+    var box = document.getElementById('store-orders');
+    for (var n = 0; n < stores.length; n++) {
+      var store = stores[n], rows;
+      try { rows = await B.rpc('seller_orders', { store_id: store, p_limit: 25 }); } catch (e) { continue; }
+      if (!Array.isArray(rows)) continue;
+      if (ticket !== navigation || !box.isConnected) return;
+      box.insertAdjacentHTML('beforeend', '<section class="card"><h2>Orders for ' + esc((Z().seller(store) || {}).name || store) + '</h2>' +
+        '<p class="pmeta">The buyer\'s name, phone and address open once Zed Supply confirms an order and close 3 days after delivery. Each time you open them is recorded.</p>' +
+        (rows.length ? '<ul class="orders">' + rows.map(function (o) {
+          return '<li class="order-row" data-store-order="' + esc(o.ref) + '"><span><strong>' + esc(o.ref) + '</strong> · ' + esc(o.status) + (o.town ? ' · ' + esc(o.town) : '') + '<br><span class="pmeta">' +
+            (o.items || []).map(function (i) { return esc(i.title) + ' × ' + i.quantity; }).join(', ') + '</span></span>' +
+            (o.contact_open ? '<button class="btn btn--secondary btn--sm" type="button" data-contact-ref="' + esc(o.ref) + '" data-contact-store="' + esc(store) + '">Show buyer contact<span class="visually-hidden"> for ' + esc(o.ref) + '</span></button>'
+              : '<span class="pmeta">' + (o.status === 'placed' ? 'Contact opens once confirmed' : 'Contact closed') + '</span>') + '<div class="store-contact" hidden></div></li>';
+        }).join('') + '</ul>' : '<p>No orders yet.</p>') + '</section>');
+    }
+    box.querySelectorAll('[data-contact-ref]').forEach(function (b) {
+      b.onclick = async function () {
+        var row = b.closest('li'), out = row.querySelector('.store-contact');
+        b.disabled = true;
+        try {
+          var c = await B.rpc('seller_order_contact', { order_ref: b.dataset.contactRef, store_id: b.dataset.contactStore });
+          out.innerHTML = '<p><strong>' + esc(c.name || '') + '</strong>' + (c.phone ? ' · <a href="tel:' + esc(c.phone) + '">' + esc(c.phone) + '</a>' : '') + '<br>' +
+            esc(c.fulfilment === 'collection' ? 'Collecting' : (c.deliver_to || c.town || '')) + '</p><p class="pmeta">' + (c.closes ? 'Available until ' + esc(new Date(c.closes).toLocaleString('en-GB', { timeZone: 'Africa/Lusaka', dateStyle: 'medium', timeStyle: 'short' })) : 'Available until 3 days after delivery') + '</p>';
+          out.hidden = false; b.hidden = true;
+          var field = document.getElementById('shipment-order'); if (field && !field.value) field.value = c.ref;
+        } catch (err) { out.innerHTML = '<p class="form-status is-error" role="alert">' + esc(err.message) + '</p>'; out.hidden = false; b.disabled = false; }
+      };
+    });
   }
   async function support(query, ticket) {
     if (!requireUser()) return;
@@ -317,7 +409,8 @@
       '<label for="shipment-code">Buyer\'s handover code (delivery or collection)</label><input id="shipment-code" inputmode="numeric" autocomplete="off" maxlength="7" pattern="[0-9]{3} ?[0-9]{3}" aria-describedby="shipment-code-hint">' +
       '<p class="pmeta" id="shipment-code-hint">Ask for it only once the parcel is in the buyer\'s hands. With the code, no photo is needed. Five wrong codes lock it.</p>' +
       '<label for="shipment-proof">Private receipt evidence (for delivery or collection without the code)</label><input id="shipment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">' +
-      '<button class="btn btn--primary" type="submit">Save event</button><p class="form-status" role="status"></p></form>', 'Store fulfilment');
+      '<button class="btn btn--primary" type="submit">Save event</button><p class="form-status" role="status"></p></form><div id="store-orders"></div>', 'Store fulfilment');
+    storeOrders(members.map(function (m) { return m.seller_id; }).filter(function (id, i, all) { return all.indexOf(id) === i; }).slice(0, 3), ticket);
     bind('shipment-form', async function (form) {
       var state = document.getElementById('shipment-state').value, evidence = null, status = form.querySelector('[role="status"]');
       var code = document.getElementById('shipment-code').value.replace(/\s/g, '');
@@ -622,6 +715,11 @@
     if (!active()) return false;
     var ticket = ++navigation;
     if (path[0] === 'account') { account(); return true; }
+    if (path[0] === 'track' && /^[0-9a-f]{32}$/.test(path[1] || '')) {
+      show('<p role="status">Loading parcel tracking…</p>', 'Parcel tracking');
+      trackShared(path[1], ticket).catch(function (e) { if (ticket === navigation) show(errorHTML(e), 'Parcel tracking'); });
+      return true;
+    }
     if (path[0] === 'cart') {
       var missing = Z().cart().map(function (line) { return line.id; }).filter(function (id) { return !Z().product(id) || !Z().product(id)._server; });
       if (!missing.length) return false;

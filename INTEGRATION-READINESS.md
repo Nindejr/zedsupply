@@ -1,7 +1,7 @@
 # Connected marketplace implementation and activation
 
 Updated 7 November 2026. Integrations were built while live activation stays disabled
-(`settings.api.enabled: false`). The hosted project has migrations **001–039** applied and the
+(`settings.api.enabled: false`). The hosted project has migrations **001–040** applied and the
 server functions deployed; the website still orders through WhatsApp until the staging
 rehearsal below passes and the owner approves activation. Follow the `supabase/migrations`
 folder (every file, in name order) and `npm run check:launch`, not a fixed range in this note.
@@ -92,6 +92,11 @@ Migration **032** is applied to the hosted project. It adds:
 - **Vouchers in the admin panel.** The catalogue role creates and changes vouchers, and finance can see how each is used. A voucher takes off either a percentage, optionally capped, or a whole-kwacha amount, with a minimum spend and dates. It can be limited to a number of uses in total and per buyer, counted by account or by phone number for guests. Uses come only from orders that weren't cancelled. The voucher row is locked while an order uses it, so two orders can't both take its last use.
 - **Voucher check in the cart.** In connected mode the cart asks `voucher_check` what a code takes off. It checks one exact code, for signed-in buyers only, so codes can't be listed. The order is checked again when it's placed.
 - **Sales on the Dashboard.** Finance and operations see sales by day for 7, 30 or 90 days, with a table and a CSV, plus the best-selling products, departments and payment methods.
+
+Migration **040** (contact, cancelling and tracking, ideas from Yango) is applied to the hosted project. It:
+- stops sellers reading whole order rows (receipt email, TPIN, notes). Stores list their orders through `seller_orders` in Store fulfilment, and open the buyer's name, phone and address with `seller_order_contact`, only from the shop's confirmation until 3 days after delivery. Each look is recorded in `buyer_contact_views` (owner only, kept a year);
+- lets buyers see whether cancelling is instant (placed and unpaid), needs approval (paid or confirmed) or too late (on its way or delivered), with `cancel_options` and `cancel_my_order` on the order page. Instant cancels return the stock and are recorded as approved cancellations; requests go to staff as before;
+- adds a tracking link buyers can share once the parcel is on its way (`order_tracking_link`, page `#/track/<link>`, public `track_parcel`). It shows progress only and stops working 2 days after delivery or when the buyer stops sharing; daily-jobs clears old links.
 
 Migration **039** (guest order phone keys) is applied to the hosted project. The guest order limit now counts one phone number however it is written (`+260 97…`, `260 97…`, `097…`), so changing the format no longer gets round the 10-a-day limit. An index keeps the count quick.
 

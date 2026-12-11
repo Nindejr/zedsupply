@@ -8,6 +8,7 @@ const product = { id:'LIVE1',title:'Approved studio lamp',department_id:'tech',s
 
 const application = {id:'app-1',business:'Kafue Solar Traders',contact_name:'Mwila Banda',phone:'+260977123456',email:'buyer@example.test',town:'Kafue',pacra:null,
   categories:['Solar, Power & Energy'],about:'Solar lamps and panels',status:'new',staff_note:null,seller_id:null,created_at:'2026-11-03T08:00:00Z',updated_at:'2026-11-03T08:00:00Z',decided_at:null};
+const TRACK_TOKEN = '0123456789abcdef0123456789abcdef';
 async function setup(page, { staff = false, teamRole = 'owner', applications = [], quote = {total:100,subtotal:100,vat:0,currency:'ZMW',delivery_pending:true} } = {}) {
   const calls = [], remind = {on:false,channel:null};
   await page.addInitScript(() => {
@@ -29,6 +30,15 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     else if (url.pathname === '/rest/v1/users') data = [{id:7,name:'Verified Buyer',email:'buyer@example.test',phone:'+260970000001',is_staff:false}];
     else if (url.pathname === '/rest/v1/rpc/catalogue_page' || url.pathname === '/rest/v1/rpc/catalogue_browse') data = [product];
     else if (url.pathname === '/rest/v1/rpc/checkout_quote') data = quote;
+    else if (url.pathname === '/rest/v1/rpc/cancel_options') data = {state:'instant',message:'You can cancel now, free of charge. Nothing has been paid and the order isn\'t confirmed yet.'};
+    else if (url.pathname === '/rest/v1/rpc/cancel_my_order') data = {state:'cancelled',message:'Your order is cancelled.'};
+    else if (url.pathname === '/rest/v1/rpc/order_tracking_link') data = body.share === false ? {token:null} : {token:TRACK_TOKEN,until:null};
+    else if (url.pathname === '/rest/v1/rpc/track_parcel') data = body.token === TRACK_TOKEN ? {available:true,ref:'ZS-LIVE0001',status:'dispatched',fulfilment:'delivery',dispatched_at:'2026-11-02T08:00:00Z',delivered_at:null,
+      parcels:[{store:'Live store',speed:'standard',latest_date:'2026-11-04',courier_id:null,tracking_ref:null,updates:[{status:'in_transit',description:null,location:'Lusaka',at:'2026-11-02T10:00:00Z'}]}],
+      events:[{status:'dispatched',at:'2026-11-02T08:00:00Z',handover:false}]} : {available:false};
+    else if (url.pathname === '/rest/v1/rpc/seller_orders') data = [{ref:'ZS-LIVE0001',status:'confirmed',town:'Lusaka',contact_open:true,contact_closes:null,items:[{title:'Live product',quantity:1}]},
+      {ref:'ZS-LIVE0002',status:'placed',town:'Kitwe',contact_open:false,contact_closes:null,items:[{title:'Live product',quantity:2}]}];
+    else if (url.pathname === '/rest/v1/rpc/seller_order_contact') data = {ref:'ZS-LIVE0001',name:'Verified Buyer',phone:'+260970000001',deliver_to:'Kabulonga, Lusaka',town:'Lusaka',fulfilment:'delivery',closes:null};
     else if (url.pathname === '/rest/v1/rpc/my_data') data = {exported_at:'2026-12-11T08:00:00Z',account:{id:7,name:'Verified Buyer',email:'buyer@example.test'},orders:[]};
     else if (url.pathname === '/rest/v1/rpc/delete_my_account') data = {deleted:true,sign_in_removed:true};
     else if (url.pathname === '/rest/v1/rpc/cart_reminder_settings') data = {on:remind.on,channel:remind.channel,can_whatsapp:true,can_email:true};
@@ -756,4 +766,63 @@ test('an unreadable delivery photo is never uploaded', async ({page}) => {
   await expect(page.locator('#shipment-form [role="status"]')).toContainText('could not be processed to remove location data');
   expect(calls.some(c => c.path.startsWith('/storage/v1/object/delivery-proofs/'))).toBe(false);
   expect(calls.some(c => c.path === '/rest/v1/rpc/record_shipment')).toBe(false);
+});
+
+test('the order page says first whether cancelling is instant, and cancels with the reason given', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  await page.goto('/index.html?demo=0#/order/ZS-LIVE0001');
+  const box = page.locator('#order-cancel');
+  await expect(box.getByText('You can cancel now, free of charge.', {exact:false})).toBeVisible();
+  await box.getByLabel('Reason (optional)').fill('Ordered twice');
+  await box.getByRole('button',{name:'Cancel order now'}).click();
+  await expect(page.getByText('Your order is cancelled.')).toBeVisible();
+  expect(calls.find(c => c.path === '/rest/v1/rpc/cancel_my_order').body).toEqual({order_ref:'ZS-LIVE0001',reason:'Ordered twice'});
+  // A parcel already on its way can't be cancelled: no button, just the reason
+  await page.route('**/rest/v1/rpc/cancel_options', route => route.fulfill({json:{state:'too_late',message:'This order is on its way, so it can\'t be cancelled now. Once it arrives you can ask for a return.'}}));
+  await page.reload();
+  await expect(box.getByText('on its way, so it can\'t be cancelled', {exact:false})).toBeVisible();
+  await expect(box.getByRole('button')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a buyer shares a tracking link that shows progress only, and can stop sharing', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  await page.route(/\/rest\/v1\/orders\?/, route => route.fulfill({json:[{id:41,ref:'ZS-LIVE0001',status:'dispatched',created_at:'2026-11-01T00:00:00Z',total_zmw:100,delivery_zmw:45,paid_zmw:145,payment_status:'paid',fulfilment:'delivery',order_items:[{id:81,product_id:'LIVE1',quantity:1,unit_price_zmw:100,order_item_addons:[]}]}]}));
+  await page.goto('/index.html?demo=0#/order/ZS-LIVE0001');
+  const box = page.locator('#order-share');
+  await box.getByRole('button',{name:'Get a tracking link'}).click();
+  const link = box.getByLabel('Tracking link');
+  await expect(link).toHaveValue(new RegExp('#/track/' + TRACK_TOKEN + '$'));
+  await expect(box.getByRole('link',{name:/Send on WhatsApp/})).toHaveAttribute('href', new RegExp('^https://wa\\.me/\\?text=.*' + TRACK_TOKEN));
+  await box.getByRole('button',{name:'Stop sharing'}).click();
+  await expect(box.getByRole('status')).toHaveText('Sharing stopped. The old link no longer works.');
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/order_tracking_link').map(c => c.body)).toEqual([{order_ref:'ZS-LIVE0001'},{order_ref:'ZS-LIVE0001',share:false}]);
+  // Anyone holding the link, signed in or not, sees the parcel's progress
+  await page.goto('/index.html?demo=0#/track/' + TRACK_TOKEN);
+  await expect(page.getByRole('heading',{name:'Order ZS-LIVE0001'})).toBeVisible();
+  await expect(page.getByText('Live store')).toBeVisible();
+  await expect(page.locator('.track-events__what').first()).toHaveText('On the way');
+  const tracked = calls.filter(c => c.path === '/rest/v1/rpc/track_parcel').pop();
+  expect(tracked.body).toEqual({token:TRACK_TOKEN});
+  await page.goto('/index.html?demo=0#/track/ffffffffffffffffffffffffffffffff');
+  await expect(page.getByText('This tracking link has expired or was switched off.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a store opens the buyer\'s contact only for confirmed orders, from its order list', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  await page.goto('/index.html?demo=0#/fulfilment');
+  const list = page.locator('#store-orders');
+  await expect(list.locator('[data-store-order="ZS-LIVE0001"]')).toContainText('Live product × 1');
+  await expect(list.locator('[data-store-order="ZS-LIVE0002"]')).toContainText('Contact opens once confirmed');
+  await expect(list.getByText('+260970000001')).toHaveCount(0);
+  await list.getByRole('button',{name:'Show buyer contact for ZS-LIVE0001'}).click();
+  await expect(list.getByRole('link',{name:'+260970000001'})).toHaveAttribute('href','tel:+260970000001');
+  await expect(list.getByText('Kabulonga, Lusaka')).toBeVisible();
+  await expect(page.getByLabel('Order reference')).toHaveValue('ZS-LIVE0001');
+  expect(calls.find(c => c.path === '/rest/v1/rpc/seller_order_contact').body).toEqual({order_ref:'ZS-LIVE0001',store_id:'live-store'});
+  expect(errors).toEqual([]);
 });

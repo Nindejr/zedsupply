@@ -157,7 +157,9 @@ SELECT pg_temp.assert_true((SELECT status = 'pending' FROM products WHERE id = '
 UPDATE products SET status = 'draft' WHERE id = 'RN';
 SELECT pg_temp.assert_true(pg_temp.changed($q$DELETE FROM products WHERE id = 'RN'$q$) = 1, 'a seller can delete an unpublished listing');
 -- Orders that include the store's products, and only its items
-SELECT pg_temp.assert_true((SELECT array_agg(id) = ARRAY[7101::bigint] FROM orders), 'a seller sees orders with their products');
+-- Not the order rows themselves (contact details, receipt email, TPIN): a list without them (040)
+SELECT pg_temp.assert_true(NOT EXISTS (SELECT 1 FROM orders), 'a seller doesn''t read order rows');
+SELECT pg_temp.assert_true((SELECT array_agg(x ->> 'ref') = ARRAY['ZS-RLS001'] FROM jsonb_array_elements(public.seller_orders('rs1')) x), 'a seller lists orders with their products');
 SELECT pg_temp.assert_true((SELECT array_agg(id) = ARRAY[7201::bigint] FROM order_items), 'and only their own items');
 SELECT pg_temp.assert_true((SELECT count(*) = 0 FROM users WHERE id <> app.user_id()), 'a seller can''t list buyers');
 -- Offers: accept or decline, nothing else
@@ -190,7 +192,7 @@ SELECT pg_temp.admin();
 -- The other store sees none of this
 SELECT pg_temp.signed_in('00000000-0000-0000-0000-0000000000a2');
 SELECT pg_temp.assert_true((SELECT count(*) = 0 FROM products WHERE id IN ('RA', 'RP')), 'another store can''t see pending listings');
-SELECT pg_temp.assert_true((SELECT array_agg(id) = ARRAY[7102::bigint] FROM orders), 'another store sees only its own orders');
+SELECT pg_temp.assert_true((SELECT array_agg(x ->> 'ref') = ARRAY['ZS-RLS002'] FROM jsonb_array_elements(public.seller_orders('rs2')) x), 'another store lists only its own orders');
 SELECT pg_temp.assert_true((SELECT count(*) = 0 FROM complaints), 'another store sees no complaints about store one');
 SELECT pg_temp.admin();
 

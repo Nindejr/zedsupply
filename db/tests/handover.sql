@@ -75,7 +75,7 @@ SELECT public.record_shipment('ZS-HAND0001', 'ha', 'dispatched');
 -- A wrong code is counted, not accepted
 SELECT pg_temp.assert_true((SELECT public.record_handover('ZS-HAND0001', 'ha', CASE WHEN code = '000000' THEN '111111' ELSE '000000' END)
   = '{"ok": false, "attempts_left": 4}'::jsonb FROM codes WHERE ref = 'ZS-HAND0001'), 'a wrong code is refused with the tries left');
-SELECT pg_temp.assert_true((SELECT status = 'dispatched' FROM orders WHERE ref = 'ZS-HAND0001'), 'a wrong code records nothing');
+SELECT pg_temp.assert_true((SELECT x ->> 'status' = 'dispatched' FROM jsonb_array_elements(public.seller_orders('ha')) x WHERE x ->> 'ref' = 'ZS-HAND0001'), 'a wrong code records nothing');
 -- The right code, with spaces as people read it out, records the delivery without photo evidence
 SELECT pg_temp.assert_true((SELECT (public.record_handover('ZS-HAND0001', 'ha', (SELECT substr(code, 1, 3) || ' ' || substr(code, 4) FROM codes WHERE ref = 'ZS-HAND0001'), 'Left with the buyer')) ->> 'status' = 'delivered'), 'the right code records delivery');
 SELECT pg_temp.admin();

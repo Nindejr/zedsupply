@@ -83,14 +83,14 @@ SELECT pg_temp.assert_true((SELECT about = 'Original' FROM sellers WHERE id = 't
 -- Dispatch: orders and shipments, not listings or money
 UPDATE orders SET status = 'confirmed' WHERE ref = 'ZS-TEAMTEST1';
 SELECT pg_temp.actor('d4');
-SELECT pg_temp.assert_true(EXISTS (SELECT 1 FROM orders WHERE ref = 'ZS-TEAMTEST1'),'dispatch reads the order');
+SELECT pg_temp.assert_true(EXISTS (SELECT 1 FROM jsonb_array_elements(public.seller_orders('team-store')) x WHERE x ->> 'ref' = 'ZS-TEAMTEST1'),'dispatch lists the order');
 SELECT public.record_shipment('ZS-TEAMTEST1','team-store','packed');
 UPDATE products SET price_zmw = 1 WHERE id = 'TM1';
 SELECT pg_temp.reject($q$SELECT public.seller_sales('team-store')$q$);
 
 -- Finance: orders, sales and payouts, read only
 SELECT pg_temp.actor('d2');
-SELECT pg_temp.assert_true(EXISTS (SELECT 1 FROM orders WHERE ref = 'ZS-TEAMTEST1'),'finance reads the order');
+SELECT pg_temp.assert_true(EXISTS (SELECT 1 FROM jsonb_array_elements(public.seller_orders('team-store')) x WHERE x ->> 'ref' = 'ZS-TEAMTEST1'),'finance lists the order');
 SELECT pg_temp.assert_true(public.seller_sales('team-store') IS NOT NULL,'finance sees sales');
 SELECT pg_temp.reject($q$SELECT public.record_shipment('ZS-TEAMTEST1','team-store','collected')$q$);
 UPDATE products SET price_zmw = 2 WHERE id = 'TM1';

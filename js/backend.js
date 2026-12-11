@@ -77,7 +77,7 @@
         return identity();
       },
       // Public reads work without signing in; everything else needs a verified session
-      rpc: function (name, body) { return request('/rest/v1/rpc/' + name, body, ['catalogue_page', 'catalogue_browse', 'delivery_settings', 'shop_promises', 'seller_trust'].indexOf(name) === -1); },
+      rpc: function (name, body) { return request('/rest/v1/rpc/' + name, body, ['catalogue_page', 'catalogue_browse', 'delivery_settings', 'shop_promises', 'seller_trust', 'track_parcel'].indexOf(name) === -1); },
       fn: function (name, body) { return request('/functions/v1/' + name, body, false); },
       // The AI listing helper: signed in, and given longer, as a draft with photos can take a while
       aiDraft: function (body) { return request('/functions/v1/ai-assist', Object.assign({ task: 'listing_draft' }, body), true, 'POST', 90000); },
