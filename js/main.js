@@ -3342,7 +3342,9 @@
           '<div class="duo"><div class="band"><h2>Seller logins open soon</h2><p>We\'re verifying our first sellers now. Once your application is approved, you\'ll manage your store, products and promotions here.</p>' +
           '<a class="btn btn--primary" href="#/sell">Apply to sell</a></div>' +
           '<div class="band"><h2>Already applied?</h2><p>We\'ll contact you on WhatsApp or email when your store is ready.</p>' + askBtn('Hi Zed Supply, I\'d like an update on my seller application.') + '</div></div>' +
-          '<div class="band duo--gap"><h2>Free stock planner</h2><p>Paste your stock list to see which items tie up your cash, what\'s about to run out and when to reorder. It works in your browser, so your list stays with you.</p><a class="btn btn--secondary" href="#/stock">Open the stock planner</a></div>', 'Seller Centre');
+          '<div class="band duo--gap"><h2>Free stock planner</h2><p>Paste your stock list to see which items tie up your cash, what\'s about to run out and when to reorder. It works in your browser, so your list stays with you.</p><a class="btn btn--secondary" href="#/stock">Open the stock planner</a></div>' +
+          '<div class="band duo--gap"><h2>Seller School</h2><p>Step-by-step lessons for each stage of selling, from your first listing to getting paid.</p><a class="btn btn--secondary" href="#/learn">Start Seller School</a></div>' +
+          '<div class="band duo--gap"><h2>Earnings calculator</h2><p>Compare what one order leaves you when Zed Supply arranges the courier, when you deliver it yourself and when the buyer collects. It works in your browser, so your figures stay with you.</p><a class="btn btn--secondary" href="#/earnings">Open the earnings calculator</a></div>', 'Seller Centre');
         return;
       }
       if (!s) {
@@ -3350,7 +3352,7 @@
           '<div class="duo"><form class="form form--card" id="seller-login"><h2>Seller login</h2><p class="notice">Prototype: choose a sample store to try the Seller Centre. Real seller logins come with full accounts.</p>' +
           '<div class="field"><label for="sl-store">Store</label><select id="sl-store">' + D.sellers.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join('') + '</select></div>' +
           '<button class="btn btn--primary" type="submit">Enter Seller Centre</button></form>' +
-          '<div class="band"><h2>Not selling yet?</h2><p>Apply to open your store on Zed Supply, or try our <a href="#/stock">free stock planner</a>.</p><a class="btn btn--dark" href="#/sell">Register as a seller</a></div></div>', 'Seller Centre');
+          '<div class="band"><h2>Not selling yet?</h2><p>Apply to open your store on Zed Supply, or try our <a href="#/stock">free stock planner</a> and <a href="#/earnings">earnings calculator</a>.</p><a class="btn btn--dark" href="#/sell">Register as a seller</a></div></div>', 'Seller Centre');
         $('#seller-login').addEventListener('submit', function (e) { e.preventDefault(); store.set('seller', { id: $('#sl-store').value }); route(); });
         return;
       }
@@ -3361,7 +3363,7 @@
       var myCouriers = sellerCouriers(s);
       show(crumbs([['Seller Centre']]) +
         '<div class="store-hero" style="--brand-a:' + s.colours[0] + ';--brand-b:' + s.colours[1] + '"><h1>' + esc(s.name) + '</h1><p>Seller Centre' + (s.sample ? ' · sample store' : '') + verifiedHTML(s) + '</p></div>' +
-        '<ul class="tiles tiles--5"><li><a href="#sc-products" data-jump="sc-products"><strong>' + mine.length + ' products</strong><span>Add and edit products</span></a></li><li><a href="#sc-promos" data-jump="sc-promos"><strong>' + live + ' live</strong><span>Promotions running now</span></a></li><li><a href="#sc-new" data-jump="sc-new"><strong>New</strong><span>Create a promotion</span></a></li><li><a href="#/stock"><strong>Stock planner</strong><span>Reorder levels, overstock and forecasts</span></a></li><li><a href="help.html#selling"><strong>Help</strong><span>Selling on Zed Supply</span></a></li></ul>' +
+        '<ul class="tiles tiles--6"><li><a href="#sc-products" data-jump="sc-products"><strong>' + mine.length + ' products</strong><span>Add and edit products</span></a></li><li><a href="#sc-promos" data-jump="sc-promos"><strong>' + live + ' live</strong><span>Promotions running now</span></a></li><li><a href="#sc-new" data-jump="sc-new"><strong>New</strong><span>Create a promotion</span></a></li><li><a href="#/stock"><strong>Stock planner</strong><span>Reorder levels, overstock and forecasts</span></a></li><li><a href="#/earnings"><strong>Earnings calculator</strong><span>Profit per order by delivery method</span></a></li><li><a href="#/learn"><strong>Seller School</strong><span>Lessons from first listing to payout</span></a></li></ul>' +
         '<section class="card sc-products" id="sc-products" aria-labelledby="sc-pr-title"><div class="section-head"><h2 id="sc-pr-title">Your products</h2><a class="btn btn--primary btn--sm" href="#/listing/new">Add a product</a></div>' +
           '<p class="pmeta">Set colours, sizes, stock for each combination, what\'s in the box, add-ons and buyer offers. <a href="#/store/' + s.id + '">View your store</a></p>' +
           (mine.length ? '<ul class="orders">' + mine.map(function (p) {
@@ -3570,6 +3572,81 @@
       sp.src = versioned('js/stock-planner.js');
       sp.onload = sp.onerror = mount;
       document.head.appendChild(sp);
+    },
+
+    /* Seller School (#/learn): step-by-step lessons for each stage of selling, pointing at the
+       tools that do each job. Only features the shop really has; fees and payout timing stay
+       the placeholders the seller agreement uses until they're decided. Ticks stay on this device. */
+    learn: function () {
+      var done = store.get('learn-done', {}) || {};
+      var M = [
+        { id: 'start', title: 'Getting started', steps: [
+          '<a href="#/sell">Apply to sell</a> with your business details. We verify your business before your store opens.',
+          'Read <a href="terms.html#sellers">the seller agreement</a> and <a href="help.html#not-sold">what can\'t be sold</a> before you list anything.',
+          'In your <a href="#/seller">Seller Centre</a>, set your store location so buyers see delivery times and whether they can collect.'] },
+        { id: 'list', title: 'Listing products that sell', steps: [
+          'Use a clear title: brand, product, model and size, the words a buyer would search for.',
+          'Add real photos of the item on a plain background, and describe it fully: what\'s in the box, sizes and condition. Seller Centre flags listings with no photo or a short description.',
+          'Adding many products? Upload them at once as a spreadsheet saved as CSV, from <a href="#/seller">Seller Centre</a>.',
+          'New listings and changes to their wording are checked before buyers see them.'] },
+        { id: 'price', title: 'Pricing for profit', steps: [
+          'Work out what each order leaves you with the <a href="#/earnings">earnings calculator</a>, for each way of delivering, and the lowest price that covers your costs.',
+          'Offer lower prices for bigger quantities so businesses and families buy more at once.',
+          'Run seasonal or store promotions from <a href="#/seller">Seller Centre</a>, with a discount and start and end dates.',
+          'Zed Supply\'s fees: <span class="placeholder">[SELLER FEES OR COMMISSION]</span>.'] },
+        { id: 'stock', title: 'Keeping the right stock', steps: [
+          'Paste your stock list into the <a href="#/stock">stock planner</a> to see what ties up cash, what\'s about to run out and when to reorder.',
+          'Mark items out of stock as soon as they sell out, so buyers aren\'t disappointed.'] },
+        { id: 'deliver', title: 'Packing and delivering', steps: [
+          'Follow the <a href="help.html#shipping-tips">tips for sending parcels</a>, and meet the delivery deadlines shown in Seller Centre.',
+          'Each parcel has a promised day. Late parcels earn the buyer a credit, so send on time.',
+          'Hand the parcel over only once the buyer gives you their handover code, and record it in Store fulfilment. Without a code, add a photo of the delivery.',
+          'You see the buyer\'s name, phone and address from when we confirm the order until 3 days after delivery, and each look is recorded.'] },
+        { id: 'paid', title: 'Getting paid', steps: [
+          'Zed Supply pays you for an order after the buyer receives it and the holding period passes: <span class="placeholder">[HOLD DAYS]</span>.',
+          'If an order is cancelled before it\'s paid out, its payout is cancelled too.'] },
+        { id: 'trust', title: 'Reviews, questions and complaints', steps: [
+          'Answer buyers\' questions quickly: buyers see how quickly you usually reply, with your rating and orders delivered.',
+          'Reviews come from buyers who received the item. Fast, honest service earns better ones.',
+          'If a buyer complains, reply through us and agree a fix under the <a href="help.html#returns">returns policy</a>. See <a href="help.html#complaints">how complaints work</a>.'] }
+      ];
+      var count = M.filter(function (m) { return done[m.id]; }).length;
+      show(crumbs([['Seller Centre', '#/seller'], ['Seller School']]) +
+        '<div class="sp-hero"><span class="eyebrow">For sellers</span><h1>Seller School</h1><p>Step-by-step lessons for each stage of selling on Zed Supply, from your first listing to getting paid. Tick each lesson off as you go.</p></div>' +
+        '<p class="ss-progress" role="status">' + count + ' of ' + M.length + ' lessons done</p>' +
+        '<div class="ss-lessons">' + M.map(function (m, i) {
+          return '<section class="sp-card ss-lesson' + (done[m.id] ? ' is-done' : '') + '" aria-labelledby="ss-' + m.id + '"><h2 id="ss-' + m.id + '">' + (i + 1) + '. ' + m.title + '</h2>' +
+            '<ol class="steps-list">' + m.steps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+            '<div class="check"><input type="checkbox" id="ss-done-' + m.id + '" data-lesson="' + m.id + '"' + (done[m.id] ? ' checked' : '') + '><label for="ss-done-' + m.id + '">I\'ve done this lesson</label></div></section>';
+        }).join('') + '</div>' +
+        '<p class="hint">Your ticks are kept only on this device. Questions? <a href="help.html#selling">Selling on Zed Supply</a> has more, or ask us on WhatsApp.</p>', 'Seller School');
+      document.querySelectorAll('[data-lesson]').forEach(function (c) {
+        c.addEventListener('change', function () {
+          var d = store.get('learn-done', {}) || {};
+          if (c.checked) d[c.dataset.lesson] = true; else delete d[c.dataset.lesson];
+          store.set('learn-done', d);
+          c.closest('.ss-lesson').classList.toggle('is-done', c.checked);
+          document.querySelector('.ss-progress').textContent = Object.keys(d).length + ' of ' + M.length + ' lessons done';
+        });
+      });
+    },
+
+    // Earnings calculator: js/earnings-calculator.js is fetched the first time this opens
+    earnings: function () {
+      show(crumbs([['Seller Centre', '#/seller'], ['Earnings calculator']]) +
+        '<div class="sp-hero"><span class="eyebrow">For sellers</span><h1>Earnings calculator</h1><p>See what one order leaves you when Zed Supply arranges the courier, when you deliver it yourself and when the buyer collects. Your figures stay on this device.</p></div>' +
+        '<div id="ec-root" class="sp" data-clarity-mask="true"><p>Loading the calculator…</p></div>', 'Earnings calculator');
+      var mount = function () {
+        var el = $('#ec-root');
+        if (!el) return;
+        if (!window.ZSEarnings) { el.innerHTML = '<p class="form-status is-error">The calculator couldn\'t load. Check your connection and refresh the page.</p>'; return; }
+        window.ZSEarnings.mount(el, { esc: esc, store: store, toast: toast, rates: function () { return (S.delivery && S.delivery.rates) || []; } });
+      };
+      if (window.ZSEarnings) return mount();
+      var ec = document.createElement('script');
+      ec.src = versioned('js/earnings-calculator.js');
+      ec.onload = ec.onerror = mount;
+      document.head.appendChild(ec);
     },
 
     promotions: function (arg, q) {

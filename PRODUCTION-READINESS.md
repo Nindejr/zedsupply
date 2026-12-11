@@ -60,6 +60,10 @@ Checked against Zambia's Data Protection Act No. 3 of 2021, every table, functio
 
 **Yango review (11 December 2026, migration 040):** sellers no longer read whole order rows; they see the buyer's name, phone and address only from confirmation until 3 days after delivery, and each look is recorded. Buyers see whether cancelling is instant, needs approval or is too late, and can share a tracking link that shows progress only.
 
+**Seller School (11 December 2026):** `#/learn` has seven short lessons (getting started, listing, pricing, stock, delivering, getting paid, reviews and complaints) linking to the tools that do each job. It describes only features the shop has; fees and the payout holding period show the same placeholders as the seller agreement. Ticks stay on the device. Named "Seller School" rather than Amazon's "Seller University".
+
+**Earnings calculator (11 December 2026):** Seller Centre has a free calculator (`#/earnings`, `js/earnings-calculator.js`) comparing profit per order when Zed Supply arranges the courier, when the seller delivers and when the buyer collects, like Amazon's revenue calculator but without a warehouse option. It runs in the browser and keeps figures only if the seller asks. Commission stays a placeholder (`[COMMISSION RATE]`) that sellers can type over. Still to decide: whether a seller who delivers keeps the buyer's delivery fee (the calculator shows it only as a marked "what if").
+
 **Still to consider:** staff with any role can read every account's email and phone. Narrowing this needs the admin pages to read through functions first.
 
 ## Fixed in this review

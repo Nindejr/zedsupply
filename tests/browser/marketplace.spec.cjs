@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-for (const route of ['', '#/departments', '#/search?q=solar', '#/product/L041', '#/cart', '#/account', '#/device', '#/seller', '#/staff', '#/delivery-times', '#/riders', '#/services', 'help.html', 'privacy.html', '404.html', 'shop/', 'shop/departments/solar/', 'shop/departments/enterprise/']) {
+for (const route of ['', '#/departments', '#/search?q=solar', '#/product/L041', '#/cart', '#/account', '#/device', '#/seller', '#/earnings', '#/learn', '#/staff', '#/delivery-times', '#/riders', '#/services', 'help.html', 'privacy.html', '404.html', 'shop/', 'shop/departments/solar/', 'shop/departments/enterprise/']) {
   test('usable layout, working artwork and accessible content: ' + (route || 'home'), async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -686,4 +686,65 @@ test('a listing can be reported; without the connected shop the report goes on W
   expect(text).toContain('(L006). Problem: Misleading or wrong details. Details: The size is wrong');
   await wa.close();
   await expect(report.locator('#report-status')).toHaveText('WhatsApp opened with your report. Press Send there to send it.');
+});
+
+test('the earnings calculator compares the three ways of delivering, keeps nothing unless asked, and shows its working', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('index.html?demo=1&theme=off#/seller');
+  await page.getByRole('link', { name: 'Open the earnings calculator' }).or(page.getByRole('link', { name: /Earnings calculator/ })).first().click();
+  await expect(page.getByRole('heading', { name: 'Earnings calculator', level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Zed Supply commission (%)')).toHaveAttribute('placeholder', '[COMMISSION RATE]');
+  await expect(page.getByText('Enter a selling price to see your earnings.')).toBeVisible();
+  await page.getByLabel('Selling price per item (K)').fill('250');
+  await page.getByLabel('What each item costs you (K)').fill('150');
+  await page.getByLabel('Packaging per order (K)').fill('10');
+  await page.getByLabel('Fuel or fares per delivery (K)').fill('40');
+  const cols = page.locator('.ec-col');
+  await expect(cols).toHaveCount(3);
+  await expect(page.getByText('commission isn\'t decided yet', { exact: false })).toBeVisible();
+  // K250 − K150 − K10: collection and the Zed Supply courier tie at K90, delivering yourself costs K40 more
+  await expect(cols.nth(0).locator('.ec-profit strong')).toHaveText('K90.00');
+  await expect(cols.nth(1).locator('.ec-profit strong')).toHaveText('K50.00');
+  await expect(cols.nth(2).locator('.ec-profit strong')).toHaveText('K90.00');
+  await expect(page.locator('.ec-col.is-best')).toHaveCount(0);
+  await page.getByLabel('Your cost per collection (K)').fill('5');
+  await expect(page.locator('.ec-col.is-best h3')).toContainText('Zed Supply arranges the courier');
+  // A commission comes off every column; the working shows it
+  await page.getByLabel('Zed Supply commission (%)').fill('10');
+  await expect(cols.nth(0).locator('.ec-profit strong')).toHaveText('K65.00');
+  await cols.nth(0).getByText('Show working').click();
+  await expect(cols.nth(0).getByText('10% of sales (not confirmed)')).toBeVisible();
+  // Keeping the buyer's fee is a what-if; in demo mode the fee comes from the sample rate card
+  await page.getByLabel(/Show it as if I keep the buyer's delivery fee/).check();
+  await expect(page.getByLabel("Buyer's delivery fee (K)")).not.toHaveValue('');
+  await expect(page.getByLabel("Buyer's delivery fee (K)")).toHaveJSProperty('readOnly', true);
+  // Nothing is kept on the device unless asked
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => /earnings/.test(k)))).toEqual([]);
+  await page.getByLabel('Keep these figures on this device').check();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => /earnings/.test(k)))).toEqual(['zs-earnings']);
+  await page.reload();
+  await expect(page.getByLabel('Selling price per item (K)')).toHaveValue('250');
+  await page.getByLabel('Keep these figures on this device').uncheck();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => /earnings/.test(k)))).toEqual([]);
+  await page.evaluate(require('node:fs').readFileSync(axe, 'utf8'));
+  const results = await page.evaluate(async () => (await axe.run('#ec-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(v => v.id));
+  expect(results).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('Seller School walks through each stage of selling and remembers ticked lessons on this device only', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('index.html?demo=1&theme=off#/learn');
+  await expect(page.getByRole('heading', { name: 'Seller School', level: 1 })).toBeVisible();
+  await expect(page.locator('.ss-lesson')).toHaveCount(7);
+  await expect(page.locator('.ss-progress')).toHaveText('0 of 7 lessons done');
+  // Lessons point at the real tools, and undecided fees stay marked as placeholders
+  await expect(page.locator('#ss-price').locator('..').getByRole('link', { name: 'earnings calculator' })).toHaveAttribute('href', '#/earnings');
+  await expect(page.locator('.ss-lesson .placeholder')).toHaveText(['[SELLER FEES OR COMMISSION]', '[HOLD DAYS]']);
+  await page.getByRole('checkbox').first().check();
+  await expect(page.locator('.ss-progress')).toHaveText('1 of 7 lessons done');
+  await page.reload();
+  await expect(page.locator('.ss-progress')).toHaveText('1 of 7 lessons done');
+  await expect(page.locator('.ss-lesson.is-done')).toHaveCount(1);
+  expect(errors).toEqual([]);
 });

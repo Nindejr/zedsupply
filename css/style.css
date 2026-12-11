@@ -2053,3 +2053,31 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .report-listing summary { cursor: pointer; font-weight: 600; color: var(--color-muted); min-height: 44px; display: flex; align-items: center; }
 .report-listing[open] summary { color: var(--color-heading); }
 .report-listing .form { margin-top: 0.4rem; }
+
+/* Seller Centre: six tiles (earnings calculator added beside the stock planner) */
+@media (min-width: 768px) { .tiles--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .tiles--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Earnings calculator (#/earnings): three ways to deliver, side by side */
+.ec-grid { display: grid; gap: 1rem; margin-top: 0.75rem; }
+@media (min-width: 900px) { .ec-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ec-col { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.15)), var(--color-surface); box-shadow: var(--shadow); }
+.ec-col h3 { margin: 0; font-size: 1.02rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.ec-col.is-best { border-color: #E2A93A; box-shadow: inset 0 0 0 1px #E2A93A, 0 6px 14px rgb(184 134 11 / 0.22); }
+.ec-profit { margin: 0; display: flex; flex-direction: column; }
+.ec-profit span { font-size: 0.85rem; color: var(--color-muted); }
+.ec-profit strong { font-size: 1.5rem; color: var(--color-heading); font-variant-numeric: tabular-nums; }
+.ec-profit strong.is-loss { color: #B42318; }
+@media (prefers-color-scheme: dark) {
+  .ec-col { background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01)), var(--color-surface); }
+  .ec-profit strong.is-loss { color: #FF8A80; }
+}
+
+/* Seller School (#/learn): lessons ticked off on this device */
+.ss-lessons { display: grid; gap: 1rem; }
+@media (min-width: 900px) { .ss-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ss-lesson h2 { margin-top: 0; }
+.ss-lesson ol { padding-left: 1.25rem; display: grid; gap: 0.45rem; }
+.ss-lesson.is-done { border-color: #E2A93A; box-shadow: inset 0 0 0 1px #E2A93A, 0 6px 14px rgb(184 134 11 / 0.18); }
+.ss-progress { font-weight: 600; color: var(--color-heading); }
