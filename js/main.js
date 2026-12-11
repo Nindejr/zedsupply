@@ -222,9 +222,12 @@
      one that would start before the previous one ends waits until it has ended.
      ?theme=<id> previews a period on any date (?theme=zambia is Independence);
      ?theme=off hides them. */
-  var FEST = S.festive || { enabled: true, independenceYear: 1964, periods: [{ id: 'independence', start: '10-01', end: '10-31' }] };
+  var FEST = S.festive || { enabled: true, independenceYear: 1964, periods: [{ id: 'independence', start: '10-01', end: '10-31', day: '10-24' }] };
   var DAY = 86400000;
-  var today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var zambiaDate = Object.fromEntries(new Intl.DateTimeFormat('en', { timeZone: 'Africa/Lusaka', year: 'numeric', month: 'numeric', day: 'numeric' })
+    .formatToParts(now).map(function (part) { return [part.type, Number(part.value)]; }));
+  var today0 = dayOf(zambiaDate.year, zambiaDate.month - 1, zambiaDate.day);
+  var festiveDate = zambiaDate.year + '-' + pad(zambiaDate.month) + '-' + pad(zambiaDate.day);
   function dayOf(y, m, d) { return new Date(y, m, d); }
   function shift(d, n) { return dayOf(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function fromMonthDay(y, s) { var p = String(s).split('-'); return dayOf(y, Number(p[0]) - 1, Number(p[1])); }
@@ -241,8 +244,10 @@
     if (p.rule === 'blackfriday') { var bf = shift(nthWeekday(y, 10, 4, 4), 1); return { start: shift(bf, -4), end: shift(bf, 3), key: bf }; }  // Monday to Cyber Monday
     if (p.rule === 'farmers') { var fd = nthWeekday(y, 7, 1, 1); return { start: shift(fd, -7), end: fd, key: fd }; }                       // the week before Farmers' Day
     var start = fromMonthDay(y, p.start), end = fromMonthDay(y, p.end);
-    if (end < start) end = fromMonthDay(y + 1, p.end);   // runs into the new year (Christmas to New Year's Day)
-    return { start: start, end: end, key: p.day ? fromMonthDay(y, p.day) : null };
+    if (end < start) end = fromMonthDay(y + 1, p.end);
+    var key = p.day ? fromMonthDay(y, p.day) : null;
+    if (key && key < start && end.getFullYear() > y) key = fromMonthDay(y + 1, p.day);
+    return { start: start, end: end, key: key };
   }
   function festiveCalendar(y) {
     var list = [];
@@ -258,20 +263,25 @@
     });
     return out;
   }
-  var themeParam = (location.search.match(/[?&]theme=([a-z]+)\b/) || [])[1];
+  var themeParam = new URLSearchParams(location.search).get('theme');
   if (themeParam === 'zambia') themeParam = 'independence';
   var fest = null;
   if (themeParam && themeParam !== 'off') {
-    festiveCalendar(now.getFullYear()).forEach(function (w) { if (w.id === themeParam && (!fest || w.start.getFullYear() === now.getFullYear())) fest = w; });
+    var previews = festiveCalendar(zambiaDate.year).filter(function (w) { return w.id === themeParam; });
+    fest = previews.find(function (w) { return w.start <= today0 && today0 <= w.end; }) || previews[previews.length - 1] || null;
   } else if (!themeParam && FEST.enabled !== false) {
-    festiveCalendar(now.getFullYear()).forEach(function (w) { if (w.start <= today0 && today0 <= w.end) fest = w; });
+    festiveCalendar(zambiaDate.year).forEach(function (w) { if (w.start <= today0 && today0 <= w.end) fest = w; });
   }
   var zambia = !!fest && fest.id === 'independence';
   root.classList.toggle('theme-zambia', zambia);
 
   function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function longDate(d) { return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + d.getDate() + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()]; }
-  function festiveDeals(id) { return allPromos().some(function (pr) { return pr.season === id && promoStatus(pr) === 'live'; }); }
+  function liveCampaign(pr) {
+    return (DEMO || (!pr.sample && !pr.demo)) && typeof pr.starts === 'string' && typeof pr.ends === 'string'
+      && promoStatus(pr) === 'live' && promoHere(pr);
+  }
+  function festiveDeals(id) { return allPromos().some(function (pr) { return pr.season === id && liveCampaign(pr); }); }
   // Bar wording for each period. lead is bold; days counts down to the period's key day.
   function festiveCopy(w) {
     var days = w.key ? Math.round((w.key - today0) / DAY) : null;
@@ -283,10 +293,14 @@
       return { lead: 'Celebrating ' + yrs + ' years of independence', line: 'Thank you for shopping Zambian this Independence month.' };
     }
     if (w.id === 'christmas') {
-      var next = w.key.getFullYear() + 1;
       if (days > 0) return { lead: count(days, 'Christmas'), line: 'Gifts, treats and festive essentials from Zambian sellers.' };
       if (days === 0) return { lead: 'Merry Christmas from Zed Supply!', line: 'Thank you for shopping with Zambian sellers this year.' };
-      return { lead: today0.getMonth() === 0 ? 'Happy New Year!' : 'Happy holidays from Zed Supply', line: 'Wishing you a happy and prosperous ' + next + '.' };
+      return { lead: 'Happy holidays from Zed Supply', line: 'Gifts, treats and festive essentials from Zambian sellers.' };
+    }
+    if (w.id === 'newyear') {
+      return days > 0
+        ? { lead: count(days, 'New Year'), line: 'Get ready to welcome ' + w.key.getFullYear() + ' with Zambian sellers.' }
+        : { lead: 'Happy New Year!', line: 'Wishing you a prosperous ' + w.key.getFullYear() + ' from Zed Supply.' };
     }
     if (w.id === 'easter') {
       if (days > 0) return { lead: 'Easter weekend: ' + longDate(w.key) + ' to ' + longDate(w.end), line: 'Get ready for family get-togethers with Zambian sellers.' };
@@ -299,30 +313,55 @@
     if (w.id === 'farmers') return { lead: days > 0 ? 'Farmers\' Day is ' + longDate(w.key) : 'Happy Farmers\' Day', line: 'Celebrating Zambia\'s farmers: seed, tools and farm equipment from local suppliers.' };
     if (w.id === 'blackfriday') return { lead: days > 0 ? 'Black Friday is ' + longDate(w.key) : days === 0 ? 'It\'s Black Friday' : 'Black Friday weekend', line: 'Look out for seller deals all week, through to Cyber Monday.' };
     if (w.id === 'school') return { lead: 'Back to school', line: 'Stationery, bags and school essentials for the new term.' };
-    return { lead: season(w.id).name, line: '' };
+    var name = season(w.id).name;
+    return { lead: name && days > 0 ? count(days, name) : name, line: '' };
   }
   // Where the bar and banner link: the period's promotions when sellers run any, otherwise a fitting page
   var FEST_LINKS = {
     independence: ['Independence', '#/departments', 'Shop local'], christmas: ['Christmas', '#/departments', 'Shop gifts'],
     easter: ['Easter', '#/departments', 'Shop now'], valentines: ['Valentine\'s', '#/departments', 'Find a gift'],
     farmers: ['Farmers\' Day', '#/dept/agri', 'Shop farming'], blackfriday: ['Black Friday', '#/deals', 'Today\'s deals'],
+    newyear: ['New Year', '#/departments', 'Shop local'],
     school: ['Back-to-school', '#/dept/office', 'Shop school supplies']
   };
   function festiveLink(id) {
     var l = FEST_LINKS[id] || [season(id).name, '#/departments', 'Shop now'];
     return festiveDeals(id) ? { href: '#/promotions?season=' + id, text: l[0] + ' deals' } : { href: l[1], text: l[2] };
   }
-  if (fest) {
-    var fc = festiveCopy(fest), fl = festiveLink(fest.id), fs = season(fest.id), bar = document.createElement('div');
-    bar.className = 'fest-bar fest-bar--' + fest.id;
-    bar.setAttribute('role', 'note');
-    bar.style.setProperty('--fest-a', fs.colours[0]);
-    bar.style.setProperty('--fest-b', fs.colours[1]);
-    bar.innerHTML = '<div class="container fest-bar__inner">' +
-      (zambia ? '<img class="fest-bar__flag" src="assets/brand/zambia-flag.svg" alt="Flag of Zambia" width="28" height="19">' : '<span class="fest-bar__mark" aria-hidden="true"></span>') +
-      '<p><strong>' + esc(fc.lead) + '</strong> ' + esc(fc.line) + '</p><a href="' + R + fl.href.slice(2) + '">' + esc(fl.text) + '</a></div>';
+  var campaignNotice;
+  function renderCampaignNotice() {
+    var promotion = !fest && !themeParam && FEST.enabled !== false && allPromos().filter(liveCampaign).sort(function (a, b) {
+      return a.ends.localeCompare(b.ends) || String(a.id).localeCompare(String(b.id));
+    })[0];
+    var id = fest ? fest.id : promotion && (promotion.season || 'own');
+    var copy = fest ? festiveCopy(fest) : promotion && {
+      lead: promotion.title,
+      line: (promotion.sample ? 'Sample promotion. ' : promotion.demo ? 'Demo promotion. ' : '') +
+        promotion.discount + '% off until ' + niceDate(promotion.ends) + '.'
+    };
     var skipLink = $('.skip-link');
-    if (skipLink) skipLink.parentNode.insertBefore(bar, skipLink.nextSibling);
+    if (!skipLink || !copy || !copy.lead) {
+      if (campaignNotice) { campaignNotice.remove(); campaignNotice = null; }
+      return;
+    }
+    var link = fest ? festiveLink(id) : { href: '#/promo/' + encodeURIComponent(promotion.id), text: 'View promotion' };
+    var theme = season(id);
+    var artwork = root.classList.contains('data-saver') ? '' : theme.noticeArt || season('own').noticeArt;
+    var key = JSON.stringify([id, copy, link, artwork]);
+    if (campaignNotice && campaignNotice.dataset.campaign === key) return;
+    if (!campaignNotice) {
+      campaignNotice = document.createElement('aside');
+      campaignNotice.setAttribute('aria-label', 'Store announcement');
+      skipLink.after(campaignNotice);
+    }
+    campaignNotice.dataset.campaign = key;
+    campaignNotice.className = 'fest-bar fest-bar--' + id;
+    campaignNotice.style.setProperty('--fest-a', theme.colours[0]);
+    campaignNotice.style.setProperty('--fest-b', theme.colours[1]);
+    campaignNotice.innerHTML = '<div class="container fest-bar__inner">' +
+      (artwork ? '<img class="fest-bar__art" src="' + esc(artwork) + '" alt="" width="32" height="32" decoding="async">' : '') +
+      '<p><strong>' + esc(copy.lead) + '</strong>' + (copy.line ? ' <span>' + esc(copy.line) + '</span>' : '') + '</p>' +
+      '<a href="' + esc(R + link.href.slice(2)) + '">' + esc(link.text) + '</a></div>';
   }
 
   /* ---------- Products, prices and promotions ----------
@@ -345,7 +384,7 @@
   function product(id) { return byId(D.products, id); }
 
   function allPromos() { return D.promotions.concat(store.get('promos', [])); }
-  function promoStatus(pr) { return today < pr.starts ? 'upcoming' : (today > pr.ends ? 'ended' : 'live'); }
+  function promoStatus(pr) { return festiveDate < pr.starts ? 'upcoming' : (festiveDate > pr.ends ? 'ended' : 'live'); }
   // A promotion limited to some provinces (areas) applies only when the buyer's location is in one
   function promoHere(pr) { return !(pr.areas && pr.areas.length) || (!!loc && pr.areas.indexOf(provinceOf(loc)) !== -1); }
   function promoAreasText(pr) { return pr.areas && pr.areas.length ? 'Only in ' + pr.areas.map(provinceName).filter(Boolean).join(', ') : ''; }
@@ -722,6 +761,7 @@
       : '<span class="pstock pstock--low">Not set yet. Add it so we can confirm delivery to your area.</span>';
   }
   function refreshLoc() {
+    renderCampaignNotice();
     $$('[data-location-label]').forEach(function (el) { el.textContent = loc ? (loc.mode === 'collection' ? 'Collect near: ' : 'Deliver to: ') + locShort() : 'Deliver to: set location'; });
     // Header pin: "Deliver to / Kitwe" or "Collect near / Kitwe"
     $$('[data-loc-pin]').forEach(function (el) { el.textContent = loc ? loc.town : 'Set location'; });
@@ -1094,6 +1134,7 @@
       root.classList.toggle('data-saver', cb.checked);
       tellWorker(cb.checked);
       saverArt(document);
+      renderCampaignNotice();
       document.dispatchEvent(new Event('zs:datasaver'));
       toast(cb.checked ? 'Data saver on: photos and banner images hidden' : 'Data saver off');
     });
@@ -1850,7 +1891,7 @@
       var defText = cc.line + (deals ? ' Shop seller celebration deals.' : ' Shop local and support Zambian sellers.');
       list.unshift.apply(list, arts.map(function (a, i) {
         return { id: 'festive-' + i, zambia: zambia, label: season(fest.id).name + ' ' + (fest.key || fest.start).getFullYear(), title: a.title || cc.lead,
-          text: a.text || defText, cta: deals ? 'Shop ' + fl.text : fl.text, link: fl.href, colours: season(fest.id).colours,
+          text: a.text || defText, cta: fl.text, link: fl.href, colours: season(fest.id).colours,
           photo: true, curated: !!a.image, image: a.image || '', imageMobile: a.imageMobile || '', caption: a.caption || '', captionUrl: a.captionUrl || '', art: seasonalArt(fest.id) };
       }));
     }
@@ -1862,7 +1903,7 @@
     if (id === 'independence') return '<img src="assets/brand/zambia-flag.svg" alt="" width="220" height="147">';
     // Three departments that suit each season. Every department has 3D artwork (art3d);
     // one without it would show its flat line icon instead.
-    var sets = { christmas: ['toys', 'home', 'games'], valentines: ['womens', 'beauty', 'home'], easter: ['home', 'essentials', 'toys'], farmers: ['agri', 'hardware', 'solar'], blackfriday: ['computers', 'tv', 'tech'], school: ['office', 'luggage', 'computers'] };
+    var sets = { newyear: ['home', 'arts', 'essentials'], christmas: ['toys', 'home', 'games'], valentines: ['womens', 'beauty', 'home'], easter: ['home', 'essentials', 'toys'], farmers: ['agri', 'hardware', 'solar'], blackfriday: ['computers', 'tv', 'tech'], school: ['office', 'luggage', 'computers'] };
     return '<span class="season-art">' + (sets[id] || ['essentials', 'home', 'tech']).map(function (category) {
       var d = dept(category), art = d.art3d;
       var path = !root.classList.contains('data-saver') && art ? 'assets/categories-3d/' + (typeof art === 'string' ? art : category) + '.webp' : 'assets/icons/' + category + '.svg';
@@ -3622,7 +3663,7 @@
       ];
       var count = M.filter(function (m) { return done[m.id]; }).length;
       show(crumbs([['Seller Centre', '#/seller'], ['Seller School']]) +
-        '<div class="sp-hero"><span class="eyebrow">For sellers</span><h1>Seller School</h1><p>Step-by-step lessons for each stage of selling on Zed Supply, from your first listing to getting paid. Tick each lesson off as you go.</p></div>' +
+        '<div class="sp-hero sp-hero--illustrated"><div><span class="eyebrow">For sellers</span><h1>Seller School</h1><p>Step-by-step lessons for each stage of selling on Zed Supply, from your first listing to getting paid. Tick each lesson off as you go.</p></div>' + sellerToolArtwork('office') + '</div>' +
         '<p class="ss-progress" role="status">' + count + ' of ' + M.length + ' lessons done</p>' +
         '<div class="ss-lessons">' + M.map(function (m, i) {
           return '<section class="sp-card ss-lesson' + (done[m.id] ? ' is-done' : '') + '" aria-labelledby="ss-' + m.id + '"><h2 id="ss-' + m.id + '">' + (i + 1) + '. ' + m.title + '</h2>' +
@@ -3644,7 +3685,7 @@
     // Earnings calculator: js/earnings-calculator.js is fetched the first time this opens
     earnings: function () {
       show(crumbs([['Seller Centre', '#/seller'], ['Earnings calculator']]) +
-        '<div class="sp-hero"><span class="eyebrow">For sellers</span><h1>Earnings calculator</h1><p>See what one order leaves you when Zed Supply arranges the courier, when you deliver it yourself and when the buyer collects. Your figures stay on this device.</p></div>' +
+        '<div class="sp-hero sp-hero--illustrated"><div><span class="eyebrow">For sellers</span><h1>Earnings calculator</h1><p>See what one order leaves you when Zed Supply arranges the courier, when you deliver it yourself and when the buyer collects. Your figures stay on this device.</p></div>' + sellerToolArtwork('benefit-kwacha') + '</div>' +
         '<div id="ec-root" class="sp" data-clarity-mask="true"><p>Loading the calculator…</p></div>', 'Earnings calculator');
       var mount = function () {
         var el = $('#ec-root');
@@ -3751,6 +3792,10 @@
         }
       }
     };
+  }
+
+  function sellerToolArtwork(name) {
+    return root.classList.contains('data-saver') ? '' : '<img class="sp-hero__art" src="assets/categories-3d/' + name + '.webp" alt="" width="136" height="136" decoding="async">';
   }
 
   function route() {

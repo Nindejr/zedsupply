@@ -963,8 +963,8 @@ html:not(.data-saver) .pmedia:has(> img:not(.is-broken)) > .pmedia__emoji { visi
 .badge { background: var(--gold-gloss); color: #3A2600; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6); }
 .ads__dot[aria-current="true"]::before { background: var(--gold-gloss); }
 
-/* ---------- Festive bar (dates set in js/catalogue.js, settings.festive) ----------
-   Quiet on purpose: the header's navy with a soft glass sheen, gold wording and a
+/* ---------- Festive and campaign notice (dates in js/catalogue.js, settings.festive) ----------
+   Quiet on purpose: the header's navy with a soft glass sheen, gold wording, small 3D artwork and a
    thin line in the period's colours (the flag stripe for Independence). */
 .fest-bar {
   position: relative; color: #E0E9F7; font-size: 0.92rem;
@@ -973,13 +973,14 @@ html:not(.data-saver) .pmedia:has(> img:not(.is-broken)) > .pmedia__emoji { visi
 }
 .fest-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--fest-a, #0A2A66), var(--fest-b, #0057AE) 55%, #F5C542); opacity: 0.9; }
 .fest-bar--independence::after { background: var(--zm-stripe); }
-.fest-bar__inner { display: flex; align-items: center; gap: 0.6rem; min-height: 36px; padding-block: 0.35rem 0.45rem; }
-.fest-bar__flag { width: 28px; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); flex-shrink: 0; }
-.fest-bar__mark { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--gold-gloss); box-shadow: 0 0 0 2px var(--fest-b, #0057AE); }
-.fest-bar p { margin: 0; max-width: none; flex: 1; }
+.fest-bar__inner { display: flex; align-items: center; gap: 0.6rem; min-height: 36px; padding-block: 0.3rem 0.4rem; }
+.fest-bar__art { width: 32px; height: 32px; object-fit: contain; border-radius: 6px; flex-shrink: 0; }
+.fest-bar p { margin: 0; max-width: none; flex: 1; min-width: 0; }
 .fest-bar strong { color: #FFE08A; font-family: var(--font-heading); }
-.fest-bar a { color: #FFFFFF; font-weight: 700; white-space: nowrap; }
-@media (max-width: 599.98px) { .fest-bar a { display: none; } }
+.fest-bar a { display: inline-flex; align-items: center; min-height: 24px; color: #FFFFFF; font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 0.17em; }
+.fest-bar a:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+/* Phones: the heading and the link only, so the notice stays one line */
+@media (max-width: 599.98px) { .fest-bar__art { width: 28px; height: 28px; } .fest-bar p span { display: none; } }
 @media (prefers-color-scheme: dark) { .fest-bar { background: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 60%), #050D22; } }
 
 .theme-zambia .site-header::after { height: 5px; box-shadow: 0 1px 0 rgb(245 197 66 / 0.8); }
@@ -1150,6 +1151,9 @@ input, select, textarea { border-color: #737F96; }
 .sp-hero h1::after { content: ""; display: block; width: 52px; height: 4px; margin-top: 0.45rem; border-radius: 4px; background: var(--gold-gloss); }
 .sp-hero p { color: #E0E9F7; margin: 0; }
 .sp-hero .eyebrow { color: #8FD9FF; }
+.sp-hero--illustrated { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; }
+.sp-hero__art { width: clamp(64px, 14vw, 136px); height: auto; filter: drop-shadow(0 8px 14px rgb(5 13 34 / 0.45)); }
+.data-saver .sp-hero--illustrated { grid-template-columns: minmax(0, 1fr); }
 
 .sp { position: relative; isolation: isolate; display: grid; gap: 1rem; }
 .sp::before {

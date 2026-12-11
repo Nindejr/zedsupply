@@ -756,3 +756,51 @@ test('Seller School walks through each stage of selling and remembers ticked les
   await expect(page.locator('.ss-lesson.is-done')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('campaign notices swap artwork at Zambia midnight and keep the shopping link visible', async ({ page }) => {
+  const notice = page.getByRole('complementary', { name: 'Store announcement' });
+  const image = notice.locator('img');
+  await page.clock.setFixedTime(new Date('2026-12-11T22:01:00Z'));
+  await page.goto('/index.html?demo=0');
+  await expect(notice.getByText('13 days to Christmas')).toBeVisible();
+  await expect(image).toHaveAttribute('src', /notices\/christmas\.webp$/);
+  await expect(notice.getByRole('link', { name: 'Shop gifts' })).toBeVisible();
+  await expect(page.locator('#ads-slides .ad:not([hidden])')).toContainText('13 days to Christmas');
+  expect(await accessibilityViolations(page, '.fest-bar')).toEqual([]);
+
+  await page.clock.setFixedTime(new Date('2026-12-25T22:00:00Z'));
+  await page.reload();
+  await expect(notice.getByText('6 days to New Year')).toBeVisible();
+  await expect(image).toHaveAttribute('src', /notices\/newyear\.webp$/);
+
+  await page.clock.setFixedTime(new Date('2026-12-31T22:00:00Z'));
+  await page.reload();
+  await expect(notice.getByText('Happy New Year!')).toBeVisible();
+
+  await page.clock.setFixedTime(new Date('2027-01-01T22:00:00Z'));
+  await page.reload();
+  await expect(notice.getByText('Back to school')).toBeVisible();
+  await expect(image).toHaveAttribute('src', /notices\/school\.webp$/);
+
+  await page.goto('/help.html?theme=easter');
+  await expect(image).toHaveAttribute('src', /notices\/easter\.webp$/);
+  await expect(notice.getByRole('link')).toHaveAttribute('href', 'index.html#/departments');
+  await page.goto('/index.html?theme=off');
+  await expect(notice).toHaveCount(0);
+});
+
+test('an eligible seller promotion gets a notice between seasonal campaigns in Data saver mode', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-06-12T10:00:00Z'));
+  await page.addInitScript(() => {
+    localStorage.setItem('zs-datasaver', 'true');
+    localStorage.setItem('zs-promos', JSON.stringify([
+      { id: 'REGION', title: 'Regional offer', season: 'own', starts: '2026-06-01', ends: '2026-06-13', discount: 20, areas: ['copperbelt'], products: [] },
+      { id: 'SUMMER', title: 'June office offers', season: 'own', starts: '2026-06-01', ends: '2026-06-16', discount: 15, products: [] }
+    ]));
+  });
+  await page.goto('/index.html?demo=0');
+  const notice = page.getByRole('complementary', { name: 'Store announcement' });
+  await expect(notice.getByText('June office offers')).toBeVisible();
+  await expect(notice.getByRole('link', { name: 'View promotion' })).toHaveAttribute('href', '#/promo/SUMMER');
+  await expect(notice.locator('img')).toHaveCount(0);
+});

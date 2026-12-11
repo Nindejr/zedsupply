@@ -50,3 +50,15 @@ test('all public sample artwork exports carry the reviewed pixel branding', () =
     assert.notEqual(asset.sourceSha256,asset.sha256,path);
   }
 });
+
+test('campaign notice artwork is sized for the header and the stocking retains transparency', async () => {
+  const { seasons } = sandbox.window.ZS_CATALOGUE;
+  for (const season of seasons) {
+    const image = sharp(season.noticeArt), meta = await image.metadata();
+    assert.equal(meta.format, 'webp', season.id);
+    assert.equal(meta.width, 160, season.id);
+    assert.equal(meta.height, 160, season.id);
+    assert(fs.statSync(season.noticeArt).size < 12000, season.id);
+    if (season.id === 'christmas') assert.equal((await image.stats()).channels[3].min, 0);
+  }
+});

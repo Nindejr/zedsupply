@@ -1013,6 +1013,96 @@
       "sha256": "e232545af547f9c0e74535df1402fe0d6fb04870871b62653e009b2dd16a0a4b"
     },
     {
+      "path": "assets/banners/notices/blackfriday.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 6130,
+      "sourceSha256": "0da3636cb66b33e3564d5e9ed3edccdea338f2e2187033df833618de9f114bf3",
+      "sha256": "24bea05b9304bb72b6859646881a6465fa048114b043151217064f9454c35971"
+    },
+    {
+      "path": "assets/banners/notices/christmas.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 6364,
+      "sourceSha256": "71530dae8f812e6fb2ef3c36644845d0c3e3f847d125e9b8f883d7dbd1bc9834",
+      "sha256": "4302a65507e3042d6d82a57308b63971492def4d1b7de116ac599d620325f073"
+    },
+    {
+      "path": "assets/banners/notices/easter.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 8168,
+      "sourceSha256": "a47a345b428952ec98fe6e5cea86525229acfa43fe159422b010c875267b575f",
+      "sha256": "b9ce56c0656ab5d3caee0fc6f30874401e8095910252328a087a818f0f64be6a"
+    },
+    {
+      "path": "assets/banners/notices/farmers.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 8030,
+      "sourceSha256": "af9ab68010047d245434dffb418bf93833eddecf41907007ceb13dd3c5a675bf",
+      "sha256": "db41b59c6a1a0bb315aab4b601c8719b17bdd1688f01b165ad11f570bee53852"
+    },
+    {
+      "path": "assets/banners/notices/independence.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 6912,
+      "sourceSha256": "b785b37ebbdba57c73d9aadad4b9b416bf022a3d4eed0b6d15ce4ed965e2b52b",
+      "sha256": "296849b52362fa19fdbc4ca68d8ba9bab410c1aa253c815ff4acdc5bd802a23f"
+    },
+    {
+      "path": "assets/banners/notices/newyear.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 4534,
+      "sourceSha256": "193b64722ef95d297194688c5dba00cf412d89a0ab75d0c8441b228f7c13db65",
+      "sha256": "774de8b9e5b3426ce89fca367ec74a4e0314fb1c4f62b91ec7e76c145995fa9e"
+    },
+    {
+      "path": "assets/banners/notices/own.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 6168,
+      "sourceSha256": "ac16fe3faceaddecd0f544f30a5abe16d66edaf8a1df3acde79231d7eed3ae6d",
+      "sha256": "dfbb9772de9def15ef0d2a996d1480c3f24b34cbf54b86f9de64e77b6a56cd0e"
+    },
+    {
+      "path": "assets/banners/notices/school.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 5888,
+      "sourceSha256": "20cfba5c552840646636d703acbdb05c8a95fd351014132e9677a55056bf5922",
+      "sha256": "fcbc8f4a29ad595ff4d5160fcd8e6f9fed5e5b60cf1b2f001536c17aa26d6eca"
+    },
+    {
+      "path": "assets/banners/notices/valentines.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 160,
+      "height": 160,
+      "bytes": 5854,
+      "sourceSha256": "5c80f09e21b3bbe2fb980b073019eede3d0dc6b010f8319d653f34ff1142ef0e",
+      "sha256": "4903de3f28a09e2390769ac02877b5d9493044a9ce947eb947116c832d5a1a92"
+    },
+    {
       "path": "assets/banners/seasons/blackfriday-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
       "method": "pixel-composite-v1",

@@ -9,7 +9,13 @@ const root = path.resolve(__dirname, '..');
 const backupRoot = path.join(root, 'Business', 'brand-assets', 'artwork-originals');
 const manifestPath = path.join(root, 'assets', 'branding-manifest.json');
 
-function overlay(width, height, department) {
+function overlay(width, height, department, notice, transparent) {
+  if (notice) {
+    const x = transparent ? width * .56 : width * .94;
+    const y = transparent ? height * .25 : height * .94;
+    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="${x}" y="${y}" text-anchor="end" font-family="Arial, sans-serif" font-size="${width * .13}" font-weight="700" fill="${transparent ? '#0A2A66' : '#fff'}" stroke="${transparent ? '#fff' : '#0A2A66'}" stroke-width="1" paint-order="stroke">ZS</text></svg>`);
+  }
+
   const font = department ? Math.max(12, Math.round(width / 13)) : Math.max(16, Math.round(Math.min(width, height) / 22));
   const stepX = department ? width * 0.55 : Math.max(180, width / 3);
   const stepY = department ? height * 0.4 : Math.max(110, height / 3);
@@ -47,7 +53,7 @@ async function main() {
       if (!fs.existsSync(original)) { fs.mkdirSync(path.dirname(original), { recursive: true }); fs.copyFileSync(target, original); }
       else if (old && old.sha256 !== hash) throw new Error('Artwork changed since branding: review before replacing ' + relative);
       const source = fs.readFileSync(original), meta = await sharp(source).metadata();
-      let mark = await sharp(overlay(meta.width, meta.height, dir.includes('categories'))).png().toBuffer();
+      let mark = await sharp(overlay(meta.width, meta.height, dir.includes('categories'), relative.startsWith('assets/banners/notices/'), meta.hasAlpha)).png().toBuffer();
       // Mask text to the original silhouette; no text or square is added to transparent space.
       if (meta.hasAlpha) mark = await sharp(mark).composite([{ input: source, blend: 'dest-in' }]).png().toBuffer();
       let output;

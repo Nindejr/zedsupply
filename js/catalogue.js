@@ -254,7 +254,8 @@ window.ZS_CATALOGUE = {
           { image: 'assets/banners/seasons/independence-wide.webp', imageMobile: 'assets/banners/seasons/independence-mobile.webp', title: 'Proudly Zambian. Proudly local.' }
         ] },
         { id: 'blackfriday', rule: 'blackfriday', image: 'assets/banners/seasons/blackfriday-wide.webp', imageMobile: 'assets/banners/seasons/blackfriday-mobile.webp' },
-        { id: 'christmas', start: '12-01', end: '01-01', day: '12-25', image: 'assets/banners/seasons/christmas-wide.webp', imageMobile: 'assets/banners/seasons/christmas-mobile.webp' } // runs to New Year's Day
+        { id: 'christmas', start: '12-01', end: '12-25', day: '12-25', image: 'assets/banners/seasons/christmas-wide.webp', imageMobile: 'assets/banners/seasons/christmas-mobile.webp' },
+        { id: 'newyear', start: '12-26', end: '01-01', day: '01-01' }
       ]
     }
   },
@@ -440,16 +441,17 @@ window.ZS_CATALOGUE = {
     essentials: { fields: ['size', 'specs'], sizeUnits: ['l', 'ml', 'kg', 'g'], specs: ['Pack size', 'Ingredients', 'Best before / expiry', 'Storage instructions'] }
   },
 
-  // Seasons sellers can choose for a promotion
+  // Seasons sellers can choose for a promotion. noticeArt is the small, branded artwork for the site-wide notice.
   seasons: [
-    { id: 'christmas', name: 'Christmas & festive season', colours: ['#8A1022', '#C8102E'] },
-    { id: 'blackfriday', name: 'Black Friday', colours: ['#111827', '#374151'] },
-    { id: 'school', name: 'Back to school', colours: ['#0A2A66', '#0B6E99'] },
-    { id: 'easter', name: 'Easter', colours: ['#5B21B6', '#7C3AED'] },
-    { id: 'valentines', name: "Valentine's Day", colours: ['#9D174D', '#BE185D'] },
-    { id: 'independence', name: 'Independence Day', colours: ['#0F5E1A', '#137200'] },
-    { id: 'farmers', name: "Farmers' Day", colours: ['#2F4A10', '#3F6212'] },
-    { id: 'own', name: "Seller's own promotion", colours: ['#0A2A66', '#0057AE'] }
+    { id: 'christmas', name: 'Christmas & festive season', colours: ['#8A1022', '#C8102E'], noticeArt: 'assets/banners/notices/christmas.webp' },
+    { id: 'blackfriday', name: 'Black Friday', colours: ['#111827', '#374151'], noticeArt: 'assets/banners/notices/blackfriday.webp' },
+    { id: 'school', name: 'Back to school', colours: ['#0A2A66', '#0B6E99'], noticeArt: 'assets/banners/notices/school.webp' },
+    { id: 'easter', name: 'Easter', colours: ['#5B21B6', '#7C3AED'], noticeArt: 'assets/banners/notices/easter.webp' },
+    { id: 'valentines', name: "Valentine's Day", colours: ['#9D174D', '#BE185D'], noticeArt: 'assets/banners/notices/valentines.webp' },
+    { id: 'independence', name: 'Independence Day', colours: ['#0F5E1A', '#137200'], noticeArt: 'assets/banners/notices/independence.webp' },
+    { id: 'farmers', name: "Farmers' Day", colours: ['#2F4A10', '#3F6212'], noticeArt: 'assets/banners/notices/farmers.webp' },
+    { id: 'newyear', name: 'New Year', colours: ['#0B3A85', '#087E82'], noticeArt: 'assets/banners/notices/newyear.webp' },
+    { id: 'own', name: "Seller's own promotion", colours: ['#0A2A66', '#0057AE'], noticeArt: 'assets/banners/notices/own.webp' }
   ],
 
   /* ---- Live store content ----
