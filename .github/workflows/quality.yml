@@ -14,8 +14,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:storefront
+      # The staging branch only swaps js/catalogue.js to the staging backend, which the browser
+      # tests replace with their own fake one; main runs them on the same code.
       - run: npx playwright install --with-deps chromium
+        if: github.ref_name != 'staging'
       - run: npm run test:browser
+        if: github.ref_name != 'staging'
   database:
     runs-on: ubuntu-latest
     services:
