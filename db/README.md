@@ -99,6 +99,24 @@ Migration 013 grants the table rights the row-level security rules expect. On th
 
 Then load the reference data with `supabase/seed.sql`, generated from js/catalogue.js by `node db/seed.cjs`: department groups, departments, subcategories, provinces, towns, listing templates and any delivery estimates set in `settings.delivery.estimates`. Run the generator again after changing those settings. Applying the file again is safe: it updates rows in place.
 
+### Staging catalogue
+
+From the staging checkout, confirm that the Supabase link matches the public
+project URL in that checkout's `js/catalogue.js`. After applying all migrations, run
+the following files in order, in the staging SQL Editor or with
+`npx supabase db query --remote=<staging-ref> -f <file>`:
+
+1. `supabase/seed.sql` loads the reference rows. The migration-only
+   `supabase db push --linked` step in the staging setup does not load this file.
+2. `db/staging-products.sql` creates one fictional Lusaka store and one active,
+   labelled sample listing per top-level department. Load it only in staging.
+   Rerunning it preserves stock, prices and status changed during rehearsals.
+
+Deploy the artwork included in `assets/products/demo/staging/` with the staging
+storefront. The connected catalogue serves the sample listings without demo mode.
+The store fixture has no login. Use the rehearsal seller account's own store to
+test seller permissions and listing approval.
+
 Migration 004 adds optional item condition, required notes for non-new items, validated feature bullets and additional category-template fields. Extra variation axes use the existing custom-option relationships. See [the detailed product brief](../PRODUCT-FEATURES.md) for frontend field mapping and acceptance criteria.
 
 Migration 005 adds units for storage (MB, GB, TB), battery capacity (mAh, Ah), power (W, kW), energy (Wh, kWh), voltage (V), plus cl, oz, lb and ft, and a `product_images` table for up to six extra photos per product. It also scales a buyer's offer range to a variation's own price, matching the browser.

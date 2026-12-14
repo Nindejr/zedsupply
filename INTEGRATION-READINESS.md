@@ -54,6 +54,7 @@ configuration completeness only, not hosted security or operational readiness.
 4. Run the **staging rehearsal** below with four real accounts. Don't set `settings.api.enabled`
    on the production site until every line passes; the code's safety checks are only proven
    against real hosted Auth, row-level security and functions there.
+   For sample catalogue coverage, follow the [staging catalogue load order](db/README.md#staging-catalogue).
 5. Test actual private proof uploads as an operator. A completed shipment needs
    an object in the private `delivery-proofs` bucket; a filename alone is not
    accepted. Uploads use fresh, immutable names. Define evidence retention,

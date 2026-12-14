@@ -553,6 +553,266 @@
       "sha256": "b79a6745bc58ee910df4f2f312fb5c6e7f290108b38efeff52bb90a7fc01c559"
     },
     {
+      "path": "assets/products/demo/staging/agri.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 51428,
+      "sourceSha256": "12c0ca89ff86ecf8a1d1cab38e202f5ac03d67741774e722ee2f0cee2432e72c",
+      "sha256": "bf46f12d598148759ce23e768ad4b1b1ca9822e1cc6d2fd28611fcf830d68142"
+    },
+    {
+      "path": "assets/products/demo/staging/arts.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 41678,
+      "sourceSha256": "d214ffd469d56389e4abb0637cdaf20ca52652d9cce79377ea2cba0735d8a54b",
+      "sha256": "6673a0167bac4728ed5abf71fbd7bb77a589e0ca171159aee60e42be28bb52d4"
+    },
+    {
+      "path": "assets/products/demo/staging/auto.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 27044,
+      "sourceSha256": "c752de7f88edefaa9599ff3a33248f711db011d2a50844758e60baeedce27069",
+      "sha256": "4b5e2253ddce7301f16c4174982565c576be6a2e136400c00ce873f0ab590592"
+    },
+    {
+      "path": "assets/products/demo/staging/baby.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 15948,
+      "sourceSha256": "31d000ce4da9d6534b869f332569659eebc33e32bc9d5913f0295e5067128fad",
+      "sha256": "f09b6ee8c548dcb1b9e8cd3c69cedebad4ced7afb76d6927147301b1667ef355"
+    },
+    {
+      "path": "assets/products/demo/staging/beauty.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 16532,
+      "sourceSha256": "c7bc6176d4ba20dcb4f76c99cf4aeacf6f523524c389c62a17ea52da17ba3789",
+      "sha256": "c991d9c35d04ab8081272dedd42274b5c4df34f57df48dfa7627797efd5e3f7d"
+    },
+    {
+      "path": "assets/products/demo/staging/boys.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 46800,
+      "sourceSha256": "8d097bf011388c79e221efb26cb3506620603e8edbbd9f6df3163b2c3d53dd47",
+      "sha256": "3de5c2013c2cd49b3056625f2b50d6f061c0d0b41277bb3e43cdb76317555d2f"
+    },
+    {
+      "path": "assets/products/demo/staging/business.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 28752,
+      "sourceSha256": "625af6cd93204f9be177a41597b5a28a7c6a1ce2e8e00f66dd9b405536dbd4e4",
+      "sha256": "22a0c799947e6b4702bd4ecf4e068be89b4a8f2fef8d5028d31d7f87cf30974c"
+    },
+    {
+      "path": "assets/products/demo/staging/computers.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 29418,
+      "sourceSha256": "2928c8ea12b89fd4929aeb751b602509e9344ec1aee9cde6827ae672ff63ea06",
+      "sha256": "cccea244d8af8f428bf09038a797841c6c19f7fb3c8f137d7e68fe35100d5410"
+    },
+    {
+      "path": "assets/products/demo/staging/essentials.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 37682,
+      "sourceSha256": "116119054c78c58c2815f26ccc21ecac24afb22e0070d79509feab491a543fda",
+      "sha256": "5556b0a97daff0b009a079bcd91074257e8f548e4c7311b4906595c5a7aecab6"
+    },
+    {
+      "path": "assets/products/demo/staging/games.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 36646,
+      "sourceSha256": "c3204795cdf45505c3e742a752fc4a124cc2f70fdedba5dfe41827b3fc44ff5d",
+      "sha256": "9d6e070d5b5dab5e60f42b14e1b991fed2d6ab98c6f60a292d2639ee4feb6eaf"
+    },
+    {
+      "path": "assets/products/demo/staging/girls.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 21998,
+      "sourceSha256": "289cc9d2e522b24b32f6afeb1db882b7933ec9d920676bdbda66ec0fcdf3d281",
+      "sha256": "9b98bd148d43429858a183d487cb698b836d1155fc80ef5393d8207e0273ab7f"
+    },
+    {
+      "path": "assets/products/demo/staging/hardware.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 36990,
+      "sourceSha256": "619dbb30f8f88f92979ef205929131addb976b7d7203124c8c675799edc82f01",
+      "sha256": "ae2a739aa218d2319d84f8a83ce906a31977914fba4ef6107133b7b54e5c754f"
+    },
+    {
+      "path": "assets/products/demo/staging/health.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 68218,
+      "sourceSha256": "0309aac8d8e5b6c9507fd33d626b7b1f6a4ec8e270c2e9969f43b53ffb0e9561",
+      "sha256": "28edf7fa5f254dcc85583017f28fa6e5320f47eb35a1a5eb8592d2740e9c99df"
+    },
+    {
+      "path": "assets/products/demo/staging/home.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 18046,
+      "sourceSha256": "3aaf4bfa2437045afef0980ee2b24b312d5e271a2fa11f8926ab7b2c837ed184",
+      "sha256": "c32bbf24b9440108ed66028a8bfed1b4c27d466c8ff96dc550116ab6bfcd6f55"
+    },
+    {
+      "path": "assets/products/demo/staging/luggage.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 23302,
+      "sourceSha256": "bfe77a9bde7dc3922fc1a7528d1a6ecdfdfed8522517bcaa43ed801212804dda",
+      "sha256": "b8e14caa39d16c887e27857e1c1d02eec2645fa85a641f392c196a7776a8b8a8"
+    },
+    {
+      "path": "assets/products/demo/staging/mens.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 35796,
+      "sourceSha256": "1d262ec3e78e707583a7272d1adc00fc0b0daea9f7a092ce49b1ed637dfe6ace",
+      "sha256": "e6fddef30208555c92c83462248618ccc5e9aa026cb2f078f8f7d8f4310774df"
+    },
+    {
+      "path": "assets/products/demo/staging/office.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 31422,
+      "sourceSha256": "3d30f7c73cb46e084c50008c983598b322e63b09d2cfbe69dcabc8617fdc794d",
+      "sha256": "3a5dfbe76505b64216c93a7092b994696c3a904f14cd5dda576fbd8e8cbec021"
+    },
+    {
+      "path": "assets/products/demo/staging/pets.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 23718,
+      "sourceSha256": "6238980f01f3c02dc83c54046ce61d33b1f3676b2527ec5560479eb7738684b8",
+      "sha256": "7e6a8468ec5031954f49716e5bf626d4f4cdb69b1a70552ff280ace291fcd150"
+    },
+    {
+      "path": "assets/products/demo/staging/salaula.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 61932,
+      "sourceSha256": "93ccf28b0564291a12a7e443e2854115fe3aee8f60b92253e626ef96d785a4bf",
+      "sha256": "dd5c01493fb6db327c8e4ae1fd1b98377215d4f2a306dc50b03e1c972906947e"
+    },
+    {
+      "path": "assets/products/demo/staging/smarthome.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 15158,
+      "sourceSha256": "d217846344185e70aca46faaeae3bff3c24d5eb93e103329d9b7e868c5a9a076",
+      "sha256": "3f3fdd170d9bb91f3efad79ddcb68144fc07cdf093403dc714db658c1a960153"
+    },
+    {
+      "path": "assets/products/demo/staging/solar.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 24872,
+      "sourceSha256": "6f797159fe6b173f01bca156de0a42d2451b9760be7f25737a874fce3429ce69",
+      "sha256": "53e7a2ada072652884b1572ff8c0fd709993c9c5e20948658516d2348c093d50"
+    },
+    {
+      "path": "assets/products/demo/staging/sports.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 41872,
+      "sourceSha256": "c9b8fd5a15dfe363ba2019dbe9bc3476ac3692324d11dd5d3213f337c554e506",
+      "sha256": "cc27a2811f7f8d9ae44fa86e843eb57bea888dfd9f2d269c2412a16912821068"
+    },
+    {
+      "path": "assets/products/demo/staging/tech.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 67962,
+      "sourceSha256": "ae45e609b62741516bd4d59f6424e335b1e0fcb0d57b727835209382b1f8b3c4",
+      "sha256": "2861e90df8a847f005ad6450c10051f1cd47e14dee3dea06a98e42557412f5e5"
+    },
+    {
+      "path": "assets/products/demo/staging/toys.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 39504,
+      "sourceSha256": "6212b2ccaa46e657d2289cc9584f5428d0eaa64d5562a8b7a2d63938c93ea99b",
+      "sha256": "496bc9c0b1e52430a9710909888960ffff1a91d7e56a7548c53108e779e7985f"
+    },
+    {
+      "path": "assets/products/demo/staging/tv.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 20040,
+      "sourceSha256": "89c8ee55e1ab1be85e1a50824c7a977e6909288a77818dacf04f539afbefcef3",
+      "sha256": "acf0e719f12868b027f32847374aab492cf23cab7bc446d6f968e5106221dd97"
+    },
+    {
+      "path": "assets/products/demo/staging/womens.webp",
+      "branding": "ZED SUPPLY / ZS",
+      "method": "pixel-composite-v1",
+      "width": 600,
+      "height": 600,
+      "bytes": 34372,
+      "sourceSha256": "3628a7c06143e72c492592f8209970abe37161bb9db9f4433126f1ea56f37494",
+      "sha256": "d919c5adc4e2cf073fb0660a6d6ef140df6ad2ea24701204c601a1f00be07b9c"
+    },
+    {
       "path": "assets/categories-3d/agri.webp",
       "branding": "ZED SUPPLY / ZS",
       "method": "pixel-composite-v1",
