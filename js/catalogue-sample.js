@@ -144,34 +144,35 @@ window.ZS_SAMPLE = {
     { id: 'L055', sample: true, demoSales: [4, 2], title: 'Salaula pre-owned teal midi dress', category: 'salaula', sub: 'womens', seller: 'store-c', brand: '', priceZMW: 85, stock: 'in', image: 'assets/products/demo/L055.webp', alt: 'Sample 3D render: Salaula pre-owned teal midi dress', tags: 'thrift thrifts salaula secondhand second hand pre-owned used clothing teal midi dress', description: '[SAMPLE] Salaula pre-owned teal midi dress. Illustrative price and condition only; this is not a live offer. Confirm measurements, wear and availability with the seller.', attributes: { condition: 'used', conditionNotes: 'Light signs of wear; seams intact. No visible stains in this sample.', specs: { Material: 'Cotton blend', Fit: 'Regular', 'Pieces included': '1' }, ageRange: ['adult'] }, options: { size: ['S'] }, variants: [{ sku: 'L055-1', size: 'S', stock: 1 }], reviews: [] },
 
     // Also available through db/staging-products.sql on the connected storefront.
+    // The last pair is this month's and last month's demo sales, which rank the home page.
     ...[
-      ['tech', 'audio', 'Portable Bluetooth Speaker', 279, 4, 'Navy woven speaker with a teal carry loop'],
-      ['computers', 'peripherals', 'Wireless Keyboard and Mouse Set', 399, 16, 'White compact keyboard and matching mouse'],
-      ['smarthome', 'plugs', 'Wi-Fi Smart Plug', 249, 17, 'White Type G smart plug with a teal indicator'],
-      ['tv', 'streaming', 'TV Streaming Box', 649, 18, 'Black streaming box with a handheld remote'],
-      ['games', 'controllers', 'Wired Game Controller', 329, 19, 'Teal wired controller with dual thumbsticks'],
-      ['womens', 'handbags', 'Structured Top-Handle Handbag', 350, 20, 'Burgundy structured handbag'],
-      ['mens', 'shoes', 'Suede Slip-On Loafers', 480, 21, 'Pair of brown suede loafers'],
-      ['girls', 'clothing', "Kids' Hooded Raincoat", 220, 4, 'Lavender raincoat with a hood'],
-      ['boys', 'shoes', "Kids' Everyday Trainers", 260, 15, 'Pair of navy trainers with lime accents'],
-      ['salaula', 'womens', 'Pre-Owned Denim Jacket', 180, 2, 'Blue denim jacket with lightly worn seams'],
-      ['beauty', 'personal', 'Unscented Body Lotion', 115, 17, 'Amber pump bottle of body lotion'],
-      ['luggage', 'carry-on', 'Hard-Shell Carry-On Suitcase', 895, 18, 'Upright teal hard-shell suitcase'],
-      ['home', 'kitchen', 'Ceramic Mixing Bowl Set', 285, 19, 'Stacked cream ceramic mixing bowls'],
-      ['hardware', 'measuring', '5 m Tape Measure', 95, 20, 'Yellow and black retractable tape measure'],
-      ['solar', 'lights', 'Portable Solar Lantern', 325, 4, 'Portable lantern with an integrated solar panel'],
-      ['arts', 'painting', 'Six-Pan Watercolour Set', 95, 22, 'Watercolour paint pans with a brush'],
-      ['baby', 'feeding', 'Silicone Feeding Bowl and Spoon', 120, 15, 'Mint silicone bowl with a matching spoon'],
-      ['health', 'household', 'Microfibre Cleaning Cloth Pair', 55, 16, 'Two teal microfibre cleaning cloths'],
-      ['pets', 'dogs', 'Slow Feeder Dog Bowl', 145, 17, 'Green dog bowl with raised feeding ridges'],
-      ['toys', 'building', 'Wooden Building Blocks', 210, 18, 'Assorted colourful wooden building blocks'],
-      ['sports', 'fitness', 'Exercise Mat with Carry Strap', 230, 19, 'Rolled blue exercise mat with a carry strap'],
-      ['auto', 'electronics', 'Dual USB Car Charger', 90, 4, 'Black dual USB vehicle charger'],
-      ['business', 'packaging', 'Desktop Packing Tape Dispenser', 165, 21, 'Teal tape dispenser with a roll of clear tape'],
-      ['agri', 'irrigation', 'Drip Irrigation Starter Kit', 340, 22, 'Coiled black drip tubing and fittings'],
-      ['office', 'paper', 'A5 Kraft Notebook Set', 75, 15, 'Three kraft-cover A5 notebooks'],
-      ['essentials', 'staples', 'White Rice, 1 kg', 42, 16, 'Sealed clear bag of white rice'],
-    ].map(([category, sub, title, priceZMW, quantity, alt]) => ({
+      ['tech', 'audio', 'Portable Bluetooth Speaker', 279, 4, 'Navy woven speaker with a teal carry loop', [12, 8]],
+      ['computers', 'peripherals', 'Wireless Keyboard and Mouse Set', 399, 16, 'White compact keyboard and matching mouse', [9, 6]],
+      ['smarthome', 'plugs', 'Wi-Fi Smart Plug', 249, 17, 'White Type G smart plug with a teal indicator', [10, 6]],
+      ['tv', 'streaming', 'TV Streaming Box', 649, 18, 'Black streaming box with a handheld remote', [6, 3]],
+      ['games', 'controllers', 'Wired Game Controller', 329, 19, 'Teal wired controller with dual thumbsticks', [5, 4]],
+      ['womens', 'handbags', 'Structured Top-Handle Handbag', 350, 20, 'Burgundy structured handbag', [9, 4]],
+      ['mens', 'shoes', 'Suede Slip-On Loafers', 480, 21, 'Pair of brown suede loafers', [8, 5]],
+      ['girls', 'clothing', "Kids' Hooded Raincoat", 220, 4, 'Lavender raincoat with a hood', [4, 2]],
+      ['boys', 'shoes', "Kids' Everyday Trainers", 260, 15, 'Pair of navy trainers with lime accents', [4, 3]],
+      ['salaula', 'womens', 'Pre-Owned Denim Jacket', 180, 2, 'Blue denim jacket with lightly worn seams', [2, 1]],
+      ['beauty', 'personal', 'Unscented Body Lotion', 115, 17, 'Amber pump bottle of body lotion', [7, 5]],
+      ['luggage', 'carry-on', 'Hard-Shell Carry-On Suitcase', 895, 18, 'Upright teal hard-shell suitcase', [3, 1]],
+      ['home', 'kitchen', 'Ceramic Mixing Bowl Set', 285, 19, 'Stacked cream ceramic mixing bowls', [8, 6]],
+      ['hardware', 'measuring', '5 m Tape Measure', 95, 20, 'Yellow and black retractable tape measure', [6, 5]],
+      ['solar', 'lights', 'Portable Solar Lantern', 325, 4, 'Portable lantern with an integrated solar panel', [13, 9]],
+      ['arts', 'painting', 'Six-Pan Watercolour Set', 95, 22, 'Watercolour paint pans with a brush', [3, 2]],
+      ['baby', 'feeding', 'Silicone Feeding Bowl and Spoon', 120, 15, 'Mint silicone bowl with a matching spoon', [5, 3]],
+      ['health', 'household', 'Microfibre Cleaning Cloth Pair', 55, 16, 'Two teal microfibre cleaning cloths', [7, 4]],
+      ['pets', 'dogs', 'Slow Feeder Dog Bowl', 145, 17, 'Green dog bowl with raised feeding ridges', [3, 2]],
+      ['toys', 'building', 'Wooden Building Blocks', 210, 18, 'Assorted colourful wooden building blocks', [5, 2]],
+      ['sports', 'fitness', 'Exercise Mat with Carry Strap', 230, 19, 'Rolled blue exercise mat with a carry strap', [4, 2]],
+      ['auto', 'electronics', 'Dual USB Car Charger', 90, 4, 'Black dual USB vehicle charger', [6, 4]],
+      ['business', 'packaging', 'Desktop Packing Tape Dispenser', 165, 21, 'Teal tape dispenser with a roll of clear tape', [4, 3]],
+      ['agri', 'irrigation', 'Drip Irrigation Starter Kit', 340, 22, 'Coiled black drip tubing and fittings', [11, 7]],
+      ['office', 'paper', 'A5 Kraft Notebook Set', 75, 15, 'Three kraft-cover A5 notebooks', [5, 4]],
+      ['essentials', 'staples', 'White Rice, 1 kg', 42, 16, 'Sealed clear bag of white rice', [12, 10]],
+    ].map(([category, sub, title, priceZMW, quantity, alt, demoSales]) => ({
       id: 'staging-sample-' + category, sample: true, category, sub, title, priceZMW,
       seller: 'staging-sample-store', brand: '', stock: quantity <= 4 ? 'low' : 'in', stockQty: quantity,
       image: 'assets/products/demo/staging/' + category + '.webp', alt,
@@ -179,7 +180,7 @@ window.ZS_SAMPLE = {
       attributes: category === 'salaula'
         ? { condition: 'used', conditionNotes: 'Light wear at the seams.' }
         : { condition: 'new' },
-      demoSales: [0, 0], reviews: []
+      demoSales, reviews: []
     })),
 
     // ---- China samples: only shown when chinaOrdering is true ----
