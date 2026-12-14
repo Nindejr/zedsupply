@@ -108,14 +108,18 @@ the following files in order, in the staging SQL Editor or with
 
 1. `supabase/seed.sql` loads the reference rows. The migration-only
    `supabase db push --linked` step in the staging setup does not load this file.
-2. `db/staging-products.sql` creates one fictional Lusaka store and one active,
-   labelled sample listing per top-level department. Load it only in staging.
-   Rerunning it preserves stock, prices and status changed during rehearsals.
+2. `db/staging-products.sql` creates the four fictional stores and all 81 local
+   sample listings from demo mode, including the original 55. Load it only in
+   staging. Rerunning it preserves stock, prices, listing status and variants
+   changed during rehearsals.
 
-Deploy the artwork included in `assets/products/demo/staging/` with the staging
-storefront. The connected catalogue serves the sample listings without demo mode.
-The store fixture has no login. Use the rehearsal seller account's own store to
-test seller permissions and listing approval.
+Run `node db/staging-seed.cjs` to regenerate the SQL after editing
+`js/catalogue-sample.js`. Deploy the product artwork under `assets/products/`
+with the staging storefront. The connected catalogue serves the sample listings
+without demo mode. The two overseas samples require demo mode with
+`chinaOrdering` enabled because connected listings use ZMW and local fulfilment.
+The fixture stores have no logins. Use a rehearsal seller's own store to test
+seller permissions and listing approval.
 
 Migration 004 adds optional item condition, required notes for non-new items, validated feature bullets and additional category-template fields. Extra variation axes use the existing custom-option relationships. See [the detailed product brief](../PRODUCT-FEATURES.md) for frontend field mapping and acceptance criteria.
 

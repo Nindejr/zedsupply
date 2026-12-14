@@ -1300,7 +1300,7 @@ input, select, textarea { border-color: #737F96; }
 
 /* Deal labels */
 .badge--deal { background: #C8102E; color: #FFFFFF; box-shadow: none; }
-.badge--best { margin-top: 0.3rem; background: var(--zm-green); color: #FFFFFF; box-shadow: none; }
+.badge--best { margin-top: 0.3rem; background: #178500; color: #FFFFFF; /* flag green, a shade deeper for 4.5:1 white text */ box-shadow: none; }
 @media (prefers-color-scheme: dark) { .badge--deal { background: #FF5A6E; color: #1A0006; } .badge--best { background: #5BD42A; color: #061433; } }
 .chip__count { display: inline-grid; place-items: center; min-width: 1.5rem; padding: 0 0.35rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--color-surface-2); color: var(--color-heading); }
 .chip[aria-current="page"] .chip__count { background: rgb(255 255 255 / 0.2); color: inherit; }

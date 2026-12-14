@@ -18,8 +18,8 @@ Live activation remains disabled pending verified business facts and staging acc
 
 ## Demo catalogue
 
-Open `index.html?demo=1` to explore 55 local sample listings across all 26
-departments, with at least two products in different subcategories per department.
+Open `index.html?demo=1` to explore 81 local sample listings across all 26
+departments, including the 26 listings prepared for staging.
 Two additional overseas samples are available when `chinaOrdering` is enabled.
 Use `?demo=0` to exit; sample content loads only in demo mode.
 
@@ -32,7 +32,7 @@ specifications, sales and promotions are fictional. `demoSales` supplies this
 month and last month's sales; `demoDays` keeps selected sample promotions active
 relative to the viewing date. Dated seasonal examples keep their calendar dates.
 
-All 113 sample product, department and banner exports carry pixel-level Zed Supply / ZS
+All sample product, department and banner exports carry pixel-level Zed Supply / ZS
 branding. `npm run brand:artwork` applies the approved exact overlay idempotently;
 private unmarked originals remain in unpublished `Business/brand-assets/artwork-originals/`.
 `assets/branding-manifest.json` records export hashes and the artwork tests enforce coverage.
