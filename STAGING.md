@@ -34,6 +34,14 @@ npx supabase functions deploy place-order start-payment payment-webhook send-not
 
 Check `npx supabase projects list` shows the staging project as linked before `db push`.
 
+Then load the reference data and the sample listings (both are safe to run again; see
+`db/README.md`, "Staging catalogue"). `db/staging-products.sql` is for staging only:
+
+```
+npx supabase db query --remote=<staging-ref> -f supabase/seed.sql
+npx supabase db query --remote=<staging-ref> -f db/staging-products.sql
+```
+
 ## 3. Secrets (Edge Functions → Secrets)
 
 | Secret | Staging value |
