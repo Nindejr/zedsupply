@@ -175,7 +175,7 @@ window.ZS_CATALOGUE = {
     questions: true,
     share: true,
     staff: { preview: true },
-    api: { enabled: false, url: '', key: '' }, // Activate only after staging acceptance and all migrations.
+    api: { enabled: true, url: 'https://yawdxuuwwtbolyajiqak.supabase.co', key: 'sb_publishable_uHbe44eiHua406fsBsfvng_PmAa7U-0' }, // STAGING project only. Never copy this line to main.
     languages: [['en', 'English']],
 
     whatsapp: '260979050042',
