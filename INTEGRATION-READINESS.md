@@ -39,9 +39,10 @@ configuration completeness only, not hosted security or operational readiness.
 ## Staging setup
 
 1. Create a **separate staging project** and apply every file in `supabase/migrations`, in name
-   order (currently 001–033), then deploy the server functions: `npx.cmd supabase functions
+   order (currently 001–044), then deploy the server functions: `npx.cmd supabase functions
    deploy place-order start-payment payment-webhook send-notifications daily-jobs courier-quote
-   courier-webhook`. Never edit or rerun a migration that a hosted project has already applied;
+   courier-webhook ai-assist`. The free set-up (Cloudflare Pages and a second free Supabase
+   project) is described step by step in `STAGING.md` on the `staging` branch. Never edit or rerun a migration that a hosted project has already applied;
    add a new one instead.
 2. Configure confirmed email sign-in, an approved sender/SMTP service, hosted
    sign-in limits and appropriate abuse protection. Set the email template to
