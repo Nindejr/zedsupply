@@ -14,8 +14,8 @@
 (function () {
   'use strict';
 
-  var GA_ID = 'G-E2MC1NELGE';                          // Google Analytics 4 measurement ID
-  var CLARITY_ID = 'z47hop4420';                         // Microsoft Clarity project ID
+  var GA_ID = 'GA_ID_HERE';                             // Google Analytics 4 measurement ID
+  var CLARITY_ID = 'CLARITY_ID_HERE';                       // Microsoft Clarity project ID
   var META_PIXEL_ID = 'META_PIXEL_ID_HERE';             // Meta Events Manager > Data sources (a 15–16 digit number)
   var LINKEDIN_PARTNER_ID = 'LINKEDIN_PARTNER_ID_HERE'; // LinkedIn Campaign Manager > Analyze > Insight Tag (digits only)
   var GOOGLE_ADS_ID = 'GOOGLE_ADS_ID_HERE';             // Google Ads > Goals > Conversions > Tag setup (looks like AW-123456789)
