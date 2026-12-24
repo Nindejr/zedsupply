@@ -284,10 +284,23 @@ async function sendEmails(deps: Deps): Promise<{ sent: number; tried: number } |
   return { sent, tried: batch.length };
 }
 
+// Scheduled calls carry `Authorization: Bearer <CRON_SECRET>`. The secret must be at least 32
+// characters, so a short or guessable one leaves the schedules off rather than open, and it is
+// compared in constant time.
+export const MIN_CRON_SECRET = 32;
+export function scheduleAllowed(req: Request, deps: Deps): boolean {
+  const secret = deps.env('CRON_SECRET') || '';
+  if (secret.length < MIN_CRON_SECRET) return false;
+  const given = req.headers.get('authorization') || '', expected = 'Bearer ' + secret;
+  let diff = given.length ^ expected.length;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ (given.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
 // POST /send-notifications (scheduled every few minutes): sends queued messages on WhatsApp.
 // Until WHATSAPP_TOKEN and WHATSAPP_PHONE_ID are set, messages stay queued and nothing is sent.
 export async function sendNotifications(req: Request, deps: Deps): Promise<Response> {
-  if (req.headers.get('authorization') !== 'Bearer ' + deps.env('CRON_SECRET') || !deps.env('CRON_SECRET')) return reply(401, { error: 'Not allowed' });
+  if (!scheduleAllowed(req, deps)) return reply(401, { error: 'Not allowed' });
   if (req.method !== 'POST') return reply(405, { error: 'Use POST' });
   const token = deps.env('WHATSAPP_TOKEN'), phoneId = deps.env('WHATSAPP_PHONE_ID');
   const email = await sendEmails(deps);
@@ -330,7 +343,7 @@ export async function sendNotifications(req: Request, deps: Deps): Promise<Respo
 // prices, tells sellers when another seller lists the same item for less, and removes expired
 // technical records (old quotes, sent messages, AI request logs)
 export async function dailyJobs(req: Request, deps: Deps): Promise<Response> {
-  if (req.headers.get('authorization') !== 'Bearer ' + deps.env('CRON_SECRET') || !deps.env('CRON_SECRET')) return reply(401, { error: 'Not allowed' });
+  if (!scheduleAllowed(req, deps)) return reply(401, { error: 'Not allowed' });
   if (req.method !== 'POST') return reply(405, { error: 'Use POST' });
   const released = await deps.sql('SELECT app.release_due_payouts() AS n', []);
   const expired = await deps.sql('SELECT app.expire_laybys() AS n', []);

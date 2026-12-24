@@ -1,0 +1,15 @@
+# Weekly update pull requests for the workflow's actions (pinned to commits) and the
+# development tools in package.json. Each one runs the full test workflow before merging.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-tools:
+        patterns: ['*']

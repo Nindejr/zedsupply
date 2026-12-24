@@ -1,8 +1,8 @@
 // Deno-only wiring for the handlers: the database connection, sign-in lookup and fetch.
 // Supabase provides SUPABASE_DB_URL, SUPABASE_URL and SUPABASE_ANON_KEY to every function.
-import postgres from 'npm:postgres@3.4.5';
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
-import Anthropic from 'npm:@anthropic-ai/sdk@1.10.0';
+import postgres from 'npm:postgres@3.4.11';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
+import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0';
 import type { Deps, Json } from './handlers.ts';
 
 const db = postgres(Deno.env.get('SUPABASE_DB_URL')!, { max: 2, prepare: false });

@@ -60,7 +60,7 @@ Set them in the dashboard under **Edge Functions → Secrets**, or in your own t
 | Secret | What it is |
 | --- | --- |
 | `ALLOWED_ORIGINS` | The website addresses allowed to call the functions, comma-separated. Default: `https://nindejr.github.io` |
-| `CRON_SECRET` | A long random string that the schedules send as `Authorization: Bearer …` |
+| `CRON_SECRET` | A random string of at least 32 characters that the schedules send as `Authorization: Bearer …`. A shorter one keeps both schedules off. Make one in PowerShell: `$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b \| % { $_.ToString('x2') })` |
 | `PAYMENT_PROVIDER` | Which field mapping `payment-webhook` uses. `generic` expects `transaction_id`, `order_ref`, `amount`, `status` and `method`. Add the chosen provider's mapping to `PROVIDERS` in `_shared/handlers.ts` once you have its documentation. |
 | `PAYMENT_WEBHOOK_SECRET` | The signing secret the provider gives you for webhooks |
 | `PAYMENT_API_URL`, `PAYMENT_API_KEY`, `PAYMENT_CALLBACK_URL` | The provider's collection endpoint and key, and the `payment-webhook` address |

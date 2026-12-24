@@ -52,3 +52,16 @@ test('malformed lists are rejected safely and ratings accept only whole stars',(
   let p=product();p.options.extra='invalid';assert(P.validate(p,ctx).length>0);
   assert.equal(P.ratingSummary([{rating:5},{rating:4.5},{rating:0},{rating:6}]).count,1);
 });
+
+test('a seller-named choice is shown as text on the product page, never as HTML', () => {
+  const src = fs.readFileSync('js/main.js', 'utf8');
+  const start = src.indexOf('  function optionsHTML(');
+  const code = src.slice(start, src.indexOf('\n  }\n', start) + 4);
+  const page = { ZP: P, esc: t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]) };
+  vm.runInNewContext(code + '; this.optionsHTML = optionsHTML;', page);
+  const p = { options: { extra: [{ key: 'custom_1', name: '<img src=x onerror=alert(1)>Storage', values: ['<b>128 GB</b>'] }] }, variants: [] };
+  const html = page.optionsHTML(p, {});
+  assert.ok(!/<img|<b>/.test(html), html);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;Storage/);
+  assert.match(html, /&lt;b&gt;128 GB&lt;\/b&gt;/);
+});

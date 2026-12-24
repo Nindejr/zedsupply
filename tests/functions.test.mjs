@@ -3,9 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { placeOrder, paymentWebhook, sendNotifications, dailyJobs, startPayment, validSignature, courierQuote, courierWebhook, EMAILS, TEMPLATES, aiAssist, AI_MODEL } from '../supabase/functions/_shared/handlers.ts';
+import { placeOrder, paymentWebhook, sendNotifications, dailyJobs, scheduleAllowed, startPayment, validSignature, courierQuote, courierWebhook, EMAILS, TEMPLATES, aiAssist, AI_MODEL } from '../supabase/functions/_shared/handlers.ts';
 
 const ORIGIN = 'https://nindejr.github.io';
+const CRON = 'test-cron-secret-0123456789abcdef0123';
 function fakeDeps(env = {}, rows = () => [{ r: { ok: true } }]) {
   const calls = [];
   return {
@@ -79,14 +80,26 @@ test('payment webhooks need the right signature and record each payment', async 
   assert.equal(await validSignature('s3cret', body, sig.slice(0, -1) + (sig.endsWith('0') ? '1' : '0')), false);
 });
 
+test('schedules need a long CRON_SECRET, sent exactly', async () => {
+  const call = token => post({}, token === undefined ? {} : { authorization: token });
+  assert.equal(scheduleAllowed(call('Bearer ' + CRON), fakeDeps({ CRON_SECRET: CRON })), true);
+  // A short secret leaves the schedules off, even when the caller sends it
+  assert.equal(scheduleAllowed(call('Bearer cron'), fakeDeps({ CRON_SECRET: 'cron' })), false);
+  assert.equal(scheduleAllowed(call('Bearer '), fakeDeps({})), false);
+  for (const token of [undefined, CRON, 'Bearer ' + CRON.slice(0, -1), 'Bearer ' + CRON + 'x', 'Bearer ' + CRON.slice(0, -1) + 'X', 'bearer ' + CRON]) {
+    assert.equal(scheduleAllowed(call(token), fakeDeps({ CRON_SECRET: CRON })), false, String(token));
+  }
+  assert.equal((await dailyJobs(call('Bearer cron'), fakeDeps({ CRON_SECRET: 'cron' }, () => [{ n: 1 }]))).status, 401);
+});
+
 test('notifications wait until WhatsApp is set up, then send approved templates', async () => {
-  const auth = { authorization: 'Bearer cron' };
-  assert.equal((await sendNotifications(post({}), fakeDeps({ CRON_SECRET: 'cron' }))).status, 401);
-  let res = await sendNotifications(post({}, auth), fakeDeps({ CRON_SECRET: 'cron' }));
+  const auth = { authorization: 'Bearer ' + CRON };
+  assert.equal((await sendNotifications(post({}), fakeDeps({ CRON_SECRET: CRON }))).status, 401);
+  let res = await sendNotifications(post({}, auth), fakeDeps({ CRON_SECRET: CRON }));
   assert.deepEqual(await res.json(), { configured: false, sent: 0 });
   const queued = [{ id: 1, to_address: '+260971110001', template: 'payment_received', payload: { ref: 'ZS-ABCD1234', amount: 250 } },
     { id: 2, to_address: '+260971110002', template: 'mystery', payload: {} }];
-  const d = fakeDeps({ CRON_SECRET: 'cron', WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_ID: '123' }, text => (text.includes('claim_notifications()') ? queued : []));
+  const d = fakeDeps({ CRON_SECRET: CRON, WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_ID: '123' }, text => (text.includes('claim_notifications()') ? queued : []));
   res = await sendNotifications(post({}, auth), d);
   assert.deepEqual(await res.json(), { configured: true, sent: 1, tried: 2 });
   const msg = d.calls.find(c => c.url).body;
@@ -121,11 +134,11 @@ test('signed webhooks reject null, arrays and nonfinite amounts without database
 });
 
 test('notification transport failures release the claim and allow the remaining batch to send', async () => {
-  const d = fakeDeps({ CRON_SECRET: 'cron', WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_ID: '123' }, sql =>
+  const d = fakeDeps({ CRON_SECRET: CRON, WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_ID: '123' }, sql =>
     sql.includes('claim_notifications()') ? [1, 2].map(id => ({ id, claim_token: 'lease-' + id, to_address: '+260971110001', template: 'order_confirmed', payload: { ref: 'ZS-ABCD1234' } })) : []);
   let count = 0;
   d.fetch = async () => { if (++count === 1) throw new Error('timeout'); return new Response('{}'); };
-  const res = await sendNotifications(post({}, { authorization: 'Bearer cron' }), d);
+  const res = await sendNotifications(post({}, { authorization: 'Bearer ' + CRON }), d);
   assert.equal((await res.json()).sent, 1);
   assert.ok(d.calls.some(c => c.text.includes('Delivery interrupted') && c.params[1] === 'lease-1'));
   assert.ok(d.calls.some(c => c.text.includes("status = 'sent'") && c.params[1] === 'lease-2'));
@@ -158,7 +171,7 @@ test('replayed payment attempts never send another provider prompt', async () =>
 
 test('daily jobs need the schedule\'s secret', async () => {
   assert.equal((await dailyJobs(post({}), fakeDeps())).status, 401);
-  const res = await dailyJobs(post({}, { authorization: 'Bearer cron' }), fakeDeps({ CRON_SECRET: 'cron' }, () => [{ n: 2 }]));
+  const res = await dailyJobs(post({}, { authorization: 'Bearer ' + CRON }), fakeDeps({ CRON_SECRET: CRON }, () => [{ n: 2 }]));
   assert.deepEqual(await res.json(), { payouts_released: 2, laybys_expired: 2, cart_reminders: 2, late_credits: 2, scheduled_prices: 2, price_alerts: 2, records_purged: 2 });
 });
 
@@ -246,8 +259,8 @@ test('courier-webhook needs the courier\'s signature, maps its statuses and reco
 test('send-notifications emails receipts when an email provider is set up, separately from WhatsApp', async () => {
   const queued = [{ id: 7, claim_token: 'lease-7', to_address: 'buyer@example.com', template: 'order_receipt', payload: { ref: 'ZS-ABCD1234', name: 'Chanda <b>', total: 883 } },
     { id: 8, claim_token: 'lease-8', to_address: 'buyer@example.com', template: 'back_in_stock', payload: {} }];
-  const d = fakeDeps({ CRON_SECRET: 'cron', EMAIL_API_KEY: 'ek', EMAIL_FROM: 'Zed Supply <orders@example.com>' }, (text, params) => (text.includes('claim_notifications($1)') && params[0] === 'email' ? queued : []));
-  const res = await sendNotifications(post({}, { authorization: 'Bearer cron' }), d);
+  const d = fakeDeps({ CRON_SECRET: CRON, EMAIL_API_KEY: 'ek', EMAIL_FROM: 'Zed Supply <orders@example.com>' }, (text, params) => (text.includes('claim_notifications($1)') && params[0] === 'email' ? queued : []));
+  const res = await sendNotifications(post({}, { authorization: 'Bearer ' + CRON }), d);
   assert.deepEqual(await res.json(), { configured: false, sent: 0, email: { sent: 1, tried: 2 } });
   const mail = d.calls.find(c => c.url);
   assert.equal(mail.url, 'https://api.resend.com/emails');
