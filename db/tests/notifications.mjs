@@ -17,17 +17,19 @@ try {
   let resume;
   const blocked = new Promise(resolve => { resume = resolve; });
   let sends = 0;
-  const env = { CRON_SECRET: 'test', WHATSAPP_TOKEN: 'test', WHATSAPP_PHONE_ID: 'test' };
+  const env = { CRON_SECRET: 'notification-test-secret'.repeat(2), WHATSAPP_TOKEN: 'test', WHATSAPP_PHONE_ID: 'test' };
   const deps = client => ({ env: k => env[k], userIdForToken: async () => null,
     sql: async (sql, params) => (await client.query(sql, params)).rows,
     fetch: async () => { sends++; began(); await blocked; return new Response('{}'); } });
-  const req = () => new Request('https://test/f', { method: 'POST', headers: { authorization: 'Bearer test' } });
+  const req = () => new Request('https://test/f', { method: 'POST', headers: { authorization: 'Bearer ' + env.CRON_SECRET } });
   const first = sendNotifications(req(), deps(a));
-  await started;
+  await Promise.race([started, first.then(response => {
+    assert.fail(`Worker returned HTTP ${response.status} before starting a send`);
+  })]);
   try {
     const second = await sendNotifications(req(), deps(b));
     assert.equal((await second.json()).tried, 0, 'overlapping worker must not reclaim a sending message');
-  } finally { resume(); await first; }
+  } finally { resume(); assert.equal((await first).status, 200); }
   assert.equal(sends, 1);
   const reset = await a.query(`UPDATE notifications SET status = 'processing', attempts = 1,
     claimed_at = now() - interval '11 minutes', claim_token = gen_random_uuid() WHERE id = $1 RETURNING claim_token`, ids);
