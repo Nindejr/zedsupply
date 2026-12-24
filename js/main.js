@@ -2106,7 +2106,7 @@
   function optionsHTML(p, sel) {
     return ZP.options(p).map(function (o) {
       var cur = sel[o.key] || '';
-      return '<fieldset class="popt popt--' + o.key + '"><legend>' + o.name + ': <strong data-opt-label="' + o.key + '">' + esc(cur || 'choose one') + '</strong></legend><div class="popt__list">' +
+      return '<fieldset class="popt popt--' + o.key + '"><legend>' + esc(o.name) + ': <strong data-opt-label="' + o.key + '">' + esc(cur || 'choose one') + '</strong></legend><div class="popt__list">' +
         o.values.map(function (v, i) {
           var id = 'po-' + o.key + '-' + i, out = (p.variants || []).length && !ZP.valueInStock(p, o.key, v.label, sel);
           return '<span class="popt__item' + (out ? ' is-out' : '') + '"><input type="radio" name="po-' + o.key + '" id="' + id + '" value="' + esc(v.label) + '"' + (v.label === cur ? ' checked' : '') + '>' +
