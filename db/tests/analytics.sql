@@ -1,5 +1,5 @@
 -- Run after db/tests/supabase_stub.sql and all migrations on an isolated test database.
--- Leaves no fixtures. Covers 045: analytics access by role and the owner's changes to it,
+-- Leaves no fixtures. Covers 045 and 046: analytics access by role and the owner's changes to it,
 -- targets, saved views, input checks, and figures worked out from known orders.
 BEGIN;
 CREATE FUNCTION pg_temp.expect_rejection(statement text) RETURNS void LANGUAGE plpgsql AS $$
@@ -154,4 +154,25 @@ SELECT pg_temp.admin();
 SET LOCAL ROLE anon;
 SELECT pg_temp.expect_rejection($q$SELECT public.staff_analytics('overview', current_date, current_date)$q$);
 SELECT pg_temp.expect_rejection($q$SELECT public.staff_analytics_access()$q$);
+
+-- ---------- Refunds follow the order filters (046) ----------
+-- A K50 refund on a mobile-money order: it counts with no filter and with that payment method,
+-- and not when the filter excludes the order (net sales used to go negative here)
+SELECT pg_temp.admin();
+INSERT INTO payments (order_id, provider, provider_ref, method, amount_zmw, status)
+SELECT id, 'test', 'AN-PAY-1', 'mtn', 450, 'paid' FROM orders WHERE ref = 'ZS-ANA001';
+INSERT INTO refund_events (payment_id, provider_ref, amount_zmw) SELECT id, 'AN-REF-1', 50 FROM payments WHERE provider_ref = 'AN-PAY-1';
+SELECT pg_temp.signed_in('00000000-0000-0000-0000-0000000a0001');
+SELECT pg_temp.assert_true((pg_temp.area('overview') #>> '{kpis,refunds,cur}')::numeric = 50, 'refund counted with no filter');
+SELECT pg_temp.assert_true((pg_temp.area('overview') #>> '{kpis,net_sales,cur}')::numeric = 1145, 'net sales less the refund');
+SELECT pg_temp.assert_true((pg_temp.area('overview', 30, '{"payment_method":"mobile_money"}') #>> '{kpis,refunds,cur}')::numeric = 50, 'refund counted when its order matches');
+SELECT pg_temp.assert_true((pg_temp.area('overview', 30, '{"payment_method":"cod"}') #>> '{kpis,refunds,cur}')::numeric = 0, 'refund left out when its order does not match');
+SELECT pg_temp.assert_true((pg_temp.area('overview', 30, '{"payment_method":"cod"}') #>> '{kpis,net_sales,cur}')::numeric = 0, 'net sales never take other orders'' refunds');
+SELECT pg_temp.assert_true((pg_temp.area('overview', 30, '{"province":"copperbelt","tz":"UTC"}') #>> '{kpis,refunds,cur}')::numeric = 0, 'province filter, with a time zone');
+SELECT pg_temp.assert_true((pg_temp.area('sales', 30, '{"payment_method":"cod"}') #>> '{waterfall,refunds}')::numeric = 0, 'sales build-up follows the filter');
+SELECT pg_temp.assert_true((pg_temp.area('sales') #>> '{waterfall,refunds}')::numeric = 50, 'sales build-up with no filter');
+SELECT pg_temp.assert_true((pg_temp.area('finance', 30, '{"payment_method":"cod"}') #>> '{refunds,amount}')::numeric = 0, 'financial refunds follow the filter');
+SELECT pg_temp.assert_true((pg_temp.area('finance', 30, '{"payment_method":"mobile_money"}') #>> '{refunds,amount}')::numeric = 50, 'financial refunds when the order matches');
+SELECT pg_temp.assert_true((SELECT sum((x ->> 'refunded')::numeric) FROM jsonb_array_elements(pg_temp.area('finance') -> 'series') x) = 50, 'financial series includes the refund');
+
 ROLLBACK;

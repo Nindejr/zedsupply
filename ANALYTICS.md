@@ -2,7 +2,7 @@
 
 The statistics and analytics dashboard is at **Admin → Analytics** (`/admin/#/analytics`).
 Every figure is worked out on the server from the shop's own records by `public.staff_analytics`
-(migration `20261225000045_analytics.sql`). The page (`js/admin-analytics.js`) draws the figures with
+(migrations `20261225000045_analytics.sql` and `20261225000046_analytics_refund_filters.sql`). The page (`js/admin-analytics.js`) draws the figures with
 `js/admin-charts.js`, which uses plain SVG and no third-party code, so the admin page's strict
 Content-Security-Policy still holds.
 
@@ -46,8 +46,9 @@ are labelled on the page.
 ## Filters and periods
 
 - One filter bar applies to every chart. Province, department, payment and fulfilment narrow the
-  order figures; shop-wide totals such as new accounts and refunds aren't narrowed by them, and the
-  page says so when those filters are on. The filters are:
+  order figures, and refunds count only when they belong to a matching order. New accounts,
+  commission and payouts stay shop-wide, and the page says so when those filters are on. The
+  filters are:
   - period: real time, today, yesterday, the last 7, 30 or 90 days, this or last week, month,
     quarter or year, year to date, all time (the last five years), or custom dates;
   - comparison with the period before;
@@ -71,7 +72,7 @@ day, in the chosen time zone. A buyer is an account, or a guest identified by ph
 | Figure | Definition | Formula |
 | --- | --- | --- |
 | Sales | Charged for orders that weren't cancelled: item prices after vouchers, plus delivery fees and any VAT added | Σ (order total + delivery fee) |
-| Net sales | Sales less refunds paid in the period | Sales − refunds |
+| Net sales | Sales less refunds paid in the period (with filters on, refunds on matching orders only) | Sales − refunds |
 | Orders | Orders not cancelled | count |
 | Average order value | Typical spend per order | Sales ÷ orders |
 | Items sold | Units on orders not cancelled | Σ quantity |
