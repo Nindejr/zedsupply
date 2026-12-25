@@ -2,7 +2,8 @@
 
 The statistics and analytics dashboard is at **Admin → Analytics** (`/admin/#/analytics`).
 Every figure is worked out on the server from the shop's own records by `public.staff_analytics`
-(migrations `20261225000045_analytics.sql` and `20261225000046_analytics_refund_filters.sql`). The page (`js/admin-analytics.js`) draws the figures with
+(migrations `20261225000045_analytics.sql`, `20261225000046_analytics_refund_filters.sql` and
+`20261225000047_analytics_payment_filters.sql`). The page (`js/admin-analytics.js`) draws the figures with
 `js/admin-charts.js`, which uses plain SVG and no third-party code, so the admin page's strict
 Content-Security-Policy still holds.
 
@@ -46,9 +47,10 @@ are labelled on the page.
 ## Filters and periods
 
 - One filter bar applies to every chart. Province, department, payment and fulfilment narrow the
-  order figures, and refunds count only when they belong to a matching order. New accounts,
-  commission and payouts stay shop-wide, and the page says so when those filters are on. The
-  filters are:
+  order figures. The Financial tab includes payments, attempts and refunds recorded in the period for
+  matching orders, even if the buyer ordered earlier. Payment filters use the order's payment
+  method. New accounts, commission and payouts stay shop-wide, and the page says so when those
+  filters are on. The filters are:
   - period: real time, today, yesterday, the last 7, 30 or 90 days, this or last week, month,
     quarter or year, year to date, all time (the last five years), or custom dates;
   - comparison with the period before;
@@ -80,7 +82,7 @@ day, in the chosen time zone. A buyer is an account, or a guest identified by ph
 | New buyers | Buyers whose first ever order is in the period | |
 | Returning buyers | Buyers who had ordered before the period | Buyers − new buyers |
 | Cancellation rate | Share of orders placed that were cancelled | cancelled ÷ placed × 100 |
-| Collected | Payments recorded on orders placed in the period | Σ paid |
+| Collected | Payments recorded on orders placed in the period (the Financial tab counts payments by the day they were received) | Σ paid |
 | Refunds | Refunds paid out in the period | Σ refund events |
 | Commission earned | Commission on seller payouts created in the period | Σ payout commission |
 | New accounts | Buyer accounts created (staff excluded) | count |
