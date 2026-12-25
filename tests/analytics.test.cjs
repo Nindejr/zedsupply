@@ -145,6 +145,7 @@ test('analytics page: period ranges, address round trip and insights', () => {
   assert.equal(new Date(lm[1] + 'T12:00:00Z').getUTCDate(), new Date(Date.UTC(+lm[1].slice(0, 4), +lm[1].slice(5, 7), 0)).getUTCDate(), 'ends on the last day of the month');
   assert.deepEqual(Array.from(X.range('custom', tz, '2026-03-01', '2026-02-01')), ['2026-02-01', '2026-02-01'], 'a reversed custom range is put right');
   assert.equal(X.range('custom', tz, '2026-03-01', '2999-01-01')[1], today, 'never past today');
+  assert.deepEqual(Array.from(X.range('custom', tz, '2025-13-40', '2025-02-29')), Array.from(X.range('30d', tz)));
   const all = X.range('all', tz); assert.equal((new Date(all[1]) - new Date(all[0])) / 864e5, 1829, 'five years at most, as the server allows');
 
   X.readState('sales', new URLSearchParams('p=custom&from=2026-01-01&to=2026-01-31&province=lusaka&department=%3Cx%3E&cmp=0&tz=Mars/Base'));

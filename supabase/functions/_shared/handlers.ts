@@ -97,7 +97,9 @@ export async function placeOrder(req: Request, deps: Deps): Promise<Response> {
   if (userId !== null) order.user_id = userId;
   else if (!order.contact_name || !order.recipient_phone) return reply(400, { error: 'Add your name and phone number' }, h);
   try {
-    const rows = await deps.sql('SELECT app.place_order($1::jsonb) AS r', [JSON.stringify(order)]);
+    // JSON goes in as text and is cast in SQL: postgres.js encodes a parameter it's told is jsonb
+    // as JSON again, so a JSON string would arrive as one quoted string instead of an object
+    const rows = await deps.sql('SELECT app.place_order($1::text::jsonb) AS r', [JSON.stringify(order)]);
     const placed = rows[0].r as Json;
     // A guest has no account to read the handover code from, so it comes back with the order
     // (and on WhatsApp when the parcel is dispatched). A retry needs the same phone number.
@@ -154,7 +156,7 @@ export async function paymentWebhook(req: Request, deps: Deps): Promise<Response
   const status = STATUS[p.status.toLowerCase()];
   if (!p.ref || p.ref.length > 120 || !/^ZS-[A-Z0-9]{4,12}$/.test(p.order) || !Number.isFinite(p.amount) || !(p.amount > 0) || Math.round(p.amount * 100) / 100 !== p.amount || !status) return reply(400, { error: 'Missing or unknown fields' });
   try {
-    const rows = await deps.sql('SELECT app.record_payment($1, $2, $3, $4, $5, $6, $7::jsonb) AS r',
+    const rows = await deps.sql('SELECT app.record_payment($1, $2, $3, $4, $5, $6, $7::text::jsonb) AS r',
       [provider, p.ref, p.order, p.amount, status, p.method || null, raw]);
     return reply(200, rows[0].r as Json);
   } catch (e) {
@@ -419,7 +421,7 @@ export async function courierQuote(req: Request, deps: Deps): Promise<Response> 
   const p = quoteRequest((await readJson(req)) as Json);
   if (!p) return reply(400, { error: 'Send the cart as JSON with 1 to 50 items' }, h);
   let q: Json;
-  try { q = (await deps.sql('SELECT app.delivery_quote($1::jsonb) AS q', [JSON.stringify(p)]))[0].q as Json; }
+  try { q = (await deps.sql('SELECT app.delivery_quote($1::text::jsonb) AS q', [JSON.stringify(p)]))[0].q as Json; }
   catch (e) { const m = dbMessage(e); return reply(m.status, { error: m.message }, h); }
   const url = deps.env('COURIER_API_URL'), key = deps.env('COURIER_API_KEY'), courier = deps.env('COURIER_API_COURIER');
   const live = !!(url && key && courier && url.startsWith('https://') && deps.env('COURIER_CONTRACT_VALIDATED') === 'true' && p.courier_id === courier);
@@ -446,7 +448,7 @@ export async function courierQuote(req: Request, deps: Deps): Promise<Response> 
   const total = pending ? null : Math.round(parcels.reduce((n, x) => n + Number(x.fee), 0) * 100) / 100;
   let quoteId: unknown = null;
   if (changed) {
-    try { quoteId = (await deps.sql('SELECT app.save_delivery_quote($1::jsonb, $2::jsonb) AS id', [JSON.stringify(p), JSON.stringify({ parcels })]))[0].id; }
+    try { quoteId = (await deps.sql('SELECT app.save_delivery_quote($1::text::jsonb, $2::text::jsonb) AS id', [JSON.stringify(p), JSON.stringify({ parcels })]))[0].id; }
     catch (e) { const m = dbMessage(e); return reply(m.status, { error: m.message }, h); }
   }
   return reply(200, { quote_id: quoteId, speed: q.speed, parcels, total, pending, currency: 'ZMW' }, h);

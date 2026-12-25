@@ -45,7 +45,9 @@ are labelled on the page.
 
 ## Filters and periods
 
-- One filter bar applies to every chart. The filters are:
+- One filter bar applies to every chart. Province, department, payment and fulfilment narrow the
+  order figures; shop-wide totals such as new accounts and refunds aren't narrowed by them, and the
+  page says so when those filters are on. The filters are:
   - period: real time, today, yesterday, the last 7, 30 or 90 days, this or last week, month,
     quarter or year, year to date, all time (the last five years), or custom dates;
   - comparison with the period before;
