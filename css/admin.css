@@ -269,3 +269,38 @@
 /* Local admin preview (js/admin-preview.js): shown only on this computer, with sample data */
 .admin-preview-bar { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 0.75rem; padding: 0.45rem 1rem; background: var(--gold-gloss); color: #2A1C00; font-size: 0.9rem; text-align: center; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
 .admin-preview-bar a { color: #2A1C00; font-weight: 700; }
+
+/* ---------- Same frame as the shop ----------
+   The header, menu bar, panels and footer use the shop's own colours and glass surfaces
+   (css/style.css: --color-header, --color-subnav, --panel-glass, --float-shadow, --gold-gloss),
+   so the admin reads as part of Zed Supply rather than a separate tool. */
+.admin-bar { padding: 0.55rem clamp(0.75rem, 3vw, 1.5rem); min-height: 72px; }
+.admin-bar__brand img { width: clamp(118px, 38vw, 190px); height: auto; aspect-ratio: 379 / 96; object-fit: contain; }
+@media (min-width: 900px) { .admin-bar__brand img { width: 220px; } }
+.admin-bar__brand span { font-size: 0.75rem; padding: 0.15rem 0.6rem; box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 2px 6px rgb(0 0 0 / 0.25); }
+.admin-subnav { background: var(--color-subnav); color: #FFFFFF; --color-focus: #F5A623; }
+.admin-subnav__inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.55rem 1rem; font-size: 0.9rem; }
+.admin-subnav a { color: #FFFFFF; font-weight: 700; text-decoration: none; padding: 0.3rem 0.5rem; border-radius: 6px; }
+.admin-subnav a:hover { background: rgb(255 255 255 / 0.12); text-decoration: underline; }
+.admin-nav a { background: var(--panel-glass); border: 1px solid var(--glass-border); border-radius: var(--radius); box-shadow: var(--float-shadow);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.admin-nav a:hover { border-color: rgb(245 197 66 / 0.8); box-shadow: var(--float-hover-shadow); }
+.admin-nav a[aria-current="page"] { border-color: rgb(231 174 52 / 0.9); box-shadow: inset 4px 0 0 #E0A82E, var(--float-shadow);
+  background: linear-gradient(135deg, rgb(245 197 66 / 0.16), transparent 60%), var(--panel-glass); color: var(--color-heading); }
+.admin-tile { background: var(--panel-glass); border: 1px solid var(--glass-border); box-shadow: var(--float-shadow);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.admin-tile.is-warn { background: linear-gradient(135deg, rgb(245 197 66 / 0.18), transparent 70%), var(--panel-glass); }
+@media (hover: hover) and (pointer: fine) {
+  .admin-nav a:hover, a.admin-tile:hover, .ax-kpi:hover { transform: translateY(-2px); }
+  a.admin-tile:hover, .ax-kpi:hover { border-color: rgb(245 197 66 / 0.8); box-shadow: var(--float-hover-shadow); }
+}
+@media (prefers-reduced-motion: reduce) { .admin-nav a, .admin-tile { transition: none; } .admin-nav a:hover, a.admin-tile:hover, .ax-kpi:hover { transform: none; } }
+.ax-kpi, .ax-card, .ax-filters, .ax-insights-box { box-shadow: var(--float-shadow); }
+.ax-tabs a { background: var(--panel-glass); border-color: var(--glass-border); box-shadow: var(--float-shadow); }
+.ax-tabs a[aria-current="page"] { background: var(--color-primary); border-color: var(--color-primary); }
+.admin-foot { position: relative; margin-top: 2rem; background: var(--color-footer); color: #C8D3E6; font-size: 0.9rem; --color-focus: #F5A623; }
+.admin-foot::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold-gloss); }
+.admin-foot__inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.5rem; padding: 1.5rem 1rem; text-align: center; }
+.admin-foot img { width: 150px; height: auto; }
+.admin-foot p { margin: 0; max-width: 46rem; }
+@media print { .admin-subnav, .admin-foot { display: none !important; } }
