@@ -1,5 +1,5 @@
 -- Run after db/tests/supabase_stub.sql and all migrations on an isolated test database.
--- Leaves no fixtures. Covers 045 and 046: analytics access by role and the owner's changes to it,
+-- Leaves no fixtures. Covers 045 to 047: analytics access by role and the owner's changes to it,
 -- targets, saved views, input checks, and figures worked out from known orders.
 BEGIN;
 CREATE FUNCTION pg_temp.expect_rejection(statement text) RETURNS void LANGUAGE plpgsql AS $$
@@ -174,5 +174,26 @@ SELECT pg_temp.assert_true((pg_temp.area('sales') #>> '{waterfall,refunds}')::nu
 SELECT pg_temp.assert_true((pg_temp.area('finance', 30, '{"payment_method":"cod"}') #>> '{refunds,amount}')::numeric = 0, 'financial refunds follow the filter');
 SELECT pg_temp.assert_true((pg_temp.area('finance', 30, '{"payment_method":"mobile_money"}') #>> '{refunds,amount}')::numeric = 50, 'financial refunds when the order matches');
 SELECT pg_temp.assert_true((SELECT sum((x ->> 'refunded')::numeric) FROM jsonb_array_elements(pg_temp.area('finance') -> 'series') x) = 50, 'financial series includes the refund');
+
+-- A collection and attempt this month on a 45-day-old order (047).
+SELECT pg_temp.admin();
+INSERT INTO payments (order_id, provider, provider_ref, method, amount_zmw, status)
+SELECT id, 'test', 'AN-PAY-2', 'mtn', 1000, 'paid' FROM orders WHERE ref = 'ZS-ANA005';
+INSERT INTO payment_attempts (order_id, attempt_key, provider_reference, amount_zmw, phone)
+SELECT id, 'PAY-ANA00501', 'AN-ATTEMPT-1', 1000, recipient_phone FROM orders WHERE ref = 'ZS-ANA005';
+SELECT pg_temp.signed_in('00000000-0000-0000-0000-0000000a0001');
+DO $$
+DECLARE
+  excluded jsonb := pg_temp.area('finance', 30, '{"payment_method":"cod"}');
+  included jsonb := pg_temp.area('finance', 30, '{"payment_method":"mobile_money","fulfilment":"delivery"}');
+BEGIN
+  PERFORM pg_temp.assert_true(excluded->'payments' = '[]' AND excluded->'methods' = '[]'
+    AND excluded->'attempts' = '[]', 'excluded orders do not contribute payment activity');
+  PERFORM pg_temp.assert_true((SELECT sum((x->>'collected')::numeric) FROM jsonb_array_elements(excluded->'series') x) = 0, 'excluded collections');
+  PERFORM pg_temp.assert_true((included #>> '{attempts,0,amount}')::numeric = 1000, 'attempt on an older matching order');
+  PERFORM pg_temp.assert_true((included #>> '{methods,0,amount}')::numeric = 1450, 'method includes both collections');
+  PERFORM pg_temp.assert_true((SELECT sum((x->>'collected')::numeric) FROM jsonb_array_elements(included->'series') x) = 1450, 'collection dates determine the series');
+  PERFORM pg_temp.assert_true(included->'payments' = pg_temp.area('finance')->'payments', 'matching all orders preserves totals');
+END $$;
 
 ROLLBACK;

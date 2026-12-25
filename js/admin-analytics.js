@@ -474,7 +474,7 @@
     var parts = [], r = range(state.period, state.tz, state.from, state.to);
     parts.push((PERIODS.filter(function (p) { return p[0] === state.period; })[0] || [0, ''])[1] + ' (' + niceDate(r[0]) + (r[0] !== r[1] ? ' – ' + niceDate(r[1]) : '') + ')');
     Object.keys(state.filters).forEach(function (k) { parts.push(k.replace('_', ' ') + ': ' + state.filters[k]); });
-    if (Object.keys(state.filters).length) parts.push('Refunds follow these filters; new accounts, commission and payouts are for the whole shop.');
+    if (Object.keys(state.filters).length) parts.push('Order filters apply to refunds and to payments and attempts on the Financial tab. New accounts, commission and payouts cover the whole shop.');
     if (F.currency && F.currency.code !== 'ZMW') parts.push('amounts converted to ' + F.currency.code + ' at ' + F.currency.rate + ' per K1');
     return parts.join(' · ');
   }
