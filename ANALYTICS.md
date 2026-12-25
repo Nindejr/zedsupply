@@ -1,0 +1,172 @@
+# Admin analytics
+
+The statistics and analytics dashboard is at **Admin → Analytics** (`/admin/#/analytics`).
+Every figure is worked out on the server from the shop's own records by `public.staff_analytics`
+(migration `20261225000045_analytics.sql`). The page (`js/admin-analytics.js`) draws the figures with
+`js/admin-charts.js`, which uses plain SVG and no third-party code, so the admin page's strict
+Content-Security-Policy still holds.
+
+Nothing on the dashboard is invented. If the database has no source for a figure, such as visits,
+devices, costs or server load, the dashboard says so and names the source to connect (see
+[Outstanding integrations](#outstanding-integrations)). Forecasts, targets and converted currencies
+are labelled on the page.
+
+## Access
+
+- Staff sign in as for the rest of the admin, with an email code and an authenticator app (aal2).
+  The server refuses analytics to anyone else.
+- The dashboard has 13 areas: executive overview, sales and revenue, financial, products and
+  inventory, orders and deliveries, users and customers, customer care, marketing and conversions,
+  geography, website traffic, system performance, security and audit, and data quality.
+- The **owner** sees every area. In *Dashboard settings → Who sees each area*, the owner decides which
+  roles (operations, support, catalogue, finance) see the other areas. The server checks these rules
+  on every request, and each change is written to the audit log as `set_analytics_access`.
+- Starting access:
+
+| Area | Roles besides the owner |
+| --- | --- |
+| Executive overview, Sales, Customers, Geography | operations, finance |
+| Financial | finance |
+| Products and inventory | operations, catalogue, finance |
+| Orders and deliveries, System performance | operations |
+| Customer care | operations, support |
+| Marketing | catalogue, finance |
+| Website traffic | operations, catalogue, finance |
+| Security and audit | owner only |
+| Data quality | operations, catalogue |
+
+- Finance and the owner set **monthly targets** for sales, orders and new buyers. These are logged as
+  `set_analytics_target`. A target is shared out across the days of its month, so a 10-day period
+  in a 31-day month is measured against 10/31 of that month's target.
+- Each staff member can keep up to 20 **saved views** (filters and key-figure layout). Nobody else
+  can see them.
+- Top buyers are shown as "Account N" or "Guest" plus the last four digits of the phone number. To
+  see who a buyer is, open them in Orders, where access is already limited by role.
+
+## Filters and periods
+
+- One filter bar applies to every chart. The filters are:
+  - period: real time, today, yesterday, the last 7, 30 or 90 days, this or last week, month,
+    quarter or year, year to date, all time (the last five years), or custom dates;
+  - comparison with the period before;
+  - province, department, payment method, fulfilment, and time zone (Africa/Lusaka by default).
+- Filters are kept in the page address, so a view can be bookmarked or shared with a colleague who
+  has the same access. You can also click a department, province or payment method on a chart to
+  filter by it.
+- **Comparison** uses the same number of days immediately before the chosen period.
+- **Grouping:** each day for periods up to 92 days, each week up to two years, each month beyond that.
+- **Real time** shows today's figures and refreshes every minute. Auto-refresh can also be set to every
+  1, 5 or 15 minutes in *Dashboard settings*.
+- **Currency:** records are in Zambian Kwacha (ZMW). *Dashboard settings* can show amounts in USD, ZAR,
+  GBP, EUR or CNY at a rate you enter on that device. Converted amounts are labelled, and exported
+  files stay in kwacha.
+
+## Key figures (definitions)
+
+"Orders in the period" are orders placed between the start of the first day and the end of the last
+day, in the chosen time zone. A buyer is an account, or a guest identified by phone number.
+
+| Figure | Definition | Formula |
+| --- | --- | --- |
+| Sales | Charged for orders that weren't cancelled: item prices after vouchers, plus delivery fees and any VAT added | Σ (order total + delivery fee) |
+| Net sales | Sales less refunds paid in the period | Sales − refunds |
+| Orders | Orders not cancelled | count |
+| Average order value | Typical spend per order | Sales ÷ orders |
+| Items sold | Units on orders not cancelled | Σ quantity |
+| Buyers | Different people who ordered | count(distinct buyer) |
+| New buyers | Buyers whose first ever order is in the period | |
+| Returning buyers | Buyers who had ordered before the period | Buyers − new buyers |
+| Cancellation rate | Share of orders placed that were cancelled | cancelled ÷ placed × 100 |
+| Collected | Payments recorded on orders placed in the period | Σ paid |
+| Refunds | Refunds paid out in the period | Σ refund events |
+| Commission earned | Commission on seller payouts created in the period | Σ payout commission |
+| New accounts | Buyer accounts created (staff excluded) | count |
+| On-time delivery | Parcels with a promised day that arrived by it | (promised − late) ÷ promised × 100 |
+| Repeat rate | Share of everyone who has ordered, up to the end of the period, with two or more orders | |
+| Lifetime value | Average total spend per buyer, for everyone who has ordered up to the end of the period | |
+| Active buyers (day / 7 days / 30 days) | Buyers who placed an order on the period's last day, or in the 7 or 30 days up to it. Sign-ins are in Auth logs | |
+| Hours to dispatch / deliver | From order placed to the parcel's dispatched / delivered event | median, quartiles, 90th percentile |
+| First reply / resolve time | From complaint opened to first staff reply / resolution | |
+| Stock value at listed prices | Units in stock × listed price. Cost prices aren't recorded | |
+
+**Statistics.** Spreads are shown as box plots with the count, mean, median, mode, lowest, highest,
+quartiles, 90th percentile, standard deviation and outlier fence (1.5 × the interquartile range).
+Moving averages are trailing.
+
+**Forecasts** are least-squares straight lines through the period's values. They come with a 95%
+range (±1.96 × the residual standard error) and the fit (r²).
+
+**Unusual days** are those at least 2.5 standard deviations from the period's mean; at least
+7 points are needed.
+
+**Correlation** is Pearson's r, and it is labelled as not proving cause.
+
+**Insights** report:
+- figures that moved by 15% or more (counts need at least 5);
+- unusual days;
+- progress against targets;
+- stock running out, orders waiting to be confirmed, and payments to check;
+- cancellations above 10%.
+
+## Exports and reports
+
+- **CSV**: opens in Excel; text that looks like a formula is neutralised.
+- **Excel**: SpreadsheetML (`.xls`), with numbers stored as numbers.
+- **JSON**: the full figures, plus the period, filters and time zone.
+- **Print / PDF**: through the browser's print window; controls are hidden when printing.
+- **Single charts**: each one downloads as **SVG** or **PNG**, and its figures as CSV. Charts can also
+  be expanded to full screen.
+- *Reports and exports* puts several areas into one printable document.
+- **Scheduled email reports** need the email service and a scheduled job (see below).
+
+## Accessibility and layout
+
+- Each chart has a text summary for screen readers and a "Show the figures" table.
+- Tooltips appear on hover and on keyboard focus.
+- Legends are buttons that hide or show a series.
+- Colours meet 3:1 against the card, and labels on coloured tiles meet 4.5:1, in both light and dark
+  mode.
+- The dashboard follows the device's light or dark setting, as the rest of the site does, and works on
+  phones without sideways scrolling.
+- Key-figure cards can be dragged into order, or ordered and hidden in *Dashboard settings*. The
+  layout is kept on that device and can be restored to the standard one.
+- `tests/browser/analytics.spec.cjs` runs axe accessibility checks.
+
+## Configuration
+
+| Setting | Where |
+| --- | --- |
+| Who sees each area | Dashboard settings (owner); table `analytics_access` |
+| Monthly targets | Dashboard settings (finance, owner); table `analytics_targets` |
+| Saved views | "Save this view"; table `analytics_views` (per person) |
+| Key figures shown, display currency, auto-refresh | Dashboard settings, stored on the device |
+| Default time zone | Africa/Lusaka; change per view with the Time zone filter |
+
+## Outstanding integrations
+
+These parts of the specification need data the shop doesn't hold yet. The dashboard shows a "Needs a
+data source" note in their place.
+
+| Figures | Source to connect |
+| --- | --- |
+| Visitors, sessions, page views, bounce and engagement, landing and exit pages, traffic sources, search, devices, browsers, visitor locations, Core Web Vitals, real-time visitors, product views | GA4 Data API, through a server function with a service account kept as a Supabase secret |
+| Heatmaps and session recordings | Microsoft Clarity (already on the shop for visitors who accept cookies) |
+| Server load, database, storage, bandwidth, API response times, HTTP errors | Supabase Management API (access token as a secret) |
+| Uptime, downtime, incidents | An external uptime monitor and its API |
+| Sign-in attempts, lockouts | Supabase Auth audit log. Shown automatically when the database can read it; otherwise Authentication → Logs |
+| Costs, expenses, gross and net profit, margins, cash flow | An expenses ledger or the accounting system's export |
+| Ad spend, ROAS, cost per click, acquisition cost | Google Ads, Meta and LinkedIn reporting APIs, or monthly figures entered by finance |
+| Scheduled emailed reports | `EMAIL_API_KEY` (see INTEGRATION-READINESS.md) and a scheduled job |
+| Questions in plain language | Possible later through the existing AI helper, answering only from these figures |
+| District-level geography | Orders record town and province, not district |
+
+## Tests
+
+- `db/tests/analytics.sql` covers access by role, the owner's access changes, every area over 1, 30,
+  400 and 1830 days, figures checked against known orders, filters, input checks, targets and saved
+  views.
+- `tests/analytics.test.cjs` covers the statistics, formatting, chart output, empty states, escaping,
+  period ranges and insights.
+- `tests/browser/analytics.spec.cjs` uses `tests/browser/analytics-fixture.json`, which is the real
+  server output for the database test's records. It covers every area, filters, drill-down,
+  tooltips, legends, exports, saved views, targets, access settings, role limits and accessibility.
