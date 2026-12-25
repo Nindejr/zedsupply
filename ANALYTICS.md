@@ -12,6 +12,26 @@ devices, costs or server load, the dashboard says so and names the source to con
 [Outstanding integrations](#outstanding-integrations)). Forecasts, targets and converted currencies
 are labelled on the page.
 
+## Local preview (no database or account)
+
+To see the admin panel and the dashboard on your own computer before anything goes to staging:
+
+```
+npm run preview:admin
+```
+
+- This opens `http://127.0.0.1:4174/admin/index.html?preview=1#/analytics` in your browser.
+- Sign-in is skipped and every section shows sample data. The analytics figures are the server's
+  real output for the database test's sample orders.
+- A gold banner says it's a preview. Nothing is saved or sent anywhere: saving shows "Preview:
+  nothing is saved", and the page makes no outside requests.
+- To see another role's view, run `npm run preview:admin -- finance` (or operations, support,
+  catalogue).
+- "Leave preview" on the banner turns it off. Press Ctrl+C in the terminal to stop.
+- The preview (`js/admin-preview.js`) only switches on at `localhost` or `127.0.0.1` with
+  `?preview=1`, so it never runs on the published sites. The sample figures are only served by
+  the local server.
+
 ## Access
 
 - Staff sign in as for the rest of the admin, with an email code and an authenticator app (aal2).
