@@ -1,0 +1,2371 @@
+{
+ "areas": {
+  "sales": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "sales",
+   "from": "2026-11-26",
+   "unit": "day",
+   "daily": [
+    {
+     "d": "2026-12-22",
+     "sales": 245,
+     "orders": 1
+    },
+    {
+     "d": "2026-12-23",
+     "sales": 450,
+     "orders": 1
+    },
+    {
+     "d": "2026-12-24",
+     "sales": 500,
+     "orders": 1
+    }
+   ],
+   "plans": [
+    {
+     "key": "full",
+     "sales": 1195,
+     "orders": 3
+    }
+   ],
+   "series": [
+    {
+     "b": "2026-11-26",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-11-27",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-11-28",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-11-29",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-11-30",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-01",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-02",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-03",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-04",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-05",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-06",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-07",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-08",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-09",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-10",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-11",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-12",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-13",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-14",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-15",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-16",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-17",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-18",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-19",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-20",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-21",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-22",
+     "sales": 245,
+     "orders": 1,
+     "refunds": 0,
+     "delivery": 45,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-23",
+     "sales": 450,
+     "orders": 1,
+     "refunds": 0,
+     "delivery": 50,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-24",
+     "sales": 500,
+     "orders": 1,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    },
+    {
+     "b": "2026-12-25",
+     "sales": 0,
+     "orders": 0,
+     "refunds": 0,
+     "delivery": 0,
+     "discounts": 0
+    }
+   ],
+   "filters": {},
+   "heatmap": [
+    {
+     "n": 1,
+     "dow": 2,
+     "hour": 13
+    },
+    {
+     "n": 1,
+     "dow": 3,
+     "hour": 13
+    },
+    {
+     "n": 1,
+     "dow": 4,
+     "hour": 13
+    }
+   ],
+   "products": [
+    {
+     "id": "ANA",
+     "sales": 600,
+     "title": "Lantern",
+     "units": 3
+    },
+    {
+     "id": "ANB",
+     "sales": 500,
+     "title": "Kettle",
+     "units": 1
+    }
+   ],
+   "histogram": [
+    {
+     "n": 0,
+     "to": 100,
+     "from": 0
+    },
+    {
+     "n": 1,
+     "to": 250,
+     "from": 100
+    },
+    {
+     "n": 1,
+     "to": 500,
+     "from": 250
+    },
+    {
+     "n": 1,
+     "to": 1000,
+     "from": 500
+    },
+    {
+     "n": 0,
+     "to": 2500,
+     "from": 1000
+    },
+    {
+     "n": 0,
+     "to": 5000,
+     "from": 2500
+    },
+    {
+     "n": 0,
+     "to": 10000,
+     "from": 5000
+    },
+    {
+     "n": 0,
+     "to": null,
+     "from": 10000
+    }
+   ],
+   "waterfall": {
+    "items": 1100,
+    "refunds": 0,
+    "delivery": 95,
+    "discounts": 0,
+    "vat_added": 0
+   },
+   "fulfilment": [
+    {
+     "key": "delivery",
+     "sales": 1195,
+     "orders": 3
+    }
+   ],
+   "items_sold": 4,
+   "departments": [
+    {
+     "id": "andept",
+     "name": "Analytics test",
+     "sales": 1100,
+     "units": 4
+    }
+   ],
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "order_values": {
+    "n": 3,
+    "q1": 347.5,
+    "q3": 475,
+    "max": 500,
+    "min": 245,
+    "p90": 490,
+    "mean": 398.33,
+    "mode": 245,
+    "median": 450,
+    "stddev": 135.12
+   },
+   "previous_from": "2026-10-27",
+   "payment_methods": [
+    {
+     "key": "mobile_money",
+     "sales": 1195,
+     "orders": 3
+    }
+   ]
+  },
+  "orders": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "orders",
+   "from": "2026-11-26",
+   "unit": "day",
+   "funnel": {
+    "placed": 4,
+    "confirmed": 2,
+    "delivered": 1,
+    "dispatched": 1
+   },
+   "series": [
+    {
+     "b": "2026-11-26",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-11-27",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-11-28",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-11-29",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-11-30",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-01",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-02",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-03",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-04",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-05",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-06",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-07",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-08",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-09",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-10",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-11",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-12",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-13",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-14",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-15",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-16",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-17",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-18",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-19",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-20",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-21",
+     "placed": 0,
+     "cancelled": 1,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-22",
+     "placed": 1,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-23",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 1,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-24",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 1,
+     "delivered": 0,
+     "dispatched": 0
+    },
+    {
+     "b": "2026-12-25",
+     "placed": 0,
+     "cancelled": 0,
+     "confirmed": 0,
+     "delivered": 0,
+     "dispatched": 0
+    }
+   ],
+   "speeds": [],
+   "status": {
+    "placed": 1,
+    "cancelled": 1,
+    "confirmed": 1,
+    "delivered": 1
+   },
+   "backlog": {
+    "in_transit": 0,
+    "to_confirm": 1,
+    "to_dispatch": 1,
+    "fee_to_quote": 0,
+    "oldest_unconfirmed_hours": 72
+   },
+   "filters": {},
+   "couriers": [],
+   "promises": {
+    "late": 0,
+    "credits": 0,
+    "promised": 0,
+    "credit_amount": 0
+   },
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "cancellations": {},
+   "delivery_fees": 95,
+   "previous_from": "2026-10-27",
+   "hours_to_deliver": {
+    "n": 0
+   },
+   "failed_deliveries": 0,
+   "hours_to_dispatch": {
+    "n": 0
+   }
+  },
+  "system": {
+   "ai": {
+    "status": {},
+    "requests": 0,
+    "input_tokens": 0,
+    "output_tokens": 0
+   },
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "system",
+   "from": "2026-11-26",
+   "unit": "day",
+   "uptime": {
+    "source": "uptime_monitor",
+    "connected": false
+   },
+   "filters": {},
+   "messages": {
+    "errors": [],
+    "status": {
+     "queued": 5
+    },
+    "channels": [
+     {
+      "key": "whatsapp",
+      "sent": 0,
+      "failed": 0,
+      "waiting": 5
+     }
+    ],
+    "backlog_now": 5,
+    "failure_rate": null,
+    "delay_seconds": {
+     "n": 0
+    }
+   },
+   "payments": {},
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "previous_from": "2026-10-27",
+   "courier_events": 0,
+   "infrastructure": {
+    "source": "hosting_metrics",
+    "connected": false
+   },
+   "delivery_quotes": 0
+  },
+  "finance": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "vat": 0,
+   "area": "finance",
+   "from": "2026-11-26",
+   "unit": "day",
+   "costs": {
+    "source": "expenses",
+    "connected": false
+   },
+   "series": [
+    {
+     "b": "2026-11-26",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-11-27",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-11-28",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-11-29",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-11-30",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-01",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-02",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-03",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-04",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-05",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-06",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-07",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-08",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-09",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-10",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-11",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-12",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-13",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-14",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-15",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-16",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-17",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-18",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-19",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-20",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-21",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-22",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-23",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-24",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    },
+    {
+     "b": "2026-12-25",
+     "refunded": 0,
+     "collected": 0,
+     "commission": 0
+    }
+   ],
+   "filters": {},
+   "methods": [],
+   "payouts": [],
+   "refunds": {
+    "n": 0,
+    "amount": 0
+   },
+   "attempts": [],
+   "payments": [],
+   "discounts": 0,
+   "commission": 0,
+   "outstanding": {
+    "amount": 745,
+    "orders": 2
+   },
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "previous_from": "2026-10-27",
+   "payouts_due_now": {
+    "n": 0,
+    "amount": 0
+   },
+   "layby_outstanding": {
+    "amount": 0,
+    "orders": 0
+   }
+  },
+  "support": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "support",
+   "from": "2026-11-26",
+   "unit": "day",
+   "filters": {},
+   "returns": {
+    "kinds": [],
+    "total": 0,
+    "status": {},
+    "refunded": 0
+   },
+   "reviews": {
+    "new": 0,
+    "hidden": 0,
+    "distribution": {}
+   },
+   "questions": {
+    "asked": 0,
+    "answered": 0,
+    "answer_hours": {
+     "n": 0
+    }
+   },
+   "complaints": {
+    "total": 0,
+    "types": [],
+    "series": [
+     {
+      "b": "2026-11-26",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-11-27",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-11-28",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-11-29",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-11-30",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-01",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-02",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-03",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-04",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-05",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-06",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-07",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-08",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-09",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-10",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-11",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-12",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-13",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-14",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-15",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-16",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-17",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-18",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-19",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-20",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-21",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-22",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-23",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-24",
+      "n": 0,
+      "resolved": 0
+     },
+     {
+      "b": "2026-12-25",
+      "n": 0,
+      "resolved": 0
+     }
+    ],
+    "status": {},
+    "on_time": {
+     "due": 0,
+     "met": 0
+    },
+    "open_now": 0,
+    "escalated": 0,
+    "upheld_rate": null,
+    "resolve_hours": {
+     "n": 0
+    },
+    "first_reply_hours": {
+     "n": 0
+    }
+   },
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "cancellations": {},
+   "previous_from": "2026-10-27",
+   "listing_reports": []
+  },
+  "traffic": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "traffic",
+   "from": "2026-11-26",
+   "unit": "day",
+   "source": "web_analytics",
+   "filters": {},
+   "searches": {
+    "saved": []
+   },
+   "connected": false,
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "previous_from": "2026-10-27"
+  },
+  "overview": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "overview",
+   "from": "2026-11-26",
+   "kpis": {
+    "aov": {
+     "cur": 398.33,
+     "pre": 1000
+    },
+    "items": {
+     "cur": 4,
+     "pre": 2
+    },
+    "sales": {
+     "cur": 1195,
+     "pre": 1000
+    },
+    "buyers": {
+     "cur": 2,
+     "pre": 1
+    },
+    "orders": {
+     "cur": 3,
+     "pre": 1
+    },
+    "refunds": {
+     "cur": 0,
+     "pre": 0
+    },
+    "signups": {
+     "cur": 1,
+     "pre": 0
+    },
+    "collected": {
+     "cur": 450,
+     "pre": 1000
+    },
+    "net_sales": {
+     "cur": 1195,
+     "pre": 1000
+    },
+    "commission": {
+     "cur": 0,
+     "pre": 0
+    },
+    "new_buyers": {
+     "cur": 1,
+     "pre": 1
+    },
+    "cancel_rate": {
+     "cur": 25,
+     "pre": 0
+    },
+    "on_time_rate": {
+     "cur": null,
+     "pre": null
+    },
+    "returning_buyers": {
+     "cur": 1,
+     "pre": 0
+    }
+   },
+   "unit": "day",
+   "series": [
+    {
+     "b": "2026-11-26",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-11-27",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-11-28",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-11-29",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-11-30",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-01",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-02",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-03",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-04",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-05",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-06",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-07",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-08",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-09",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-10",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-11",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-12",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-13",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-14",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-15",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-16",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-17",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-18",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-19",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-20",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-21",
+     "sales": 0,
+     "orders": 0,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-22",
+     "sales": 245,
+     "orders": 1,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-23",
+     "sales": 450,
+     "orders": 1,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-24",
+     "sales": 500,
+     "orders": 1,
+     "signups": 0
+    },
+    {
+     "b": "2026-12-25",
+     "sales": 0,
+     "orders": 0,
+     "signups": 1
+    }
+   ],
+   "filters": {},
+   "targets": {},
+   "snapshot": {
+    "low_stock": 1,
+    "to_confirm": 1,
+    "to_dispatch": 1,
+    "out_of_stock": 0,
+    "active_listings": 2,
+    "open_complaints": 0,
+    "registered_users": 1,
+    "payments_to_check": 0
+   },
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "previous_from": "2026-10-27",
+   "previous_series": [
+    {
+     "b": "2026-11-26",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-11-27",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-11-28",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-11-29",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-11-30",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-01",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-02",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-03",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-04",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-05",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-06",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-07",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-08",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-09",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-10",
+     "sales": 1000,
+     "orders": 1
+    },
+    {
+     "b": "2026-12-11",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-12",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-13",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-14",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-15",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-16",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-17",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-18",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-19",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-20",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-21",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-22",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-23",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-24",
+     "sales": 0,
+     "orders": 0
+    },
+    {
+     "b": "2026-12-25",
+     "sales": 0,
+     "orders": 0
+    }
+   ]
+  },
+  "products": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "products",
+   "best": [
+    {
+     "id": "ANA",
+     "sales": 600,
+     "title": "Lantern",
+     "units": 3,
+     "orders": 2
+    },
+    {
+     "id": "ANB",
+     "sales": 500,
+     "title": "Kettle",
+     "units": 1,
+     "orders": 1
+    }
+   ],
+   "from": "2026-11-26",
+   "slow": [],
+   "unit": "day",
+   "carts": {
+    "lines": 0,
+    "buyers": 0
+   },
+   "stock": {
+    "in": 1,
+    "low": 1,
+    "out": 0,
+    "units": 43,
+    "on_request": 0,
+    "value_at_price": 20600
+   },
+   "views": {
+    "source": "web_analytics",
+    "connected": false
+   },
+   "alerts": {
+    "price_drop": 0,
+    "back_in_stock": 0,
+    "rival_cheaper": 0
+   },
+   "status": {
+    "active": 2
+   },
+   "filters": {},
+   "ratings": {
+    "top": [],
+    "average": null,
+    "distribution": {}
+   },
+   "returns": [],
+   "sellers": [
+    {
+     "id": "an-store",
+     "name": "Analytics store",
+     "sales": 1100,
+     "units": 4,
+     "listings": 2
+    }
+   ],
+   "low_stock": [
+    {
+     "id": "ANA",
+     "title": "Lantern",
+     "units": 3,
+     "status": "in"
+    }
+   ],
+   "departments": [
+    {
+     "id": "andept",
+     "name": "Analytics test",
+     "sales": 1100,
+     "units": 4,
+     "listings": 2
+    }
+   ],
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "unsold_count": 0,
+   "previous_from": "2026-10-27"
+  },
+  "security": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "security",
+   "from": "2026-11-26",
+   "unit": "day",
+   "staff": {
+    "roles": {
+     "owner": 1,
+     "finance": 1,
+     "support": 1,
+     "catalogue": 1,
+     "operations": 1
+    },
+    "accounts": 5,
+    "mfa_required": true
+   },
+   "actions": {
+    "total": 0,
+    "recent": [],
+    "series": [
+     {
+      "b": "2026-11-26",
+      "n": 0
+     },
+     {
+      "b": "2026-11-27",
+      "n": 0
+     },
+     {
+      "b": "2026-11-28",
+      "n": 0
+     },
+     {
+      "b": "2026-11-29",
+      "n": 0
+     },
+     {
+      "b": "2026-11-30",
+      "n": 0
+     },
+     {
+      "b": "2026-12-01",
+      "n": 0
+     },
+     {
+      "b": "2026-12-02",
+      "n": 0
+     },
+     {
+      "b": "2026-12-03",
+      "n": 0
+     },
+     {
+      "b": "2026-12-04",
+      "n": 0
+     },
+     {
+      "b": "2026-12-05",
+      "n": 0
+     },
+     {
+      "b": "2026-12-06",
+      "n": 0
+     },
+     {
+      "b": "2026-12-07",
+      "n": 0
+     },
+     {
+      "b": "2026-12-08",
+      "n": 0
+     },
+     {
+      "b": "2026-12-09",
+      "n": 0
+     },
+     {
+      "b": "2026-12-10",
+      "n": 0
+     },
+     {
+      "b": "2026-12-11",
+      "n": 0
+     },
+     {
+      "b": "2026-12-12",
+      "n": 0
+     },
+     {
+      "b": "2026-12-13",
+      "n": 0
+     },
+     {
+      "b": "2026-12-14",
+      "n": 0
+     },
+     {
+      "b": "2026-12-15",
+      "n": 0
+     },
+     {
+      "b": "2026-12-16",
+      "n": 0
+     },
+     {
+      "b": "2026-12-17",
+      "n": 0
+     },
+     {
+      "b": "2026-12-18",
+      "n": 0
+     },
+     {
+      "b": "2026-12-19",
+      "n": 0
+     },
+     {
+      "b": "2026-12-20",
+      "n": 0
+     },
+     {
+      "b": "2026-12-21",
+      "n": 0
+     },
+     {
+      "b": "2026-12-22",
+      "n": 0
+     },
+     {
+      "b": "2026-12-23",
+      "n": 0
+     },
+     {
+      "b": "2026-12-24",
+      "n": 0
+     },
+     {
+      "b": "2026-12-25",
+      "n": 0
+     }
+    ],
+    "heatmap": [],
+    "by_staff": [],
+    "by_action": [],
+    "access_changes": []
+   },
+   "filters": {},
+   "handover": {
+    "failed_attempts": 0,
+    "orders_with_3_or_more": 0
+   },
+   "sign_ins": {
+    "source": "auth_logs",
+    "connected": false
+   },
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "previous_from": "2026-10-27",
+   "account_deletions": 0,
+   "buyer_contact_views": 0
+  },
+  "customers": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "top": [
+    {
+     "label": "Account 42",
+     "spend": 1950,
+     "orders": 3
+    },
+    {
+     "label": "Guest 0002",
+     "spend": 245,
+     "orders": 1
+    }
+   ],
+   "area": "customers",
+   "from": "2026-11-26",
+   "unit": "day",
+   "spend": {
+    "n": 2,
+    "q1": 671.25,
+    "q3": 1523.75,
+    "max": 1950,
+    "min": 245,
+    "p90": 1779.5,
+    "mean": 1097.5,
+    "mode": 245,
+    "median": 1097.5,
+    "stddev": 1205.62
+   },
+   "active": {
+    "day": 0,
+    "week": 2,
+    "month": 2
+   },
+   "buyers": {
+    "new": 1,
+    "total": 2,
+    "guests": 1,
+    "repeat_rate": 50,
+    "lifetime_value": 1097.5,
+    "lifetime_orders": 2
+   },
+   "logins": {
+    "source": "auth_logs",
+    "connected": false
+   },
+   "cohorts": [
+    {
+     "size": 1,
+     "month": "2026-11-01",
+     "retained": [
+      1,
+      1
+     ]
+    },
+    {
+     "size": 1,
+     "month": "2026-12-01",
+     "retained": [
+      1
+     ]
+    }
+   ],
+   "filters": {},
+   "signups": [
+    {
+     "b": "2026-11-26",
+     "n": 0
+    },
+    {
+     "b": "2026-11-27",
+     "n": 0
+    },
+    {
+     "b": "2026-11-28",
+     "n": 0
+    },
+    {
+     "b": "2026-11-29",
+     "n": 0
+    },
+    {
+     "b": "2026-11-30",
+     "n": 0
+    },
+    {
+     "b": "2026-12-01",
+     "n": 0
+    },
+    {
+     "b": "2026-12-02",
+     "n": 0
+    },
+    {
+     "b": "2026-12-03",
+     "n": 0
+    },
+    {
+     "b": "2026-12-04",
+     "n": 0
+    },
+    {
+     "b": "2026-12-05",
+     "n": 0
+    },
+    {
+     "b": "2026-12-06",
+     "n": 0
+    },
+    {
+     "b": "2026-12-07",
+     "n": 0
+    },
+    {
+     "b": "2026-12-08",
+     "n": 0
+    },
+    {
+     "b": "2026-12-09",
+     "n": 0
+    },
+    {
+     "b": "2026-12-10",
+     "n": 0
+    },
+    {
+     "b": "2026-12-11",
+     "n": 0
+    },
+    {
+     "b": "2026-12-12",
+     "n": 0
+    },
+    {
+     "b": "2026-12-13",
+     "n": 0
+    },
+    {
+     "b": "2026-12-14",
+     "n": 0
+    },
+    {
+     "b": "2026-12-15",
+     "n": 0
+    },
+    {
+     "b": "2026-12-16",
+     "n": 0
+    },
+    {
+     "b": "2026-12-17",
+     "n": 0
+    },
+    {
+     "b": "2026-12-18",
+     "n": 0
+    },
+    {
+     "b": "2026-12-19",
+     "n": 0
+    },
+    {
+     "b": "2026-12-20",
+     "n": 0
+    },
+    {
+     "b": "2026-12-21",
+     "n": 0
+    },
+    {
+     "b": "2026-12-22",
+     "n": 0
+    },
+    {
+     "b": "2026-12-23",
+     "n": 0
+    },
+    {
+     "b": "2026-12-24",
+     "n": 0
+    },
+    {
+     "b": "2026-12-25",
+     "n": 1
+    }
+   ],
+   "accounts": {
+    "staff": 5,
+    "deleted": 0,
+    "sellers": 0,
+    "business": 0,
+    "registered": 1,
+    "with_email": 1,
+    "with_phone": 0,
+    "deletion_requests": 0
+   },
+   "frequency": [
+    {
+     "buyers": 1,
+     "orders": 1
+    },
+    {
+     "buyers": 1,
+     "orders": 3
+    }
+   ],
+   "engagement": {
+    "alerts": 0,
+    "questions": 0,
+    "saved_searches": 0,
+    "cart_reminders_on": 0
+   },
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "satisfaction": {
+    "reviews": 0,
+    "average_rating": null,
+    "complaints_per_100_orders": 0
+   },
+   "previous_from": "2026-10-27"
+  },
+  "geography": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "geography",
+   "from": "2026-11-26",
+   "unit": "day",
+   "towns": [
+    {
+     "name": "Lusaka",
+     "sales": 1195,
+     "orders": 3,
+     "province": null
+    }
+   ],
+   "filters": {},
+   "unknown": 3,
+   "visitors": {
+    "source": "web_analytics",
+    "connected": false
+   },
+   "provinces": [
+    {
+     "id": "lusaka",
+     "name": "Lusaka",
+     "orders": 3,
+     "sales": 1195,
+     "buyers": 2,
+     "delivery_days": 1.5,
+     "sellers": 1
+    },
+    {
+     "id": "copperbelt",
+     "name": "Copperbelt",
+     "orders": 1,
+     "sales": 300,
+     "buyers": 1,
+     "delivery_days": 3,
+     "sellers": 0
+    },
+    {
+     "id": "central",
+     "name": "Central",
+     "orders": 0,
+     "sales": 0,
+     "buyers": 0,
+     "delivery_days": null,
+     "sellers": 0
+    },
+    {
+     "id": "southern",
+     "name": "Southern",
+     "orders": 0,
+     "sales": 0,
+     "buyers": 0,
+     "delivery_days": null,
+     "sellers": 0
+    },
+    {
+     "id": "eastern",
+     "name": "Eastern",
+     "orders": 0,
+     "sales": 0,
+     "buyers": 0,
+     "delivery_days": null,
+     "sellers": 0
+    },
+    {
+     "id": "northern",
+     "name": "Northern",
+     "orders": 0,
+     "sales": 0,
+     "buyers": 0,
+     "delivery_days": null,
+     "sellers": 0
+    },
+    {
+     "id": "muchinga",
+     "name": "Muchinga",
+     "orders": 0,
+     "sales": 0,
+     "buyers": 0,
+     "delivery_days": null,
+     "sellers": 0
+    },
+    {
+     "id": "luapula",
+     "name": "Luapula",
+     "orders": 0,
+     "sales": 0,
+     "buyers": 0,
+     "delivery_days": null,
+     "sellers": 0
+    },
+    {
+     "id": "northwestern",
+     "name": "North-Western",
+     "orders": 0,
+     "sales": 0,
+     "buyers": 0,
+     "delivery_days": null,
+     "sellers": 0
+    },
+    {
+     "id": "western",
+     "name": "Western",
+     "orders": 0,
+     "sales": 0,
+     "buyers": 0,
+     "delivery_days": null,
+     "sellers": 0
+    }
+   ],
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "previous_from": "2026-10-27"
+  },
+  "marketing": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "marketing",
+   "from": "2026-11-26",
+   "unit": "day",
+   "deals": 0,
+   "alerts": {
+    "created": {},
+    "notified": 0
+   },
+   "filters": {},
+   "ad_spend": {
+    "source": "advertising",
+    "connected": false
+   },
+   "channels": {
+    "source": "web_analytics",
+    "connected": false
+   },
+   "messages": [],
+   "vouchers": {
+    "codes": [],
+    "sales": 0,
+    "share": 0,
+    "active": 0,
+    "orders": 0,
+    "discount": 0
+   },
+   "promotions": [],
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "previous_from": "2026-10-27",
+   "cart_reminders": {
+    "sent": 0,
+    "ordered_within_7_days": 0
+   }
+  },
+  "data_quality": {
+   "to": "2026-12-25",
+   "tz": "Africa/Lusaka",
+   "area": "data_quality",
+   "from": "2026-11-26",
+   "sync": {
+    "messages_stuck": 0,
+    "payments_stale": 0,
+    "messages_failed": 0,
+    "payments_unknown": 0
+   },
+   "unit": "day",
+   "users": {
+    "no_contact": 0,
+    "possible_duplicates": 0
+   },
+   "orders": {
+    "no_province": 4,
+    "no_payment_method": 0,
+    "paid_more_than_total": 0,
+    "fee_unquoted_over_2_days": 0
+   },
+   "filters": {},
+   "products": {
+    "active": 2,
+    "no_alt": 0,
+    "no_image": 2,
+    "no_subcategory": 2,
+    "stock_mismatch": 0,
+    "short_description": 2,
+    "pending_review_over_2_days": 0
+   },
+   "freshness": {
+    "last_order": "2026-12-24T13:19:01.464709+02:00",
+    "last_signup": "2026-12-25T13:19:01.464709+02:00",
+    "last_payment": null,
+    "last_message_sent": null,
+    "last_staff_action": null,
+    "last_courier_event": null
+   },
+   "previous_to": "2026-11-25",
+   "generated_at": "2026-12-25T13:19:01.464709+02:00",
+   "previous_from": "2026-10-27"
+  }
+ },
+ "access": {
+  "areas": [
+   "overview",
+   "sales",
+   "finance",
+   "products",
+   "orders",
+   "customers",
+   "support",
+   "marketing",
+   "geography",
+   "traffic",
+   "system",
+   "security",
+   "data_quality"
+  ],
+  "owner": true,
+  "matrix": [
+   {
+    "area": "overview",
+    "roles": [
+     "operations",
+     "finance"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "sales",
+    "roles": [
+     "operations",
+     "finance"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "finance",
+    "roles": [
+     "finance"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "products",
+    "roles": [
+     "operations",
+     "catalogue",
+     "finance"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "orders",
+    "roles": [
+     "operations"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "customers",
+    "roles": [
+     "operations",
+     "finance"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "support",
+    "roles": [
+     "operations",
+     "support"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "marketing",
+    "roles": [
+     "catalogue",
+     "finance"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "geography",
+    "roles": [
+     "operations",
+     "finance"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "traffic",
+    "roles": [
+     "operations",
+     "catalogue",
+     "finance"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "system",
+    "roles": [
+     "operations"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "security",
+    "roles": [],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   },
+   {
+    "area": "data_quality",
+    "roles": [
+     "operations",
+     "catalogue"
+    ],
+    "updated_at": "2026-12-25T13:04:33.782467+02:00"
+   }
+  ]
+ },
+ "note": "Generated from db/tests/analytics.sql fixtures with public.staff_analytics (migration 045); geography.provinces added because the test database has no provinces rows."
+}
