@@ -165,3 +165,29 @@ test('analytics page: period ranges, address round trip and insights', () => {
   assert.match(text, /2 active listings are out of stock and 5 running low/);
   assert.match(X.insights({ kpis: {}, series: [], snapshot: {} })[0].text, /No big changes/);
 });
+
+test('the admin preview stays off on the published sites and without ?preview=1', () => {
+  const run = (hostname, search) => {
+    const store = {}, settings = { api: { enabled: false, url: '', key: '' } };
+    const native = () => 'native';
+    const box = {
+      window: { ZS_CATALOGUE: { settings }, fetch: native }, location: { hostname, search, origin: 'http://' + hostname },
+      sessionStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+      document: { addEventListener() {} }, URLSearchParams, btoa: s => Buffer.from(s, 'binary').toString('base64'), Response: class {}, Date, JSON
+    };
+    vm.runInNewContext(fs.readFileSync('js/admin-preview.js', 'utf8'), box);
+    return { api: settings.api, fetchReplaced: box.window.fetch !== native, store };
+  };
+  for (const host of ['nindejr.github.io', 'zedsupply-staging.pages.dev']) {
+    const r = run(host, '?preview=1');
+    assert.equal(r.api.enabled, false, host + ' keeps its own settings');
+    assert.deepEqual(Object.keys(r.store), [], host + ' stores nothing');
+    assert.equal(r.fetchReplaced, false, host + ' talks to its real backend');
+  }
+  assert.equal(run('127.0.0.1', '').api.enabled, false, 'local, but not asked for');
+  const on = run('127.0.0.1', '?preview=1&role=finance');
+  assert.equal(on.api.enabled, true);
+  assert.match(on.api.url, /^https:\/\/admin-preview\.supabase\.co$/);
+  assert.equal(on.store['zs-admin-preview'], 'finance');
+  assert.equal(on.fetchReplaced, true);
+});

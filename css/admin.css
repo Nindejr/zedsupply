@@ -265,3 +265,7 @@
   .ax-grid { display: block; } .ax-card { margin-bottom: 0.8rem; }
   .ax-table[open] summary, .ax-table summary { display: none; }
 }
+
+/* Local admin preview (js/admin-preview.js): shown only on this computer, with sample data */
+.admin-preview-bar { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 0.75rem; padding: 0.45rem 1rem; background: var(--gold-gloss); color: #2A1C00; font-size: 0.9rem; text-align: center; box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
+.admin-preview-bar a { color: #2A1C00; font-weight: 700; }
