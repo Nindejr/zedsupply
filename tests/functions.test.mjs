@@ -75,6 +75,8 @@ test('payment webhooks need the right signature and record each payment', async 
   const res = await paymentWebhook(post(body, { 'x-signature': 'sha256=' + sig }), d);
   assert.equal(res.status, 200);
   assert.deepEqual(d.calls[0].params.slice(0, 6), ['generic', 'TX-1', 'ZS-ABCD1234', 250, 'paid', 'mtn']);
+  assert.equal(d.calls[0].params[6], body, 'store the original signed payment payload');
+  assert.match(d.calls[0].text, /\$7::text::jsonb/);
   const odd = JSON.stringify({ transaction_id: 'TX-2', order_ref: 'ZS-ABCD1234', amount: 1, currency: 'ZMW', status: 'weird' });
   assert.equal((await paymentWebhook(post(odd, { 'x-signature': createHmac('sha256', 's3cret').update(odd).digest('hex') }), fakeDeps(env))).status, 400);
   assert.equal(await validSignature('s3cret', body, sig.slice(0, -1) + (sig.endsWith('0') ? '1' : '0')), false);
@@ -219,6 +221,11 @@ test('courier-quote asks a connected courier for its live price and saves the qu
   const d = quoteDeps(LIVE);
   const body = await (await courierQuote(post({ buyer_town: 'Lusaka', courier_id: 'zampost', items: [{ product_id: 'DA1' }, { product_id: 'DB1' }] }), d)).json();
   assert.equal(body.quote_id, 'quote-1');
+  const saved = d.calls.find(c => c.text?.includes('save_delivery_quote'));
+  assert.match(d.calls[0].text, /delivery_quote\(\$1::text::jsonb\)/);
+  assert.match(saved.text, /save_delivery_quote\(\$1::text::jsonb,\s*\$2::text::jsonb\)/);
+  assert.equal(JSON.parse(saved.params[0]).buyer_town, 'Lusaka');
+  assert.deepEqual(JSON.parse(saved.params[1]).parcels, body.parcels);
   assert.deepEqual(body.parcels.map(p => [p.fee, p.source]), [[120, 'courier_api'], [120, 'courier_api']]);
   assert.equal(body.total, 240);
   const ask = d.calls.find(c => c.url && c.body.origin.town === 'Kitwe').body;
@@ -392,4 +399,13 @@ test('a late-delivery credit message gives the amount, the code and the last day
   assert.match(email.html, /LATEAB12CD34/);
   assert.match(email.text, /use the code LATEAB12CD34 at checkout by 9 Mar 2027/);
   assert.match(email.text, /index\.html#\/order\/ZS-%3Cb%3E/);
+});
+
+test('JSON reaches the database as text cast in SQL, never as a bare jsonb parameter', async () => {
+  // postgres.js encodes a parameter the server describes as jsonb with JSON.stringify, so a JSON
+  // string passed to $1::jsonb arrives as one quoted string (found on staging, December 2026)
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('supabase/functions/_shared/handlers.ts', 'utf8');
+  assert.doesNotMatch(src, /\$\d+::jsonb/);
+  assert.match(src, /app\.place_order\(\$1::text::jsonb\)/);
 });

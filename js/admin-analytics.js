@@ -71,6 +71,11 @@
   function todayIn(tz) { try { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (err) { return new Date().toISOString().slice(0, 10); } }
   function addDays(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function iso(d) { return d.toISOString().slice(0, 10); }
+  function validDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '') || value.startsWith('0000')) return false;
+    var d = new Date(value + 'T12:00:00Z');
+    return Number.isFinite(d.getTime()) && iso(d) === value;
+  }
   function range(period, tz, from, to) {
     var t = todayIn(tz), d = new Date(t + 'T12:00:00Z'), y = d.getUTCFullYear(), m = d.getUTCMonth(), q = Math.floor(m / 3), dow = (d.getUTCDay() + 6) % 7;
     var r = {
@@ -81,7 +86,7 @@
       this_year: [y + '-01-01', t], last_year: [(y - 1) + '-01-01', (y - 1) + '-12-31'], ytd: [y + '-01-01', t], all: [addDays(t, -1829), t]
     }[period];
     if (period === 'custom') {
-      var f = /^\d{4}-\d{2}-\d{2}$/.test(from || '') ? from : addDays(t, -29), u = /^\d{4}-\d{2}-\d{2}$/.test(to || '') ? to : t;
+      var f = validDate(from) ? from : addDays(t, -29), u = validDate(to) ? to : t;
       if (u > t) u = t; if (f > u) f = u; if (addDays(f, 1829) < u) f = addDays(u, -1829);
       return [f, u];
     }
@@ -95,7 +100,7 @@
   function niceDate(isoDate) { return isoDate ? new Date(isoDate + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : ''; }
 
   // ---------- State from the address ----------
-  var state = {}, access = null, cache = {}, timer = null, lastData = null;
+  var state = {}, access = null, revision = 0, timer = null, lastData = null;
   function readState(arg, q) {
     var p = prefs();
     state = {
@@ -119,25 +124,16 @@
   function go(area, patch) { var h = hrefFor(area, patch); if (location.hash === h) A.route(); else location.hash = h; }
 
   // ---------- Data ----------
-  function load(area, mine, force) {
-    var r = range(state.period, state.tz, state.from, state.to), filters = Object.assign({}, state.filters);
+  function load(area, r) {
+    var filters = Object.assign({}, state.filters);
     if (state.tz !== 'Africa/Lusaka') filters.tz = state.tz;
-    var key = [area, r[0], r[1], JSON.stringify(filters)].join('|'), hit = cache[key];
-    if (hit && !force && Date.now() - hit.at < 60000 && state.period !== 'live') return Promise.resolve(hit.data);
-    return A.rpc('staff_analytics', { p_area: area, p_from: r[0], p_to: r[1], p_filters: filters }).then(function (data) {
-      cache[key] = { at: Date.now(), data: data };
-      return data;
-    });
+    return A.rpc('staff_analytics', { p_area: area, p_from: r[0], p_to: r[1], p_filters: filters });
   }
-  var accessFor = null;
-  function loadAccess() {
-    // Kept per signed-in person, so a different staff member on the same browser gets their own tabs
-    var me = A.myId ? A.myId() : null;
-    if (access && accessFor === me) return Promise.resolve(access);
-    cache = {};
-    return A.rpc('staff_analytics_access').then(function (x) { access = x; accessFor = me; return x; });
+  // Only a completed, current request can supply figures for downloads.
+  function setExport(data) {
+    lastData = data;
+    A.$$('.ax-top [data-ax-export]').forEach(function (b) { b.disabled = !data; });
   }
-  A.analyticsReset = function () { access = null; cache = {}; };
 
   // ---------- Building blocks ----------
   function card(id, title, inner, opts) {
@@ -380,7 +376,7 @@
         card('sec-actions', 'Actions by kind', C.bars({ label: 'Staff actions by kind', horizontal: true, labels: (a.by_action || []).map(function (x) { return x.key.replace(/_/g, ' '); }), series: [{ name: 'Actions', values: pick(a.by_action, 'n') }] })) +
         card('sec-staff', 'Actions by staff member', C.bars({ label: 'Staff actions by person', horizontal: true, labels: (a.by_staff || []).map(function (x) { return x.key; }), series: [{ name: 'Actions', values: pick(a.by_staff, 'n') }] })) +
         card('sec-heat', 'When staff act', C.heatmap({ width: C.wide, label: 'Staff actions by weekday and hour', cells: a.heatmap, unit: 'actions' }), { wide: true, help: 'Activity at unusual hours is worth a second look.' }) +
-        card('sec-access', 'Access and settings changes', table(['When', 'Change', 'Target', 'By'], (a.access_changes || []).map(function (x) { return [A.when(x.at), x.action.replace(/_/g, ' '), x.target, x.by || '']; }))) +
+        card('sec-access', 'Access and settings changes', table(['When', 'Change', 'Target', 'By'], (a.access_changes || []).map(function (x) { return [analyticsTime(x.at), x.action.replace(/_/g, ' '), x.target, x.by || '']; }))) +
         card('sec-roles', 'Roles held', C.donut({ label: 'Staff roles', items: objItems(st.roles) }))) +
       (d.sign_ins && d.sign_ins.connected ? grid(card('sec-signins', 'Sign-in events', C.bars({ label: 'Auth events', horizontal: true, labels: Object.keys(d.sign_ins.events || {}), series: [{ name: 'Events', values: Object.keys(d.sign_ins.events || {}).map(function (k) { return d.sign_ins.events[k]; }) }] }))) : source('auth_logs'));
   };
@@ -414,12 +410,14 @@
   }
   function buildReport(list, mine) {
     var out = A.$('#ax-report-out'), r = range(state.period, state.tz, state.from, state.to);
+    var request = ++revision;
+    setExport(null);
     out.innerHTML = '<p role="status">Building the report…</p>';
-    return Promise.all(list.map(function (a) { return load(a, mine).then(function (d) { return [a, d]; }); })).then(function (parts) {
-      if (mine !== A.ticket()) return;
-      lastData = { report: true, parts: parts };
+    return Promise.all(list.map(function (a) { return load(a, r).then(function (d) { return [a, d]; }); })).then(function (parts) {
+      if (mine !== A.ticket() || request !== revision) return;
+      setExport({ report: true, parts: parts, period: r });
       var ov = parts.filter(function (p) { return p[0] === 'overview'; })[0];
-      out.innerHTML = '<article class="ax-report" id="ax-report-doc"><header><h2>Zed Supply report: ' + e(niceDate(r[0])) + ' to ' + e(niceDate(r[1])) + '</h2><p class="pmeta">Generated ' + e(A.when(new Date().toISOString())) + ' · times in ' + e(state.tz) + ' · ' + e(filterText()) + '</p></header>' +
+      out.innerHTML = '<article class="ax-report" id="ax-report-doc"><header><h2>Zed Supply report: ' + e(niceDate(r[0])) + ' to ' + e(niceDate(r[1])) + '</h2><p class="pmeta">Generated ' + e(analyticsTime(new Date().toISOString())) + ' · times in ' + e(state.tz) + ' · ' + e(filterText()) + '</p></header>' +
         (ov ? '<h3>Summary</h3>' + insightsHTML(insights(ov[1])) + '<dl class="ax-statlist">' + DEFAULT_KPIS.map(function (k) { var x = (ov[1].kpis || {})[k] || {}; return stat(KPI[k].name, F.by(KPI[k].format)(x.cur), x.pre != null ? 'before: ' + F.by(KPI[k].format)(x.pre) : ''); }).join('') + '</dl>' : '') +
         parts.filter(function (p) { return p[0] !== 'overview'; }).map(function (p) { return '<section class="ax-report__part"><h3>' + e(AREA_NAME[p[0]]) + '</h3>' + R[p[0]](p[1]) + '</section>'; }).join('') + '</article>' +
         '<div class="btn-row"><button class="btn btn--secondary" type="button" data-ax-export="print">Print or save as PDF</button><button class="btn btn--secondary" type="button" data-ax-export="json">Download JSON</button><button class="btn btn--secondary" type="button" data-ax-export="csv">Download CSV</button></div>';
@@ -476,6 +474,7 @@
     var parts = [], r = range(state.period, state.tz, state.from, state.to);
     parts.push((PERIODS.filter(function (p) { return p[0] === state.period; })[0] || [0, ''])[1] + ' (' + niceDate(r[0]) + (r[0] !== r[1] ? ' – ' + niceDate(r[1]) : '') + ')');
     Object.keys(state.filters).forEach(function (k) { parts.push(k.replace('_', ' ') + ': ' + state.filters[k]); });
+    if (Object.keys(state.filters).length) parts.push('Order filters do not limit shop-wide figures such as registrations and refunds.');
     if (F.currency && F.currency.code !== 'ZMW') parts.push('amounts converted to ' + F.currency.code + ' at ' + F.currency.rate + ' per K1');
     return parts.join(' · ');
   }
@@ -483,9 +482,11 @@
 
   function render(arg, q, mine) {
     clearInterval(timer); timer = null;
+    ++revision; lastData = null; views = [];
     readState(arg, q);
-    return loadAccess().then(function (acc) {
+    return A.rpc('staff_analytics_access').then(function (acc) {
       if (mine !== A.ticket()) return;
+      access = acc;
       var allowed = acc.areas || [], tabs = allowed.concat(['reports', 'settings']);
       if (!allowed.length && state.area !== 'settings') {
         A.show('Analytics', '<p class="notice">Your staff roles don\'t include any analytics areas yet. The owner can share areas in Dashboard settings.</p>');
@@ -507,34 +508,50 @@
         '<dialog class="ax-dialog" id="ax-dialog" aria-labelledby="ax-dialog-h"><h2 id="ax-dialog-h"></h2><div id="ax-dialog-body"></div><form method="dialog"><button class="btn btn--secondary" type="submit">Close</button></form></dialog></div>');
       bindPage(allowed, mine);
       fillViews();
-      return draw(mine, false).then(function () {
+      return draw(mine).then(function () {
+        if (mine !== A.ticket() || state.area === 'reports' || state.area === 'settings') return;
         var every = state.period === 'live' ? 1 : Number(p.refresh) || 0;
-        if (every) timer = setInterval(function () { if (document.visibilityState === 'visible' && A.$('#ax-root')) draw(A.ticket(), true); else if (!A.$('#ax-root')) clearInterval(timer); }, every * 60000);
+        if (every) timer = setInterval(function () { if (mine !== A.ticket()) clearInterval(timer); else if (document.visibilityState === 'visible' && A.$('#ax-root')) draw(mine); else if (!A.$('#ax-root')) clearInterval(timer); }, every * 60000);
       });
     });
   }
 
-  function draw(mine, force) {
+  function draw(mine) {
+    var request = ++revision;
+    setExport(null);
     var body = A.$('#ax-body'); if (!body) return Promise.resolve();
     if (state.area === 'settings') { body.innerHTML = settingsView(access); bindSettings(mine); stamp(); return Promise.resolve(); }
     if (state.area === 'reports') { body.innerHTML = reportsView(access.areas || []); bindReports(mine); stamp(); return Promise.resolve(); }
-    return load(state.area, mine, force).then(function (d) {
-      if (mine !== A.ticket() || !A.$('#ax-body')) return;
-      lastData = d;
+    return load(state.area, range(state.period, state.tz, state.from, state.to)).then(function (d) {
+      if (mine !== A.ticket() || request !== revision || !A.$('#ax-body')) return;
       body.innerHTML = R[state.area](d);
       bindArea();
+      A.$('.ax-filtertext').textContent = filterText();
       stamp(d.generated_at);
+      setExport(d);
+      return true;
     }, function (err) {
-      if (mine !== A.ticket() || !A.$('#ax-body')) return;
+      if (mine !== A.ticket() || request !== revision || !A.$('#ax-body')) return;
       body.innerHTML = '<div class="notice" role="alert"><p>' + e((err && err.message) || 'These figures couldn’t be loaded.') + '</p><button type="button" class="btn btn--secondary btn--sm" id="ax-retry">Try again</button></div>';
-      A.$('#ax-retry').addEventListener('click', function () { draw(A.ticket(), true); });
+      A.$('#ax-retry').addEventListener('click', function () { draw(mine); });
     });
   }
-  function stamp(at) { var el = A.$('#ax-updated'); if (el) el.textContent = 'Last updated ' + A.when(at || new Date().toISOString()) + ' (' + state.tz + ')'; }
+  function analyticsTime(at) {
+    if (!at) return '';
+    return new Date(at).toLocaleString('en-GB', {
+      timeZone: state.tz, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+    });
+  }
+  function stamp(at) { var el = A.$('#ax-updated'); if (el) el.textContent = 'Last updated ' + analyticsTime(at || new Date().toISOString()) + ' (' + state.tz + ')'; }
 
   // ---------- Behaviour ----------
   function bindPage(allowed, mine) {
     var form = A.$('#ax-filters');
+    A.$('#ax-tz').addEventListener('change', function () {
+      var max = todayIn(this.value);
+      A.$('#ax-from').max = max;
+      A.$('#ax-to').max = max;
+    });
     A.$('#ax-period').addEventListener('change', function () { A.$$('.ax-custom').forEach(function (el) { el.hidden = A.$('#ax-period').value !== 'custom'; }); });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -544,7 +561,8 @@
       go(state.area, { period: A.$('#ax-period').value, from: A.$('#ax-from').value, to: A.$('#ax-to').value, compare: A.$('#ax-cmp').checked, tz: A.$('#ax-tz').value, filters: f });
     });
     A.$('#ax-reset').addEventListener('click', function () { state.filters = {}; go(state.area, { period: '30d', from: '', to: '', compare: true, tz: 'Africa/Lusaka', filters: {} }); });
-    A.$('#ax-refresh').addEventListener('click', function () { draw(A.ticket(), true); A.toast('Figures refreshed', 'success'); });
+    A.$('#ax-refresh').addEventListener('click', function () { if (state.area === 'settings' || state.area === 'reports') return A.route();
+      draw(mine).then(function (ok) { if (ok) A.toast('Figures refreshed', 'success'); }); });
     A.$('#ax-save-view').addEventListener('click', function () {
       var name = window.prompt('Name this view (for example "Monthly board figures")');
       if (!name || !name.trim()) return;
@@ -588,7 +606,7 @@
     find.addEventListener('input', function () {
       var term = find.value.trim().toLowerCase();
       if (term.length < 2) { out.hidden = true; return; }
-      var hits = Object.keys(KPI).filter(function (k) { return (KPI[k].name + ' ' + KPI[k].def).toLowerCase().indexOf(term) !== -1; }).map(function (k) { return { text: KPI[k].name + ' (' + AREA_NAME[KPI[k].area] + ')', href: hrefFor(KPI[k].area) }; })
+      var hits = Object.keys(KPI).filter(function (k) { return allowed.indexOf(KPI[k].area) !== -1 && (KPI[k].name + ' ' + KPI[k].def).toLowerCase().indexOf(term) !== -1; }).map(function (k) { return { text: KPI[k].name + ' (' + AREA_NAME[KPI[k].area] + ')', href: hrefFor(KPI[k].area) }; })
         .concat(A.$$('.ax-card h3').filter(function (h) { return h.textContent.toLowerCase().indexOf(term) !== -1; }).map(function (h) { return { text: h.textContent + ' (this tab)', href: '#' + h.closest('.ax-card').id }; }))
         .concat(allowed.filter(function (a) { return AREA_NAME[a].toLowerCase().indexOf(term) !== -1; }).map(function (a) { return { text: AREA_NAME[a], href: hrefFor(a) }; })).slice(0, 8);
       out.innerHTML = hits.length ? hits.map(function (h) { return '<li><a href="' + e(h.href) + '"' + (h.href.charAt(1) !== '/' ? ' data-local="1"' : '') + '>' + e(h.text) + '</a></li>'; }).join('') : '<li>No matching figure. Try another word.</li>';
@@ -686,7 +704,7 @@
   function exportAs(kind) {
     if (kind === 'print') { window.print(); return; }
     if (!lastData) { A.toast('Open a tab with figures first', 'error'); return; }
-    var r = range(state.period, state.tz, state.from, state.to), base = 'zed-supply-' + (lastData.report ? 'report' : state.area) + '-' + r[0] + '-to-' + r[1];
+    var r = lastData.report ? lastData.period : [lastData.from, lastData.to], base = 'zed-supply-' + (lastData.report ? 'report' : state.area) + '-' + r[0] + '-to-' + r[1];
     var meta = { generated: new Date().toISOString(), period: r, time_zone: state.tz, filters: state.filters, currency: 'ZMW (records); amounts in files are not converted' };
     if (kind === 'json') { save(new Blob([JSON.stringify({ meta: meta, data: lastData.report ? Object.fromEntries(lastData.parts) : lastData }, null, 2)], { type: 'application/json' }), base + '.json'); return; }
     var rows = lastData.report ? [].concat.apply([], lastData.parts.map(function (p) { return flatten(p[1], p[0], []); })) : flatten(lastData, state.area, []);
@@ -701,7 +719,9 @@
   }
   var views = [];
   function fillViews() {
+    var mine = A.ticket();
     A.rpc('staff_analytics_views').then(function (list) {
+      if (mine !== A.ticket()) return;
       views = list || [];
       var sel = A.$('#ax-view'); if (sel) sel.innerHTML = '<option value="">Saved views…</option>' + views.map(function (v) { return '<option value="' + e(v.id) + '">' + e(v.name) + '</option>'; }).join('');
       var box = A.$('#ax-views-list');
@@ -718,8 +738,9 @@
       var list = A.$$('input[type="checkbox"]:checked', form).map(function (c) { return c.value; }), st = form.querySelector('[role="status"]');
       if (!list.length) { st.className = 'form-status is-error'; st.textContent = 'Tick at least one area.'; return; }
       st.className = 'form-status'; st.textContent = '';
-      buildReport(list, mine).then(function () { A.$$('[data-ax-export]', A.$('#ax-report-out')).forEach(function (b) { b.addEventListener('click', function () { exportAs(b.getAttribute('data-ax-export')); }); }); },
-        function (err) { st.className = 'form-status is-error'; st.textContent = (err && err.message) || 'The report couldn’t be built.'; A.$('#ax-report-out').innerHTML = ''; });
+      var pending = buildReport(list, mine), request = revision;
+      pending.then(function () { if (mine !== A.ticket() || request !== revision) return; A.$$('[data-ax-export]', A.$('#ax-report-out')).forEach(function (b) { b.addEventListener('click', function () { exportAs(b.getAttribute('data-ax-export')); }); }); },
+        function (err) { if (mine !== A.ticket() || request !== revision) return; st.className = 'form-status is-error'; st.textContent = (err && err.message) || 'The report couldn’t be built.'; A.$('#ax-report-out').innerHTML = ''; });
     });
   }
   function bindSettings(mine) {
@@ -750,7 +771,7 @@
       b.addEventListener('click', function () {
         var row = b.closest('tr'), area = b.getAttribute('data-save-access'), roles = A.$$('.ax-acc:checked', row).map(function (c) { return c.value; });
         b.disabled = true;
-        A.rpc('staff_set_analytics_access', { p_area: area, p_roles: roles }).then(function () { access = null; cache = {}; A.toast(AREA_NAME[area] + ': access saved', 'success'); },
+        A.rpc('staff_set_analytics_access', { p_area: area, p_roles: roles }).then(function () { A.toast(AREA_NAME[area] + ': access saved', 'success'); },
           function (err) { A.toast((err && err.message) || 'Access wasn’t saved', 'error'); }).then(function () { b.disabled = false; });
       });
     });
@@ -767,7 +788,7 @@
         ev.preventDefault();
         var st = tf.querySelector('[role="status"]'), v = A.$('#ax-t-value').value;
         A.rpc('staff_set_analytics_target', { p_metric: A.$('#ax-t-metric').value, p_month: A.$('#ax-t-month').value + '-01', p_target: v === '' ? null : Number(v) }).then(function () {
-          st.className = 'form-status is-success'; st.textContent = v === '' ? 'Target removed.' : 'Target saved.'; cache = {}; list();
+          st.className = 'form-status is-success'; st.textContent = v === '' ? 'Target removed.' : 'Target saved.'; list();
         }, function (err) { st.className = 'form-status is-error'; st.textContent = (err && err.message) || 'The target wasn’t saved.'; });
       });
     }

@@ -203,3 +203,36 @@ test('finance sees only the areas shared with finance, and no access settings', 
   await expect(page.getByRole('heading', { name: 'Who sees each area' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('failed refresh clears downloads and a late response cannot replace a newer result', async ({ page }) => {
+  await setup(page);
+  await signIn(page);
+  const download = page.locator('.ax-top [data-ax-export="json"]');
+  await expect(download).toBeEnabled();
+  await page.locator('#ax-tz').selectOption('UTC');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.locator('#ax-updated')).toContainText('11:19 (UTC)');
+  const refresh = page.locator('#ax-refresh');
+  const endpoint = '**/rpc/staff_analytics';
+  const fail = route => route.fulfill({ status: 403, json: { message: 'Area unavailable', code: '42501' } });
+  await page.route(endpoint, fail, { times: 1 });
+  await refresh.click();
+  await expect(page.locator('#ax-retry')).toBeVisible();
+  await expect(download).toBeDisabled();
+  let release;
+  const blocked = new Promise(resolve => { release = resolve; });
+  const started = page.waitForRequest(endpoint);
+  await page.route(endpoint, async route => { await blocked; await fail(route); }, { times: 1 });
+  await page.locator('#ax-retry').click();
+  await started;
+  await refresh.click();
+  await expect(download).toBeEnabled();
+  const late = page.waitForResponse(endpoint);
+  release();
+  await (await late).finished();
+  await expect(page.locator('#ax-kpis')).toBeVisible();
+  await expect(download).toBeEnabled();
+  await tabs(page).getByRole('link', { name: 'Dashboard settings' }).click();
+  await expect(page.locator('#ax-display')).toBeVisible();
+  await expect(download).toBeDisabled();
+});
