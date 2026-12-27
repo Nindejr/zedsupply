@@ -3621,6 +3621,12 @@
        fields show. A field the template leaves out still shows if the product already uses it,
        so switching department never hides data. Everything is kept in `dr` (the draft); each
        redraw reads the form into it first, so nothing typed is lost. */
+    // Store insights need signed-in seller accounts on the secure server (js/backend-ui.js draws them)
+    insights: function () {
+      show(crumbs([['Seller Centre', '#/seller'], ['Store insights']]) + head('Store insights', 'Your sales, orders, best sellers, stock and store performance.') +
+        '<div class="band"><h2>Opens with seller accounts</h2><p>Once your store signs in on our secure server, this page shows your sales, what\'s selling and what isn\'t, what\'s running low, and your store\'s performance, worked out from your real orders.</p>' +
+        '<div class="btn-row"><a class="btn btn--primary" href="#/seller">Seller Centre</a><a class="btn btn--secondary" href="#/stock">Free stock planner</a></div></div>', 'Store insights');
+    },
     // Stock planner: js/stock-planner.js is fetched the first time this opens
     stock: function () {
       show(crumbs([['Seller Centre', '#/seller'], ['Stock planner']]) +
@@ -3886,7 +3892,7 @@
     D: D, S: S, ZP: ZP, store: store, today: today, dayText: dayText, lateCreditHTML: lateCreditHTML,
     products: function () { return products; }, product: product, seller: seller, dept: dept, user: user, orders: orders,
     cart: cart, setCart: setCart, addToCart: addToCart, complaints: complaints, listings: listingsApi, loc: function () { return loc; },
-    esc: esc, kwacha: kwacha, niceDate: niceDate, waUrl: waUrl, handoverHTML: handoverHTML, toast: toast, show: show, crumbs: crumbs, head: head, empty: empty,
+    esc: esc, kwacha: kwacha, versioned: versioned, niceDate: niceDate, waUrl: waUrl, handoverHTML: handoverHTML, toast: toast, show: show, crumbs: crumbs, head: head, empty: empty,
     cards: cards, ratingOf: ratingOf, priceOf: priceOf, coMode: function () { return coMode(); }, provinceOf: provinceOf,
     route: route, $: $, $$: $$, newRef: newRef, statusClass: statusClass, payByName: payByName, cleanText: cleanText, backendActive: secureMode,
     businessFormHTML: businessFormHTML, bindBusinessForm: bindBusinessForm, qtyLabel: qtyLabel,
