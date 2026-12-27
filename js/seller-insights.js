@@ -63,7 +63,7 @@
       var since = tr.counting_since ? 'Counting began on ' + day(tr.counting_since) + (tr.counting_since > data.from ? ', so earlier days show none' : '') + '. ' : 'Nothing has been counted yet. ';
       trafficHTML =
         '<section class="card si-card si-card--wide" id="si-traffic" aria-labelledby="si-traffic-title"><h2 id="si-traffic-title">Views and baskets</h2>' +
-          '<p class="pmeta">How often your listings were opened and added to a basket. Each visitor counts once per item a day, and your own team\'s and Zed Supply staff\'s visits aren\'t counted. ' + esc(since) + 'No names or cookies are involved.</p>' +
+          '<p class="pmeta">How often your listings were opened and added to a basket. We count one view and one basket addition per item per internet connection each day (Zambian time). People sharing a connection may count as one. We exclude signed-in members of your store team and Zed Supply staff. ' + esc(since) + 'No names or cookies are involved.</p>' +
           '<ul class="si-kpis">' + tile('Views', 'views', count, false, null, false, tc) + tile('Added to basket', 'baskets', count, false, null, false, tc) +
             tile('Views that became a basket', 'basket_rate', pct, false, null, true, tc) + tile('Views that became an order', 'order_rate', pct, false, null, true, tc) + '</ul>' +
           '<div class="si-split"><div><h3>From view to order</h3>' + C.funnel({ steps: [{ label: 'Viewed', value: tc.views }, { label: 'Added to basket', value: tc.baskets }, { label: 'Ordered', value: tc.orders }] }) + '</div>' +

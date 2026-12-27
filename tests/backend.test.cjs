@@ -102,3 +102,31 @@ test('a timed-out request says so, and a refused refresh still signs out', async
   await refused.client.initialize();
   assert.equal(refused.data.has('zs-auth-session'), false);
 });
+
+test('a rejected background product count preserves the signed-in shopper', async () => {
+  const x = setup(url => url.endsWith('/user') ? answer({ id:'auth-1', email_confirmed_at:'2026-11-01' })
+    : url.includes('/users?') ? answer([{ id:7, name:'Shopper' }]) : answer({ msg:'expired' },401));
+  x.data.set('zs-auth-session', JSON.stringify({ access_token:'current',refresh_token:'r',expires_at:Date.now()/1000+3600 }));
+  await x.client.initialize();
+  await assert.rejects(x.client.rpc('count_product_event', { p_product:'LIVE1', p_kind:'view' }), /expired/);
+  assert.equal(x.client.profile().id,7);
+  assert.equal(x.data.has('zs-auth-session'),true);
+  await assert.rejects(x.client.rpc('seller_insights', {}), /expired/);
+  assert.equal(x.client.hasSession(),false);
+});
+
+test('a public call leaves out an expired sign-in instead of being refused', async () => {
+  const x = setup(url => url.endsWith('/user') ? answer({ id:'auth-1', email_confirmed_at:'2026-11-01' })
+    : url.includes('/users?') ? answer([{ id:7, name:'Shopper' }]) : answer({ ok:true }));
+  x.data.set('zs-auth-session', JSON.stringify({ access_token:'fresh',refresh_token:'r',expires_at:Date.now()/1000+3600 }));
+  await x.client.initialize();
+  await x.client.rpc('count_product_event', { p_product:'LIVE1', p_kind:'view' });
+  assert.equal(x.calls.at(-1).init.headers.authorization, 'Bearer fresh');
+  const realNow = Date.now;
+  Date.now = () => realNow() + 2 * 3600 * 1000;
+  try {
+    await x.client.rpc('count_product_event', { p_product:'LIVE1', p_kind:'view' });
+    assert.equal(x.calls.at(-1).init.headers.authorization, undefined);
+    assert.equal(x.client.profile().id, 7);
+  } finally { Date.now = realNow; }
+});

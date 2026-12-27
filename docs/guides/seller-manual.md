@@ -1,5 +1,7 @@
 # Seller manual
 
+Last updated 27 December 2026.
+
 <!-- description: How to open a store on Zed Supply and run it: your team, listings, prices, orders and delivery, store insights, payouts and complaints. -->
 <!-- Maintainers: keep this manual in step with the Seller Centre. Update it in the same change as any seller-facing feature, then run npm run release (it rebuilds shop/guides). Fees stay as the placeholder until the owner approves them. -->
 
@@ -101,7 +103,7 @@ Seller Centre → **Store insights** (owner, manager and finance roles) shows ho
 
 The page also shows:
 
-- **Views and baskets**: how often your listings were opened and added to a basket, from view to order, and by item. Each visitor counts once per item a day, and your own team's visits aren't counted.
+- **Views and baskets**: how often your listings were opened and added to a basket, from view to order, and by item. We count one view and one basket addition per item per internet connection each day (Zambian time). People sharing a connection may count as one. We exclude signed-in members of your store team and Zed Supply staff.
 - **Best sellers**, **In stock, not selling** and **Running low** (3 or fewer left).
 - **Store performance**: your score out of 100 for the last 90 days, from cancellations, parcels sent after 48 hours, upheld complaints and how quickly you reply to offers. Buyers see your rating, orders delivered and reply time on your store.
 - **Payouts**, for owner and finance roles.
