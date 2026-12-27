@@ -2099,3 +2099,58 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .pr-item .hint { font-size: 0.88rem; color: var(--color-muted); margin: 0; }
 .pr-schedules { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: .4rem; }
 .pr-schedules li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+/* ---------- Store insights (#/insights, js/seller-insights.js) ----------
+   Glass tiles and cards with the gold edge, as elsewhere in the shop. The chart rules are the
+   admin's (css/admin.css), scoped here because js/admin-charts.js draws both. */
+.si { position: relative; --ax-1: #1D6FCE; --ax-2: #0A7D73; --ax-3: #3F7A00; --ax-4: #946507; --ax-5: #7B4FD6; --ax-6: #B4442A; --ax-7: #3E5C8A; --ax-8: #B23A7F; --ax-bad: #C8102E; --chart-grid: #E6E9EE; }
+@media (prefers-color-scheme: dark) { .si { --ax-1: #5AA2F0; --ax-2: #2BC7B8; --ax-3: #7FD34A; --ax-4: #F2C14E; --ax-5: #A889F0; --ax-6: #F08463; --ax-7: #8FA9D6; --ax-8: #E77BB8; --ax-bad: #FF6B7D; --chart-grid: #1F3263; } }
+.si-lead { max-width: 70ch; }
+.si-period { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem 0.9rem; margin: 0 0 1rem; }
+.si-period .field { margin: 0; min-width: min(100%, 11rem); }
+.si-period .form-status { flex-basis: 100%; margin: 0; }
+.si-period .form-status:empty { display: none; }
+.si-kpis { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 0.6rem; }
+.si-kpi, .si-card { position: relative; border: 1px solid var(--glass-border); background: var(--panel-glass, var(--color-surface)); box-shadow: var(--glass-shadow); border-radius: var(--radius); }
+.si-kpi::before, .si-card::before { content: ""; position: absolute; top: 0; left: 14px; right: 14px; height: 2px; border-radius: 2px; background: var(--gold-gloss); }
+.si-kpi { display: grid; gap: 0.15rem; max-width: none; padding: 0.85rem 1rem 0.8rem; }
+.si-kpi__name { color: var(--color-muted); font-size: 0.86rem; font-weight: 600; }
+.si-kpi__value { font-size: 1.5rem; color: var(--color-heading); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.si-kpi__prev, .si-kpi__hint { color: var(--color-muted); font-size: 0.78rem; }
+.si-delta { font-weight: 700; font-variant-numeric: tabular-nums; }
+.si-delta.is-good { color: var(--color-accent-ink, #1A7F0E); }
+.si-delta.is-bad { color: var(--color-error, #C8102E); }
+@media (prefers-color-scheme: dark) { .si-delta.is-bad { color: #FF8A98; } }
+.si-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+@media (min-width: 1000px) { .si-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .si-card--wide { grid-column: 1 / -1; } }
+.si-card { min-width: 0; margin: 0; }
+.si-card h2 { margin-top: 0; }
+.si-list { margin: 0.6rem 0 0; }
+.si-score { font-size: 1.05rem; }
+.si-score strong { font-size: 1.6rem; color: var(--color-heading); }
+.si-level--good { background: #1A7F0E; color: #fff; box-shadow: none; }
+.si-level--at_risk { background: #C8102E; color: #fff; box-shadow: none; }
+.si-how summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.si-how li { margin-bottom: 0.4rem; max-width: 75ch; }
+.si-tip { position: absolute; z-index: 30; max-width: min(320px, 90vw); padding: 0.4rem 0.6rem; border-radius: var(--radius-sm, 6px); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); box-shadow: var(--glass-shadow); font-size: 0.85rem; font-variant-numeric: tabular-nums; pointer-events: none; }
+.si svg { display: block; width: 100%; height: auto; overflow: visible; }
+.si svg text { fill: var(--color-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.si .ax-gridlines line { stroke: var(--chart-grid); stroke-width: 1; }
+.si .ax-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.si .ax-area { opacity: 0.16; }
+.si .ax-dot { stroke: var(--color-surface); stroke-width: 1.5; }
+.si .ax-hit { fill: transparent; outline: none; }
+.si .ax-hit:hover, .si .ax-hit:focus { fill: rgb(127 140 160 / 0.14); }
+.si .ax-hit:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; }
+.si .ax-series.is-off, .si .ax-bar.is-off { opacity: 0.08; }
+.si .ax-label { fill: var(--color-text); }
+.si .ax-legend { list-style: none; margin: 0 0 0.4rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; font-size: 0.88rem; }
+.si .ax-legend li { max-width: none; }
+.si .ax-legend__item { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 32px; padding: 0.1rem 0.55rem; border-radius: 999px; border: 1px solid var(--color-border); background: transparent; color: var(--color-text); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.si .ax-legend__item[aria-pressed="false"] { opacity: 0.5; text-decoration: line-through; }
+.si .ax-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c); flex: none; }
+.si .ax-table { margin-top: 0.6rem; }
+.si .ax-table summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; font-size: 0.9rem; }
+.si .admin-empty { padding: 1rem; border-radius: var(--radius); border: 1px dashed var(--color-border); color: var(--color-muted); }
+@media (prefers-reduced-motion: reduce) { .si .ax-bar { transition: none; } }
+@media print { .si-period, .si-tip, .si .ax-legend { display: none !important; } .si-kpi, .si-card { box-shadow: none; background: #fff; } }

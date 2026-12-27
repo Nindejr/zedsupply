@@ -10,7 +10,7 @@ const product = { id:'LIVE1',title:'Approved studio lamp',department_id:'tech',s
 const application = {id:'app-1',business:'Kafue Solar Traders',contact_name:'Mwila Banda',phone:'+260977123456',email:'buyer@example.test',town:'Kafue',pacra:null,
   categories:['Solar, Power & Energy'],about:'Solar lamps and panels',status:'new',staff_note:null,seller_id:null,created_at:'2026-11-03T08:00:00Z',updated_at:'2026-11-03T08:00:00Z',decided_at:null};
 const TRACK_TOKEN = '0123456789abcdef0123456789abcdef';
-async function setup(page, { staff = false, teamRole = 'owner', applications = [], quote = {total:100,subtotal:100,vat:0,currency:'ZMW',delivery_pending:true} } = {}) {
+async function setup(page, { staff = false, teamRole = 'owner', memberRole = 'owner', applications = [], quote = {total:100,subtotal:100,vat:0,currency:'ZMW',delivery_pending:true} } = {}) {
   const calls = [], remind = {on:false,channel:null};
   await page.addInitScript(() => {
     localStorage.setItem('zs-consent','denied');
@@ -70,12 +70,13 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     else if (url.pathname === '/functions/v1/place-order') data = {ref:body.ref,total:100,order_id:41};
     else if (url.pathname === '/rest/v1/rpc/my_seller_invites') data = [{id:'invite-1',store:'Live store',role:'dispatch',expires_at:'2026-11-10T00:00:00Z'}];
     else if (url.pathname === '/rest/v1/rpc/seller_respond_invite') data = 'live-store';
-    else if (url.pathname === '/rest/v1/seller_members') data = [{seller_id:'live-store',role:'owner'}];
+    else if (url.pathname === '/rest/v1/seller_members') data = [{seller_id:'live-store',role:memberRole}];
     else if (url.pathname === '/rest/v1/rpc/seller_team') data = {store:{id:'live-store',name:'Live store'},my_role:'owner',
       members:[{user_id:7,name:'Verified Buyer',role:'owner',you:true,email:'buyer@example.test',added_at:'2026-11-01T00:00:00Z'},
         {user_id:8,name:'Packer',role:'dispatch',you:false,email:'packer@example.test',added_at:'2026-11-02T00:00:00Z'}],
       invites:[{id:'invite-2',email:'later@example.test',role:'finance',expires_at:'2026-11-09T00:00:00Z'}],
       log:[{action:'joined',subject:'Packer',role:'dispatch',actor:'Packer',created_at:'2026-11-02T00:00:00Z'}]};
+    else if (url.pathname === '/rest/v1/rpc/seller_insights') data = insightsFor(body);
     else if (url.pathname.startsWith('/rest/v1/rpc/seller_')) data = null;
     else if (url.pathname === '/rest/v1/seller_applications') data = applications;
     else if (url.pathname === '/rest/v1/rpc/submit_seller_application') data = 'app-1';
@@ -94,6 +95,20 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
   });
   return calls;
+}
+// Store insights for live-store: two days of sales, a best seller whose title carries HTML, and payouts
+function insightsFor(body) {
+  const days = Math.round((new Date(body.p_to) - new Date(body.p_from)) / 864e5) + 1;
+  return {store:{id:'live-store',name:'Live store'},from:body.p_from,to:body.p_to,unit:'day',days,
+    kpis:{cur:{sales:250,unpaid:50,refunds:100,net_sales:100,orders:2,placed:3,cancelled:1,units:3,buyers:2,returned:1,avg_order:125,cancel_rate:33.3,return_rate:33.3},
+      pre:{sales:100,unpaid:0,refunds:0,net_sales:100,orders:1,placed:1,cancelled:0,units:1,buyers:1,returned:0,avg_order:100,cancel_rate:0,return_rate:0}},
+    series:[{b:body.p_from,sales:200,paid:200,orders:1},{b:body.p_to,sales:50,paid:0,orders:1}],
+    top:[{product_id:'LIVE1',title:'Studio lamp <img src=x data-xss=1>',units:2,sales:200,orders:1,stock:3,status:'active'}],
+    slow:[{product_id:'LIVE2',title:'Desk fan',stock:9,price:300,since:'2026-06-01T00:00:00Z'}],
+    low_stock:[{product_id:'LIVE3',title:'Lamp shade',stock:2}],
+    listings:{active:4,paused:0,pending:1,out_of_stock:0},reviews:{n:2,average:4.5},
+    performance:{level:'fair',score:72,cancelled:1,orders_90d:4,reply_hours:3.5,late_dispatch:0,upheld_complaints:0},
+    payouts:{held:180,due:0,paid:0,commission:20}};
 }
 async function signIn(page) {
   await page.goto('/index.html?demo=0#/account');
@@ -867,4 +882,67 @@ test('a seller sets price limits, schedules a price, and sees a cheaper listing 
   expect(calls.find(c => c.path === '/rest/v1/rpc/seller_dismiss_price_alert').body).toEqual({alert_id:5});
   expect(calls.some(c => /rest\/v1\/products/.test(c.path) && c.body)).toBe(false);
   expect(errors).toEqual([]);
+});
+
+test('a store owner sees store insights, changes the period, and server text stays text', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const calls = await setup(page); await signIn(page);
+  await page.goto('/index.html?demo=0#/seller');
+  await page.getByRole('link',{name:'Store insights'}).click();
+  await expect(page.getByRole('heading',{level:1,name:'Store insights'})).toBeVisible();
+  const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Lusaka'}));
+  const ago = n => { const d = new Date(today + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0,10); };
+  expect(calls.find(c => c.path === '/rest/v1/rpc/seller_insights').body).toEqual({sid:'live-store',p_from:ago(29),p_to:today});
+  const net = page.locator('.si-kpi').filter({hasText:'Net sales'});
+  await expect(net.locator('.si-kpi__value')).toHaveText('K100');
+  await expect(net).toContainText('Same as the previous 30 days');
+  const sales = page.locator('.si-kpi').filter({hasText:/^Sales/});
+  await expect(sales).toContainText('▲ 150% on the previous 30 days (K100)');
+  await expect(page.locator('.si-kpi').filter({hasText:'Refunds'}).locator('.si-delta')).toHaveClass(/is-bad/);
+  await expect(page.locator('.si-kpi').filter({hasText:'Cancelled orders'})).toContainText('▲ 33.3 points');
+  await expect(page.getByRole('heading',{name:'Payouts'})).toBeVisible();
+  await expect(page.getByText('Held until delivery is confirmed')).toBeVisible();
+  await expect(page.locator('#si-root').getByRole('link',{name:'Lamp shade'})).toHaveAttribute('href','#/product/LIVE3');
+  await expect(page.locator('.si-list').getByRole('link',{name:'Studio lamp <img src=x data-xss=1>'})).toBeVisible();
+  expect(await page.locator('[data-xss]').count()).toBe(0);
+  // Charts: the legend hides a line, and a focused point shows its figures
+  const legend = page.locator('#si-trend .ax-legend__item').first();
+  await legend.click();
+  await expect(legend).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#si-trend svg .ax-series').first()).toHaveClass(/is-off/);
+  await page.locator('#si-trend .ax-hit').first().focus();
+  await expect(page.locator('.si-tip')).toBeVisible();
+  await expect(page.locator('.si-tip')).toContainText('Sales K200');
+  expect(await accessibilityViolations(page)).toEqual([]);
+  // Another period
+  await page.getByLabel('Period').selectOption('7');
+  await page.getByRole('button',{name:'Show'}).click();
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/seller_insights').length).toBe(2);
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/seller_insights')[1].body).toEqual({sid:'live-store',p_from:ago(6),p_to:today});
+  await expect(page.locator('.si-kpi').filter({hasText:'Net sales'})).toContainText('the previous 7 days');
+  // Chosen dates are checked before asking the server
+  await page.getByLabel('Period').selectOption('custom');
+  await page.getByLabel('From',{exact:true}).fill(ago(1));
+  await page.getByLabel('To',{exact:true}).fill(ago(3));
+  await page.getByRole('button',{name:'Show'}).click();
+  await expect(page.getByText('Choose a start date on or before the end date.')).toBeVisible();
+  await page.getByLabel('From',{exact:true}).fill(ago(10));
+  await page.getByRole('button',{name:'Show'}).click();
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/seller_insights').length).toBe(3);
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/seller_insights')[2].body).toEqual({sid:'live-store',p_from:ago(10),p_to:ago(3)});
+  await expect(page.getByLabel('Period')).toHaveValue('custom');
+  expect(errors).toEqual([]);
+});
+
+test('store insights are refused to a store role without sales', async ({page}) => {
+  const calls = await setup(page, { memberRole: 'listings' }); await signIn(page);
+  await page.goto('/index.html?demo=0#/insights');
+  await expect(page.getByText('Store insights need a store role that includes sales')).toBeVisible();
+  expect(calls.some(c => c.path === '/rest/v1/rpc/seller_insights')).toBe(false);
+});
+
+test('without seller accounts, store insights explain when they open', async ({page}) => {
+  await page.goto('/index.html#/insights');
+  await expect(page.getByRole('heading',{level:1,name:'Store insights'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Opens with seller accounts'})).toBeVisible();
 });

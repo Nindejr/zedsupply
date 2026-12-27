@@ -679,6 +679,41 @@
       box.querySelectorAll('[data-invite-decline]').forEach(function (b) { b.onclick = function () { rpcButton(b, 'seller_respond_invite', { invite: b.dataset.inviteDecline, accept: false }, function () { Z().toast('Invitation declined'); Z().route(); }); }; });
     }).catch(function () { /* the account page works without its invitations */ });
   }
+  /* Store insights (#/insights/<store>?days=30 or ?from=…&to=…): sales, orders, best sellers, stock
+     and performance from the seller_insights database function. Only roles that include sales
+     (owner, manager, finance) see them; js/seller-insights.js draws the page. */
+  function loadScript(path, ready) {
+    return new Promise(function (resolve, reject) {
+      if (ready()) return resolve();
+      var s = document.createElement('script');
+      s.src = Z().versioned ? Z().versioned(path) : path;
+      s.onload = function () { if (ready()) resolve(); else s.onerror(); };
+      s.onerror = function () { reject(new Error('Store insights couldn\'t load. Check your connection and refresh the page.')); };
+      document.head.appendChild(s);
+    });
+  }
+  async function insights(storeId, query, ticket) {
+    if (!requireUser()) return;
+    var me = B.profile(), mine = await B.read('seller_members?select=seller_id,role&user_id=eq.' + me.id);
+    if (ticket !== navigation) return;
+    var stores = mine.filter(function (m) { return ['owner', 'manager', 'finance'].indexOf(m.role) !== -1; });
+    var sid = storeId || (stores.length === 1 ? stores[0].seller_id : '');
+    var page = function (body) { Z().show(Z().crumbs([['Seller Centre', '#/seller'], ['Store insights']]) + Z().head('Store insights') + body, 'Store insights'); };
+    if (!sid) {
+      if (!stores.length && !me.is_staff) throw new Error(mine.length ? 'Store insights need a store role that includes sales: owner, manager or finance. Ask your store owner.' : 'This account isn\'t on a store team. Ask the store owner to invite your email address, then sign in with it to accept.');
+      page((stores.length ? '<p>Choose a store.</p><ul class="orders">' + stores.map(function (m) { return '<li><a class="order-row" href="#/insights/' + encodeURIComponent(m.seller_id) + '"><strong>' + esc(m.seller_id) + '</strong><span>' + esc(roleName(m.role)) + '</span></a></li>'; }).join('') + '</ul>' : '') +
+        (me.is_staff ? '<form class="form form--card" id="insights-open"><h2>Open a store\'s insights</h2><label for="insights-store">Store ID</label><input id="insights-store" required maxlength="60"><button class="btn btn--primary" type="submit">Open</button><p class="form-status" role="status"></p></form>' : ''));
+      if (me.is_staff) bind('insights-open', async function () { location.hash = '#/insights/' + encodeURIComponent(document.getElementById('insights-store').value.trim()); });
+      return;
+    }
+    await loadScript('js/admin-charts.js', function () { return !!window.ZSCharts; });
+    await loadScript('js/seller-insights.js', function () { return !!window.ZSInsights; });
+    var period = window.ZSInsights.range(query);
+    var data = await B.rpc('seller_insights', { sid: sid, p_from: period.from, p_to: period.to });
+    if (ticket !== navigation) return;
+    page('<div id="si-root" class="si"></div>');
+    window.ZSInsights.mount(document.getElementById('si-root'), data, { esc: esc, kwacha: Z().kwacha, sid: sid, preset: period.preset, stores: stores });
+  }
   async function team(storeId, ticket) {
     if (!requireUser()) return;
     var me = B.profile(), mine = await B.read('seller_members?select=seller_id,role&user_id=eq.' + me.id);
@@ -813,16 +848,16 @@
       }).catch(function (e) { if (ticket === navigation) show(errorHTML(e), 'Cart unavailable'); });
       return true;
     }
-    if (path[0] === 'seller') { show('<p>Your store team and shipments use secure server records. Listing, promotion and store-detail tools are awaiting their authenticated integration.</p><div class="btn-row"><a class="btn btn--primary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/pricing">Price rules</a><a class="btn btn--secondary" href="#/sell">Apply to sell</a><a class="btn btn--secondary" href="#/account">My Account</a></div>', 'Seller Centre'); return true; }
+    if (path[0] === 'seller') { show('<p>Your store insights, team and shipments use secure server records. Listing, promotion and store-detail tools are awaiting their authenticated integration.</p><div class="btn-row"><a class="btn btn--primary" href="#/insights">Store insights</a><a class="btn btn--secondary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/pricing">Price rules</a><a class="btn btn--secondary" href="#/sell">Apply to sell</a><a class="btn btn--secondary" href="#/account">My Account</a></div>', 'Seller Centre'); return true; }
     if (['staff', 'addresses', 'alerts'].indexOf(path[0]) !== -1) { show('<p>This account uses secure server records. These management tools are awaiting their authenticated integration.</p><a class="btn btn--secondary" href="#/account">My Account</a>', 'Secure account tools'); return true; }
     // Staff tools live in the admin panel now
     var moved = { 'staff-applications': 'applications', 'staff-riders': 'applications?show=riders', 'staff-delivery': 'delivery', 'staff-support': 'support' };
     if (moved[path[0]]) { location.replace('admin/index.html#/' + moved[path[0]]); return true; }
     if (path[0] === 'riders' && !(Z().S.riders || {}).open) return false;
-    if (['search', 'dept', 'orders', 'order', 'receipt', 'complaints', 'product', 'fulfilment', 'team', 'sell', 'riders', 'pricing'].indexOf(path[0]) === -1) return false;
+    if (['search', 'dept', 'orders', 'order', 'receipt', 'complaints', 'product', 'fulfilment', 'team', 'sell', 'riders', 'pricing', 'insights'].indexOf(path[0]) === -1) return false;
     if (path[0] === 'product' && ready[path[1]]) return false;
     show('<p role="status">Loading secure marketplace data…</p>', 'Loading');
-    var action = path[0] === 'riders' ? riderApply(ticket) : path[0] === 'sell' ? sellApply(ticket) : path[0] === 'team' ? team(path[1] ? decodeURIComponent(path[1]) : '', ticket) : path[0] === 'fulfilment' ? fulfilment(ticket) : path[0] === 'pricing' ? pricing(ticket) : path[0] === 'search' || path[0] === 'dept' ? catalogue(path, query, ticket) : path[0] === 'receipt' ? receipt(decodeURIComponent(path[1] || ''), query, ticket) : path[0] === 'orders' || path[0] === 'order' ? orders(path[1], ticket, query) : path[0] === 'complaints' ? support(query, ticket) :
+    var action = path[0] === 'insights' ? insights(path[1] ? decodeURIComponent(path[1]) : '', query, ticket) : path[0] === 'riders' ? riderApply(ticket) : path[0] === 'sell' ? sellApply(ticket) : path[0] === 'team' ? team(path[1] ? decodeURIComponent(path[1]) : '', ticket) : path[0] === 'fulfilment' ? fulfilment(ticket) : path[0] === 'pricing' ? pricing(ticket) : path[0] === 'search' || path[0] === 'dept' ? catalogue(path, query, ticket) : path[0] === 'receipt' ? receipt(decodeURIComponent(path[1] || ''), query, ticket) : path[0] === 'orders' || path[0] === 'order' ? orders(path[1], ticket, query) : path[0] === 'complaints' ? support(query, ticket) :
       B.rpc('catalogue_page', { product_id: path[1], page_size: 1 }).then(function (rows) { if (ticket !== navigation) return; if (!rows.length) throw new Error('This listing is not available.'); Z().ingest(rows); ready[path[1]] = true; Z().route(); });
     Promise.resolve(action).catch(function (error) { if (ticket === navigation) show(errorHTML(error) + '<a class="btn btn--secondary" href="#/account">My Account</a>', 'Request unavailable'); });
     return true;

@@ -51,10 +51,11 @@ $$;
 GRANT USAGE ON SCHEMA storage TO anon, authenticated, service_role;
 GRANT ALL ON storage.objects, storage.buckets TO anon, authenticated, service_role;
 
--- Supabase's default grants on the public schema, as on the Zed Supply project (checked
--- 29 October 2026): new tables give the API roles only TRUNCATE, REFERENCES, TRIGGER (and
--- MAINTAIN on PostgreSQL 17+), and new sequences and functions give them nothing. Migrations
--- must grant what the website and server functions use.
+-- Model the broad hosted API grants that migration 048 must narrow. Starting
+-- with restricted privileges would hide a missing REVOKE in the migration.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated;
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT TRUNCATE, REFERENCES, TRIGGER ON TABLES TO anon, authenticated, service_role;
 DO $$ BEGIN

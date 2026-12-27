@@ -195,3 +195,45 @@ data source" note in their place.
 - `tests/browser/analytics.spec.cjs` uses `tests/browser/analytics-fixture.json`, which is the real
   server output for the database test's records. It covers every area, filters, drill-down,
   tooltips, legends, exports, saved views, targets, access settings, role limits and accessibility.
+
+## Store insights for sellers (Seller Centre)
+
+Sellers see their own store's figures at **Seller Centre → Store insights** (`#/insights`, or
+`#/insights/<store id>` for someone on more than one store). The figures come from
+`public.seller_insights(sid, p_from, p_to)` (migration `20261227000049_seller_insights.sql`), using
+only records the shop already holds: orders, returns, reviews, stock and payouts. Nothing new is
+tracked about buyers or visitors. `js/seller-insights.js` draws the page with the same
+`js/admin-charts.js`; both load only when a seller opens it.
+
+**Access.** Store roles that include sales (owner, manager, finance) see the figures; payouts also
+need the payouts permission (owner, finance). Listings and dispatch roles, buyers, other stores and
+visitors are refused. Zed Supply staff can open any store's insights. One store never sees another
+store's items, even on an order that includes both.
+
+**Period.** The last 7, 30 or 90 days or 12 months, or chosen dates (up to two years, none in the
+future), in Zambian time. Points are by day up to 62 days, then by week, then by month. Each figure is
+compared with the same number of days just before.
+
+| Figure | Definition |
+|---|---|
+| Sales | Price of the store's items on orders placed in the period, except cancelled orders. Shop-wide vouchers and delivery are not included |
+| Not yet paid | The part of sales on orders not fully paid (unpaid, or a lay-by still part-paid) |
+| Refunds | Refunds on returns of the store's items, by the date the refund was made |
+| Net sales | Sales − not yet paid − refunds |
+| Orders / items sold / buyers | Orders with at least one of the store's items (not cancelled), the items on them, and the different buyers |
+| Average order | Sales ÷ orders |
+| Cancelled orders | Cancelled ÷ all orders placed in the period; the change is in percentage points |
+| Items returned | Items with a return request that wasn't declined ÷ items sold; the change is in percentage points |
+| Best sellers | Up to 10 items by sales in the period |
+| In stock, not selling | Up to 10 live listings with stock, listed before the period, and no sales in it |
+| Running low | Live listings with 3 or fewer left |
+| Store performance | `seller_performance`: always the last 90 days |
+| Payouts | Held and due now; paid and commission in the period |
+
+Staff analytics count every non-cancelled order as sales; store insights also take out what isn't
+paid yet, so a seller sees money actually received. Views and conversion (how many people looked
+at a listing before buying) are not measured: that needs new tracking, a privacy-policy change and
+protection against inflated counts (stage 2, not built).
+
+Tests: `db/tests/seller_insights.sql` (figures, periods, roles, other stores) and the store insights
+tests in `tests/browser/connected.spec.cjs`.

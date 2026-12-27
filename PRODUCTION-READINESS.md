@@ -43,6 +43,16 @@ So there are two possible launches:
 1. **Stage 1, WhatsApp marketplace (close to ready).** Zed Supply manages the catalogue and every order. This needs only the "Before launch" list below.
 2. **Stage 2, self-service marketplace.** Sellers manage their own stores and buyers have real accounts. This also needs the backend work further down.
 
+## Independent local QA follow-up (27 December 2026)
+
+**Connected launch remains blocked.** The local launch check reports disabled API access, missing business details, outstanding policy and VAT decisions, payment sandbox acceptance and demo settings. Keep real payment prompts disabled until reconciliation is verified.
+
+The follow-up reviewed commit `b70c83e`. All 119 automated checks and 210 Chrome browser tests passed. Eight desktop pages at 1440 by 900 also passed automated accessibility and horizontal overflow checks. CSP hashes matched. These checks do not establish full accessibility or cross-browser compatibility.
+
+A disposable PostgreSQL 18 instance applied 48 migrations and passed 28 SQL suites, concurrency checks, local function and notification tests, and two seed runs. The test setup now starts with the same broad API grants as hosted Supabase, so a missing revoke in a migration fails the tests. The new `db/tests/hosted_grants.sql` checks the five column-level write limits across four tables (including separate insert and update limits on product questions), checks that visitors have none of them, and checks that a new table, sequence or function gives the API roles no access.
+
+Migration 048 is applied to staging and production (both list `20261227000048` as applied, 27 December 2026). This follow-up covered defensive checks only; live payment and messaging providers and an independent penetration test remain unverified.
+
 ## Security review and penetration test (27 December 2026)
 
 Tested: every page, the admin, all 72 tables, the public and staff database functions, the server functions, storage and sign-in, using unit, browser and database tests, a browser run where every text value from the database carried HTML, addresses with HTML in them, anonymous read-only probes of the staging API, and buyer, store and staff attack attempts on a local database built with Supabase's own default permissions.
@@ -51,7 +61,7 @@ Tested: every page, the admin, all 72 tables, the public and staff database func
 
 **Fixed:**
 - Three notices put server text on the page as HTML (the cancel confirmation, a store's price-schedule error and a demo deal link). They now escape it; the page's script rules would already have stopped a script running.
-- Migration 048: hosted Supabase grants anon and signed-in users every privilege on new tables and functions by default. Row-level security and the function checks refused that access, except that **column limits did not hold on five tables**: a buyer could post a question with a ready-made "seller" answer, and a store could un-hide a question staff had hidden and rewrite the buyer's words. The migration removes the default access, so the hosted projects hold exactly the permissions the tests check, and future tables start with none.
+- Migration 048: hosted Supabase grants anon and signed-in users every privilege on new tables and functions by default. Row-level security and the function checks refused that access, except that **five column-level write restrictions did not hold across four tables**: a buyer could post a question with a ready-made "seller" answer, and a store could un-hide a question staff had hidden and rewrite the buyer's words. The migration removes the default access, so the hosted projects hold exactly the permissions the tests check, and future tables start with none.
 
 **Open, before orders go through the database on the live site:**
 - **Guest-order abuse.** Guest orders are limited to 10 per phone number a day, but rotating numbers gets past that. Each order takes stock and queues a WhatsApp message to the number given, and unpaid orders (other than lay-bys) are never cancelled automatically. Add a bot check on guest checkout (for example Cloudflare Turnstile, which is free), cancel unpaid guest orders after a set time so their stock returns, and limit orders per network address in the place-order function.
