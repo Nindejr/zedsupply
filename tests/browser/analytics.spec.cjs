@@ -45,7 +45,7 @@ async function setup(page, { roles = ['owner'] } = {}) {
 async function signIn(page, hash) {
   await page.goto('/admin/index.html' + (hash || '#/analytics'));
   await page.getByLabel('Staff email').fill('staff@example.test');
-  await page.getByRole('button', { name: 'Send code' }).click();
+  await page.getByRole('button', { name: 'Send sign-in email' }).click();
   await page.getByLabel('Email code').fill('123456');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('6-digit code from your authenticator app').fill('123456');

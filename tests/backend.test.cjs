@@ -28,6 +28,16 @@ test('an OTP result becomes an account only after server identity and contact co
   assert.equal(x.calls.find(c => c.url.endsWith('/user')).init.headers.authorization,'Bearer verified-token');
   assert(x.data.has('zs-auth-session'));
 });
+test('a sign-in link asks Supabase to return to the given page, and its session is checked with the server', async () => {
+  const x = setup(url => url.includes('/otp') ? answer({}) : url.endsWith('/user') ? answer({ id:'auth-1',email_confirmed_at:'2026-11-01' }) : answer([{ id:9,name:'Staff',email:'s@example.test' }]));
+  await x.client.sendCode('s@example.test','',true,'https://shop.example/admin/');
+  assert.equal(x.calls[0].url,'https://test-project.supabase.co/auth/v1/otp?redirect_to=https%3A%2F%2Fshop.example%2Fadmin%2F');
+  const profile = await x.client.signInFromLink(new URLSearchParams('access_token=a.b.c&refresh_token=r&expires_in=3600'));
+  assert.equal(profile.id,9);
+  assert.equal(x.calls.find(c => c.url.endsWith('/user')).init.headers.authorization,'Bearer a.b.c');
+  await assert.rejects(x.client.signInFromLink(new URLSearchParams('access_token=not-a-token&refresh_token=r')), /incomplete/);
+  await assert.rejects(x.client.signInFromLink(new URLSearchParams('access_token=a.b.c')), /incomplete/);
+});
 test('unconfirmed contacts cannot obtain an application profile', async () => {
   const x = setup(url => url.endsWith('/verify') ? answer({ access_token:'unconfirmed',refresh_token:'r',expires_in:3600 }) : answer({ id:'auth-1' }));
   await assert.rejects(x.client.verifyCode('a@example.test','123456'), /Confirm your email/);

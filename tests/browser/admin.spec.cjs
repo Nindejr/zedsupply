@@ -75,7 +75,7 @@ async function setup(page, { roles = ['owner'], staff = true, enrolled = false, 
 async function signIn(page) {
   await page.goto('/admin/index.html');
   await page.getByLabel('Staff email').fill('staff@example.test');
-  await page.getByRole('button', { name: 'Send code' }).click();
+  await page.getByRole('button', { name: 'Send sign-in email' }).click();
   await page.getByLabel('Email code').fill('123456');
   await page.getByRole('button', { name: 'Continue' }).click();
 }
@@ -84,7 +84,9 @@ test('staff sign in, set up an authenticator app, and see what needs attention',
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   const { calls } = await setup(page);
   await signIn(page);
-  expect(calls.find(c => c.path === '/auth/v1/otp').body).toEqual({ email: 'staff@example.test', create_user: false });
+  const otp = calls.find(c => c.path === '/auth/v1/otp');
+  expect(otp.body).toEqual({ email: 'staff@example.test', create_user: false });
+  expect(new URLSearchParams(otp.query).get('redirect_to')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/admin\/index\.html$/);
   // No authenticator yet: set one up
   await expect(page.getByRole('heading', { name: 'Set up your authenticator app' })).toBeVisible();
   await expect(page.locator('.admin-qr')).toBeVisible();
@@ -105,6 +107,63 @@ test('staff sign in, set up an authenticator app, and see what needs attention',
   expect(await accessibilityViolations(page)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
+});
+
+// Supabase's built-in email sender sends a link, not a code: the link returns with the session in the fragment
+const linkHash = '#access_token=' + token('aal1') + '&refresh_token=r1&expires_in=3600&token_type=bearer&type=magiclink';
+async function askForLink(page, mail = 'Staff@Example.test') {
+  await page.goto('/admin/index.html');
+  await page.getByLabel('Staff email').fill(mail);
+  await page.getByRole('button', { name: 'Send sign-in email' }).click();
+  await expect(page.getByLabel('Email code')).toBeVisible();
+}
+// The link opens a fresh page, as it does from an email
+async function openLink(page, hash = linkHash) {
+  await page.goto('about:blank');
+  await page.goto('/admin/index.html' + hash);
+}
+
+test('the sign-in link from the email signs staff in, in the browser that asked for it', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await setup(page);
+  await askForLink(page);
+  await openLink(page);
+  await expect(page.getByRole('heading', { name: 'Set up your authenticator app' })).toBeVisible();
+  // The tokens leave the address bar and the request is used up
+  expect(new URL(page.url()).hash).toBe('#/dashboard');
+  expect(await page.evaluate(() => localStorage.getItem('zs-admin-link'))).toBeNull();
+  await page.getByLabel('6-digit code from the app').fill('123456');
+  await page.getByRole('button', { name: 'Finish set-up' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a sign-in link is refused when this browser did not ask, it is stale, it is for another email, or it expired', async ({ page }) => {
+  const { calls } = await setup(page);
+  const signedIn = () => page.evaluate(() => sessionStorage.getItem('zs-auth-session'));
+  // Nobody asked for a link in this browser
+  await openLink(page);
+  await expect(page.locator('#ad-email [role="status"]')).toContainText('same browser where you asked for it');
+  expect(new URL(page.url()).hash).toBe('#/dashboard');
+  expect(await signedIn()).toBeNull();
+  expect(calls.some(c => c.path === '/auth/v1/user')).toBe(false);
+  // Asked more than an hour ago
+  await askForLink(page);
+  await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('zs-admin-link')); v.at -= 3601e3; localStorage.setItem('zs-admin-link', JSON.stringify(v)); });
+  await openLink(page);
+  await expect(page.locator('#ad-email [role="status"]')).toContainText('within an hour');
+  expect(await signedIn()).toBeNull();
+  // A link for a different account than the one asked for is signed out again
+  await askForLink(page, 'someone.else@example.test');
+  await openLink(page);
+  await expect(page.locator('#ad-email [role="status"]')).toContainText('different email address');
+  expect(await signedIn()).toBeNull();
+  expect(calls.some(c => c.path === '/auth/v1/logout')).toBe(true);
+  // An expired or used link comes back with an error instead of a session
+  await askForLink(page);
+  await openLink(page, '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+  await expect(page.locator('#ad-email [role="status"]')).toContainText('expired or was already used');
+  expect(new URL(page.url()).hash).toBe('#/dashboard');
 });
 
 test('an enrolled staff member confirms with the app code, quotes a delivery fee, confirms an order and resends a message', async ({ page }) => {

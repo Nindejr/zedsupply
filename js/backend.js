@@ -55,8 +55,16 @@
       // A saved sign-in that couldn't be checked yet (e.g. opened offline)
       hasSession: function () { return !!session; },
       // existingOnly: sign in an account that already exists (the admin page never creates one)
-      sendCode: function (email, name, existingOnly) { return request('/auth/v1/otp', existingOnly ? { email: email, create_user: false } : { email: email, create_user: true, data: { name: name } }, false); },
+      // linkTo: where a sign-in link in the email returns to (it must be on the project's redirect list)
+      sendCode: function (email, name, existingOnly, linkTo) { return request('/auth/v1/otp' + (linkTo ? '?redirect_to=' + encodeURIComponent(linkTo) : ''), existingOnly ? { email: email, create_user: false } : { email: email, create_user: true, data: { name: name } }, false); },
       verifyCode: async function (email, code) { save(await request('/auth/v1/verify', { email: email, token: code, type: 'email' }, false)); return identity(); },
+      // A sign-in link returns with the session in the address fragment (params: URLSearchParams)
+      signInFromLink: async function (params) {
+        var at = params.get('access_token'), rt = params.get('refresh_token');
+        if (!at || !rt || at.split('.').length !== 3) throw new Error('This sign-in link is incomplete. Ask for a new one.');
+        save({ access_token: at, refresh_token: rt, token_type: 'bearer', expires_in: Number(params.get('expires_in')) || 3600, expires_at: Number(params.get('expires_at')) || undefined });
+        return identity();
+      },
       signOut: async function () { try { if (session) await request('/auth/v1/logout', {}, true); } finally { save(null); } },
       // The second sign-in step for staff: an authenticator app (TOTP) through Supabase Auth.
       // aal() reads the session's assurance level: aal1 after the email code, aal2 after the app code.

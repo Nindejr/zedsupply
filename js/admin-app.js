@@ -76,8 +76,8 @@
   // ---------- Signing in ----------
   function signInHTML(step) {
     return '<div class="admin-sign"><h1>Staff sign-in</h1>' + (step === 'code'
-      ? '<form class="form form--card" id="ad-verify"><p>Enter the code we emailed you.</p><div class="field"><label for="ad-code">Email code</label><input id="ad-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></div><button class="btn btn--primary" type="submit">Continue</button><p class="form-status" role="status"></p></form>'
-      : '<form class="form form--card" id="ad-email"><p>Sign in with your staff email. We send a one-time code; no password.</p><div class="field"><label for="ad-mail">Staff email</label><input id="ad-mail" type="email" autocomplete="email" maxlength="254" required></div><button class="btn btn--primary" type="submit">Send code</button><p class="form-status" role="status"></p></form>') +
+      ? '<form class="form form--card" id="ad-verify"><p>Check your email. Click the sign-in link in it, opening it in this browser, or enter the code if the email shows one.</p><div class="field"><label for="ad-code">Email code</label><input id="ad-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></div><button class="btn btn--primary" type="submit">Continue</button><p class="form-status" role="status"></p></form>'
+      : '<form class="form form--card" id="ad-email"><p>Sign in with your staff email. We email you a one-time sign-in link or code; no password.</p><div class="field"><label for="ad-mail">Staff email</label><input id="ad-mail" type="email" autocomplete="email" maxlength="254" required></div><button class="btn btn--primary" type="submit">Send sign-in email</button><p class="form-status" role="status"></p></form>') +
       '<p class="pmeta">Then you confirm it\'s you with an authenticator app (such as Google Authenticator or Microsoft Authenticator). <a href="../index.html">Back to the shop</a></p></div>';
   }
   function bindForm(id, work) {
@@ -90,13 +90,18 @@
     });
   }
   var email = '';
-  function askEmail() {
+  function askEmail(message) {
     ++ticket; A.me = null; A.counts = null;
     nav.hidden = true; who.innerHTML = '';
     main.innerHTML = signInHTML('email');
+    if (message) { var st = A.$('#ad-email [role="status"]'); st.className = 'form-status is-error'; st.textContent = message; }
     bindForm('ad-email', function () {
       email = document.getElementById('ad-mail').value.trim();
-      return B.sendCode(email, '', true).then(function () { main.innerHTML = signInHTML('code'); A.$('#ad-code').focus(); bindForm('ad-verify', function () { return B.verifyCode(email, A.$('#ad-code').value.trim()).then(boot); }); });
+      try { localStorage.setItem(LINK_KEY, JSON.stringify({ email: email.toLowerCase(), at: Date.now() })); } catch (e) { /* the code still works */ }
+      return B.sendCode(email, '', true, location.origin + location.pathname).catch(function (err) {
+        try { localStorage.removeItem(LINK_KEY); } catch (e) { /* nothing saved */ }
+        throw err;
+      }).then(function () { main.innerHTML = signInHTML('code'); A.$('#ad-code').focus(); bindForm('ad-verify', function () { return B.verifyCode(email, A.$('#ad-code').value.trim()).then(boot); }); });
     });
   }
   // The second step: enrol an authenticator app once, then enter its code each time
@@ -189,5 +194,30 @@
   window.addEventListener('online', function () {
     if (B && B.enabled() && !B.profile() && B.hasSession()) B.initialize().then(boot, function () { /* tried again next time */ });
   });
-  if (B) B.initialize().then(boot, boot); else boot();
+  // ---------- Sign-in links ----------
+  // On Supabase's built-in email sender the email template can't be changed, so the email may hold a
+  // link instead of a code. The link returns here with the session in the address fragment. It's taken
+  // only if this browser asked for a link in the last hour, and only for the email that asked, so a
+  // link someone else sends can't sign this browser into their account. The tokens leave the address at once.
+  function start() {
+    var h = location.hash.slice(1), p = null, pending = null;
+    if (/(^|&)(access_token|error|error_description)=/.test(h)) {
+      p = new URLSearchParams(h);
+      try { history.replaceState(null, '', location.pathname + location.search + '#/dashboard'); } catch (e) { location.hash = '#/dashboard'; }
+      try { pending = JSON.parse(localStorage.getItem(LINK_KEY) || 'null'); localStorage.removeItem(LINK_KEY); } catch (e) { pending = null; }
+    }
+    if (!B) return boot();
+    // No link, or one that can't be used: carry on as usual, explaining why if nobody is signed in
+    var usual = function (message) { return B.initialize().then(function () { return B.profile() || !message ? boot() : askEmail(message); }, boot); };
+    if (!p || !B.enabled()) return usual();
+    if (!p.get('access_token')) return usual('This sign-in link has expired or was already used. Ask for a new one below.');
+    if (!pending || !pending.email || !(Date.now() - pending.at < 3600e3)) return usual('Open the sign-in link in the same browser where you asked for it, within an hour. Or ask for a new one below.');
+    var refuse = function (message) { return B.signOut().catch(function () { /* signed out locally anyway */ }).then(function () { askEmail(message); }); };
+    return B.signInFromLink(p).then(function (profile) {
+      if (String(profile.email || '').toLowerCase() !== pending.email) return refuse('That sign-in link was for a different email address. Ask for a new one below.');
+      return boot();
+    }, function (err) { return refuse((err && err.message) || 'That sign-in link didn\u2019t work. Ask for a new one below.'); });
+  }
+  var LINK_KEY = 'zs-admin-link';
+  start();
 })();
