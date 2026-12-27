@@ -144,6 +144,16 @@
   }
   var china = !!S.chinaOrdering;
   function secureMode() { return !DEMO && window.ZSBackend && window.ZSBackend.enabled(); }
+  /* Store insights for sellers: one anonymous count per product view or add-to-basket, sent to our own
+     database only when it's switched on. Once per product per page load here; the server also counts
+     each visitor once a day and skips the store's own team and staff (migration 050). */
+  var countedEvents = {};
+  function countEvent(p, kind) {
+    if (!p || !p._server || !secureMode() || countedEvents[kind + '|' + p.id]) return;
+    if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent || '')) return;
+    countedEvents[kind + '|' + p.id] = true;
+    window.ZSBackend.rpc('count_product_event', { p_product: p.id, p_kind: kind }).catch(function () { /* counting never gets in the way */ });
+  }
   var onIndex = !!document.getElementById('view');
   var R = onIndex ? '#/' : 'index.html#/';   // prefix for store links
   if (DEMO) {
@@ -576,6 +586,7 @@
     // seen: the price per item when added, so the cart can say if it has changed since
     if (line) line.qty = ZP.fitQty(p, line.qty + qty); else { line = opt ? { id: id, qty: qty, opt: opt } : { id: id, qty: qty }; line.seen = lineQuote(p, opt).q.each; c.push(line); }
     setCart(c);
+    countEvent(p, 'basket');
     return true;
   }
   /* ---------- Trade quantities ----------
@@ -2803,6 +2814,7 @@
       var p = product(id);
       if (!p || (p.source === 'china' && !china)) return views.notfound();
       addRecent(p.id);
+      countEvent(p, 'view');
       var s = seller(p.seller), b = brand(p.brand), d = dept(p.category), r = ratingOf(p), u = user();
       var sel = ZP.hasOptions(p) ? ZP.defaultSelection(p) : {}, v0 = variantOf(p, sel), pr = basePriceOf(p, v0);
       var range = p.source === 'china' ? null : ZP.commitRange(p, p.priceZMW);
@@ -3408,7 +3420,7 @@
           '<a class="btn btn--primary" href="#/sell">Apply to sell</a></div>' +
           '<div class="band"><h2>Already applied?</h2><p>We\'ll contact you on WhatsApp or email when your store is ready.</p>' + askBtn('Hi Zed Supply, I\'d like an update on my seller application.') + '</div></div>' +
           '<div class="band duo--gap"><h2>Free stock planner</h2><p>Paste your stock list to see which items tie up your cash, what\'s about to run out and when to reorder. It works in your browser, so your list stays with you.</p><a class="btn btn--secondary" href="#/stock">Open the stock planner</a></div>' +
-          '<div class="band duo--gap"><h2>Seller School</h2><p>Step-by-step lessons for each stage of selling, from your first listing to getting paid.</p><a class="btn btn--secondary" href="#/learn">Start Seller School</a></div>' +
+          '<div class="band duo--gap"><h2>Seller School</h2><p>Step-by-step lessons for each stage of selling, from your first listing to getting paid.</p><div class="btn-row"><a class="btn btn--secondary" href="#/learn">Start Seller School</a><a class="btn btn--secondary" href="shop/guides/sellers/">Read the seller manual</a></div></div>' +
           '<div class="band duo--gap"><h2>Earnings calculator</h2><p>Compare what one order leaves you when Zed Supply arranges the courier, when you deliver it yourself and when the buyer collects. It works in your browser, so your figures stay with you.</p><a class="btn btn--secondary" href="#/earnings">Open the earnings calculator</a></div>', 'Seller Centre');
         return;
       }
@@ -3417,7 +3429,7 @@
           '<div class="duo"><form class="form form--card" id="seller-login"><h2>Seller login</h2><p class="notice">Prototype: choose a sample store to try the Seller Centre. Real seller logins come with full accounts.</p>' +
           '<div class="field"><label for="sl-store">Store</label><select id="sl-store">' + D.sellers.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join('') + '</select></div>' +
           '<button class="btn btn--primary" type="submit">Enter Seller Centre</button></form>' +
-          '<div class="band"><h2>Not selling yet?</h2><p>Apply to open your store on Zed Supply, or try our <a href="#/stock">free stock planner</a> and <a href="#/earnings">earnings calculator</a>.</p><a class="btn btn--dark" href="#/sell">Register as a seller</a></div></div>', 'Seller Centre');
+          '<div class="band"><h2>Not selling yet?</h2><p>Apply to open your store on Zed Supply, or try our <a href="#/stock">free stock planner</a> and <a href="#/earnings">earnings calculator</a>. The <a href="shop/guides/sellers/">seller manual</a> explains every tool.</p><a class="btn btn--dark" href="#/sell">Register as a seller</a></div></div>', 'Seller Centre');
         $('#seller-login').addEventListener('submit', function (e) { e.preventDefault(); store.set('seller', { id: $('#sl-store').value }); route(); });
         return;
       }

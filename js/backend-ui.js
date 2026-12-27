@@ -709,10 +709,12 @@
     await loadScript('js/admin-charts.js', function () { return !!window.ZSCharts; });
     await loadScript('js/seller-insights.js', function () { return !!window.ZSInsights; });
     var period = window.ZSInsights.range(query);
-    var data = await B.rpc('seller_insights', { sid: sid, p_from: period.from, p_to: period.to });
+    var args = { sid: sid, p_from: period.from, p_to: period.to };
+    // Views and baskets are extra: if they can't load, the sales figures still show
+    var both = await Promise.all([B.rpc('seller_insights', args), B.rpc('seller_traffic', args).catch(function () { return null; })]);
     if (ticket !== navigation) return;
     page('<div id="si-root" class="si"></div>');
-    window.ZSInsights.mount(document.getElementById('si-root'), data, { esc: esc, kwacha: Z().kwacha, sid: sid, preset: period.preset, stores: stores });
+    window.ZSInsights.mount(document.getElementById('si-root'), both[0], { esc: esc, kwacha: Z().kwacha, sid: sid, preset: period.preset, stores: stores, traffic: both[1] });
   }
   async function team(storeId, ticket) {
     if (!requireUser()) return;
@@ -848,7 +850,7 @@
       }).catch(function (e) { if (ticket === navigation) show(errorHTML(e), 'Cart unavailable'); });
       return true;
     }
-    if (path[0] === 'seller') { show('<p>Your store insights, team and shipments use secure server records. Listing, promotion and store-detail tools are awaiting their authenticated integration.</p><div class="btn-row"><a class="btn btn--primary" href="#/insights">Store insights</a><a class="btn btn--secondary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/pricing">Price rules</a><a class="btn btn--secondary" href="#/sell">Apply to sell</a><a class="btn btn--secondary" href="#/account">My Account</a></div>', 'Seller Centre'); return true; }
+    if (path[0] === 'seller') { show('<p>Your store insights, team and shipments use secure server records. Listing, promotion and store-detail tools are awaiting their authenticated integration.</p><div class="btn-row"><a class="btn btn--primary" href="#/insights">Store insights</a><a class="btn btn--secondary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/pricing">Price rules</a><a class="btn btn--secondary" href="#/sell">Apply to sell</a><a class="btn btn--secondary" href="shop/guides/sellers/">Seller manual</a><a class="btn btn--secondary" href="#/account">My Account</a></div>', 'Seller Centre'); return true; }
     if (['staff', 'addresses', 'alerts'].indexOf(path[0]) !== -1) { show('<p>This account uses secure server records. These management tools are awaiting their authenticated integration.</p><a class="btn btn--secondary" href="#/account">My Account</a>', 'Secure account tools'); return true; }
     // Staff tools live in the admin panel now
     var moved = { 'staff-applications': 'applications', 'staff-riders': 'applications?show=riders', 'staff-delivery': 'delivery', 'staff-support': 'support' };

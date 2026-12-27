@@ -125,6 +125,20 @@ async function main() {
       schema, false, crumbs));
     links.push(url(route));
   }
+  // Guides for buyers and sellers, written in Markdown in docs/guides and kept up to date with the shop
+  const { markdown } = require('./markdown.cjs');
+  for (const [name, file] of [['buyers', 'docs/guides/buyer-guide.md'], ['sellers', 'docs/guides/seller-manual.md']]) {
+    if (!fs.existsSync(file)) continue;
+    const source = fs.readFileSync(file, 'utf8'), g = markdown(source), route = 'shop/guides/' + name + '/';
+    const description = (/<!--\s*description:\s*([\s\S]*?)-->/.exec(source) || [])[1];
+    if (!g.title || !description) throw new Error(file + ' needs a "# " title and a <!-- description: … --> line');
+    const crumbs = [home, ['Help', 'help.html'], [g.title, route]];
+    write('guides/' + name + '/index.html', document(g.title, description.trim(), route,
+      hero('Guide', g.title, description.trim(), crumbs) +
+      '<section class="section"><div class="container prose"><nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ol>' +
+      g.toc.map(t => '<li><a href="' + route + '#' + t.id + '">' + t.text.replace(/^\d+\.\s+/, '') + '</a></li>').join('') + '</ol></nav>\n' + g.html.replace(/href="#/g, 'href="' + route + '#') + '</div></section>', null, false, crumbs));
+    links.push(url(route));
+  }
   const count = d => products.filter(p => (p.category || p.department_id) === d.id).length;
   write('index.html', document('Shop departments', 'Browse Zed Supply departments and local products in Zambia.', 'shop/',
     hero('Catalogue', 'Shop departments', 'Browse every Zed Supply department. Prices in Zambian Kwacha; availability and delivery are confirmed at checkout.', [home, shop]) +
@@ -139,6 +153,6 @@ async function main() {
   }
   fs.writeFileSync(outputManifest, JSON.stringify({ files: generated },null,2) + '\n');
   fs.writeFileSync('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + links.map(link => '  <url><loc>' + escape(link) + '</loc></url>').join('\n') + '\n</urlset>\n');
-  console.log('Built ' + catalogue.departments.length + ' crawlable department pages and ' + products.length + ' approved product pages.');
+  console.log('Built ' + catalogue.departments.length + ' crawlable department pages, ' + products.length + ' approved product pages and ' + generated.filter(f => f.startsWith('guides/')).length + ' guides.');
 }
 main().catch(e => { console.error(e.message); process.exitCode = 1; });

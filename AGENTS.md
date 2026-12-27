@@ -15,3 +15,9 @@
 - Keep production assets and intentional documentation deliverables. Do not leave temporary previews behind simply because they are ignored by Git or excluded from publication.
 - Check the workspace for task-created leftovers as well as checking `git status`. Verify paths before deleting anything, and never delete unrelated user files or active browser profiles.
 - Retain a preview only when the user explicitly asks for it as a deliverable.
+
+## Keep the manuals current
+
+- The owner wants complete, current manuals. `docs/README.md` lists them: the buyer guide and seller manual (published on the website from `docs/guides`), and the staff admin manual, training manual and owner handbook (`docs/manuals`).
+- Whenever a change affects what buyers, sellers, staff or the owner see or do, update the affected manuals in the same change, update their "last updated" line, and mention it in your report. Add a new manual or section when a new feature needs one.
+- Write for the named reader in plain language, using the words on screen. Never put secrets or private business details in them: the repository is public.

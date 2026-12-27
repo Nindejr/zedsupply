@@ -231,9 +231,26 @@ compared with the same number of days just before.
 | Payouts | Held and due now; paid and commission in the period |
 
 Staff analytics count every non-cancelled order as sales; store insights also take out what isn't
-paid yet, so a seller sees money actually received. Views and conversion (how many people looked
-at a listing before buying) are not measured: that needs new tracking, a privacy-policy change and
-protection against inflated counts (stage 2, not built).
+paid yet, so a seller sees money actually received.
 
-Tests: `db/tests/seller_insights.sql` (figures, periods, roles, other stores) and the store insights
-tests in `tests/browser/connected.spec.cjs`.
+### Views and baskets (stage 2)
+
+Migration `20261227000050_product_traffic.sql` counts product page views and add-to-basket for every
+visitor (the owner chose not to tie this to the cookie banner; the privacy policy says so). Only
+daily totals per product are kept (`product_daily_stats`). The shop sends one count per product per
+page load (`countEvent` in `js/main.js`, only when the secure server is on, never in the sample shop
+or for obvious bots). `public.count_product_event` then counts each visitor once per product per day
+using a SHA-256 hash of the day's secret, the visitor's IP address (first address in
+`x-forwarded-for`), the product and the kind. Only the hash is stored; secrets and hashes older than
+yesterday are deleted, after which nobody can match a hash to an address. Unknown or hidden
+listings, the store's own team and staff are not counted. Visitors can't read or change the tables.
+
+`public.seller_traffic(sid, p_from, p_to)` (same access as store insights) returns views, baskets,
+orders, the view-to-basket and view-to-order rates (changes in percentage points), a series, each
+item's funnel (top 20 by views) and `counting_since`. The page shows them in **Views and baskets**;
+if they can't load, the rest of the page still shows. Search appearances are not counted (owner's
+choice). Counts start from the day the migration is applied, so earlier days show none.
+
+Tests: `db/tests/seller_insights.sql` (figures, periods, roles, other stores), `db/tests/product_traffic.sql`
+(counting once, exclusions, no addresses kept, deleting old hashes, access) and the store insights and
+counting tests in `tests/browser/connected.spec.cjs`.
