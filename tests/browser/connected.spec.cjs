@@ -32,7 +32,7 @@ async function setup(page, { staff = false, teamRole = 'owner', applications = [
     else if (url.pathname === '/rest/v1/rpc/catalogue_page' || url.pathname === '/rest/v1/rpc/catalogue_browse') data = [product];
     else if (url.pathname === '/rest/v1/rpc/checkout_quote') data = quote;
     else if (url.pathname === '/rest/v1/rpc/cancel_options') data = {state:'instant',message:'You can cancel now, free of charge. Nothing has been paid and the order isn\'t confirmed yet.'};
-    else if (url.pathname === '/rest/v1/rpc/cancel_my_order') data = {state:'cancelled',message:'Your order is cancelled.'};
+    else if (url.pathname === '/rest/v1/rpc/cancel_my_order') data = {state:'cancelled',message:'Your order is cancelled. <b>Refund</b> due'};
     else if (url.pathname === '/rest/v1/rpc/order_tracking_link') data = body.share === false ? {token:null} : {token:TRACK_TOKEN,until:null};
     else if (url.pathname === '/rest/v1/rpc/track_parcel') data = body.token === TRACK_TOKEN ? {available:true,ref:'ZS-LIVE0001',status:'dispatched',fulfilment:'delivery',dispatched_at:'2026-11-02T08:00:00Z',delivered_at:null,
       parcels:[{store:'Live store',speed:'standard',latest_date:'2026-11-04',updates:[{status:'in_transit',at:'2026-11-02T10:00:00Z'}]}],
@@ -779,7 +779,9 @@ test('the order page says first whether cancelling is instant, and cancels with 
   await expect(box.getByText('You can cancel now, free of charge.', {exact:false})).toBeVisible();
   await box.getByLabel('Reason (optional)').fill('Ordered twice');
   await box.getByRole('button',{name:'Cancel order now'}).click();
-  await expect(page.getByText('Your order is cancelled.')).toBeVisible();
+  // The server's message is shown as text, never as markup
+  await expect(page.locator('#toast')).toHaveText('Your order is cancelled. <b>Refund</b> due');
+  await expect(page.locator('#toast b')).toHaveCount(0);
   expect(calls.find(c => c.path === '/rest/v1/rpc/cancel_my_order').body).toEqual({order_ref:'ZS-LIVE0001',reason:'Ordered twice'});
   // A parcel already on its way can't be cancelled: no button, just the reason
   await page.route('**/rest/v1/rpc/cancel_options', route => route.fulfill({json:{state:'too_late',message:'This order is on its way, so it can\'t be cancelled now. Once it arrives you can ask for a return.'}}));

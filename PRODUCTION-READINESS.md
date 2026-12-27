@@ -43,6 +43,21 @@ So there are two possible launches:
 1. **Stage 1, WhatsApp marketplace (close to ready).** Zed Supply manages the catalogue and every order. This needs only the "Before launch" list below.
 2. **Stage 2, self-service marketplace.** Sellers manage their own stores and buyers have real accounts. This also needs the backend work further down.
 
+## Security review and penetration test (27 December 2026)
+
+Tested: every page, the admin, all 72 tables, the public and staff database functions, the server functions, storage and sign-in, using unit, browser and database tests, a browser run where every text value from the database carried HTML, addresses with HTML in them, anonymous read-only probes of the staging API, and buyer, store and staff attack attempts on a local database built with Supabase's own default permissions.
+
+**Held:** no secrets in the repository or its history; `npm audit` clean; no private file is served; anonymous visitors read only the catalogue and can't list storage; every privileged function checks its caller; staff functions and staff-wide reads need the authenticator code (aal2), enforced in the database; buyers can't make themselves staff, join or verify a store, turn on VAT, change an order's total, payment or status, record payments or post reviews without a delivered purchase; tracking links are unguessable (122-bit) and show no personal details; webhooks need a constant-time HMAC signature and scheduled jobs a 32+ character secret; request bodies are capped.
+
+**Fixed:**
+- Three notices put server text on the page as HTML (the cancel confirmation, a store's price-schedule error and a demo deal link). They now escape it; the page's script rules would already have stopped a script running.
+- Migration 048: hosted Supabase grants anon and signed-in users every privilege on new tables and functions by default. Row-level security and the function checks refused that access, except that **column limits did not hold on five tables**: a buyer could post a question with a ready-made "seller" answer, and a store could un-hide a question staff had hidden and rewrite the buyer's words. The migration removes the default access, so the hosted projects hold exactly the permissions the tests check, and future tables start with none.
+
+**Open, before orders go through the database on the live site:**
+- **Guest-order abuse.** Guest orders are limited to 10 per phone number a day, but rotating numbers gets past that. Each order takes stock and queues a WhatsApp message to the number given, and unpaid orders (other than lay-bys) are never cancelled automatically. Add a bot check on guest checkout (for example Cloudflare Turnstile, which is free), cancel unpaid guest orders after a set time so their stock returns, and limit orders per network address in the place-order function.
+- **Frame protection on GitHub Pages.** A `<meta>` tag can't stop another site framing the shop; the admin refuses to run framed, and staging sends `X-Frame-Options: DENY`. Serve the live site from a host that sends headers (as staging does) before buyers sign in there.
+- **Email sender.** Supabase's built-in sender only reaches the project's team, a few emails an hour, and its templates can't be changed. Buyers and sellers need a code in the email, so connect an SMTP service (for example Brevo) and add `{{ .Token }}` to the Magic Link template before opening sign-in to them.
+
 ## Data protection review (11 December 2026)
 
 Checked against Zambia's Data Protection Act No. 3 of 2021, every table, function, storage bucket, server function and page.
