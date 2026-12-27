@@ -38,14 +38,37 @@ test('the preview opens the admin as the owner without signing in, and sends not
 
 test('the preview can show another role, and leaving it returns to the normal page', async ({ page }) => {
   const { outside, errors } = await watch(page);
+  await page.goto('/admin/index.html');
+  await page.evaluate(() => sessionStorage.setItem('zs-auth-session', 'existing-session'));
   await page.goto('/admin/index.html?preview=1&role=finance#/analytics');
   await expect(page.locator('.admin-preview-bar')).toContainText('Sample data as Finance');
   const tabs = page.getByRole('navigation', { name: 'Analytics areas' });
   await expect(tabs.getByRole('link', { name: 'Financial' })).toBeVisible();
   await expect(tabs.getByRole('link', { name: 'Security and audit' })).toHaveCount(0);
+  const session = () => page.evaluate(() => sessionStorage.getItem('zs-auth-session'));
+  expect(await session()).toBe('existing-session');
   await page.getByRole('link', { name: 'Leave preview' }).click();
   await expect(page.locator('.admin-preview-bar')).toHaveCount(0);
   await expect(page.locator('#admin-main')).toContainText('connected to its database');
+  expect(await session()).toBe('existing-session');
   expect(outside).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test('preview saved views keep distinct IDs across edits and deletions', async ({ page }) => {
+  await page.goto('/admin/index.html?preview=1#/analytics');
+  await expect(page.locator('.admin-preview-bar')).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const rpc = window.ZSAdmin.rpc;
+    const save = name => rpc('staff_save_analytics_view', { p_name: name, p_config: { hash: '#/analytics' } });
+    const first = await save('First');
+    const second = await save('Second');
+    await rpc('staff_delete_analytics_view', { p_id: first });
+    const third = await save('Third');
+    const edited = await save('Second');
+    await rpc('staff_delete_analytics_view', { p_id: third });
+    return { second, edited, names: (await rpc('staff_analytics_views', {})).map(v => v.name) };
+  });
+  expect(result.edited).toBe(result.second);
+  expect(result.names).toEqual(['Second']);
 });
