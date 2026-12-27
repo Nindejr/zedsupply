@@ -3602,7 +3602,7 @@
         var list = store.get('deals', []).filter(function (x) { return !(x.seller === s.id && x.product === dp.id); });
         list.push({ id: newRef('D'), demo: true, seller: s.id, product: dp.id, price: price, reason: $('#dl-reason').value, starts: today, ends: $('#dl-ends').value || '' });
         store.set('deals', list);
-        toast('Deal published <a href="#/deals?cat=' + dp.category + '">View</a>', 'success');
+        toast('Deal published <a href="#/deals?cat=' + encodeURIComponent(dp.category) + '">View</a>', 'success');
         route();
       });
       view.onclick = function (e) {

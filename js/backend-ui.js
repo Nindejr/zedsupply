@@ -302,7 +302,7 @@
           '<button class="btn btn--secondary btn--danger" type="submit">' + (c.state === 'instant' ? 'Cancel order now' : 'Ask to cancel') + '</button><p class="form-status" role="status"></p></form>' : '') + '</section>';
       if (can) bind('cancel-form', async function () {
         var r = await B.rpc('cancel_my_order', { order_ref: o.ref, reason: document.getElementById('cancel-why').value.trim() || null });
-        Z().toast(r.message, 'success'); Z().route();
+        Z().toast(esc(r.message), 'success'); Z().route();
       });
     }).catch(function () { /* a server without cancel_options: the return/problem link still works */ });
     if (!/^(dispatched|delivered)$/.test(o.status)) return;
@@ -449,7 +449,7 @@
           if (b.dataset.scheduleCancel) await B.rpc('seller_cancel_price_schedule', { schedule_id: Number(b.dataset.scheduleCancel) });
           else await B.rpc('seller_dismiss_price_alert', { alert_id: Number(b.dataset.alertDismiss) });
           Z().route();
-        } catch (err) { b.disabled = false; Z().toast(err.message, 'error'); }
+        } catch (err) { b.disabled = false; Z().toast(esc(err.message), 'error'); }
       };
     });
   }
