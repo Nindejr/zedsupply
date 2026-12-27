@@ -97,11 +97,15 @@
     if (message) { var st = A.$('#ad-email [role="status"]'); st.className = 'form-status is-error'; st.textContent = message; }
     bindForm('ad-email', function () {
       email = document.getElementById('ad-mail').value.trim();
-      try { localStorage.setItem(LINK_KEY, JSON.stringify({ email: email.toLowerCase(), at: Date.now() })); } catch (e) { /* the code still works */ }
+      var pending = JSON.stringify({ email: email.toLowerCase(), at: Date.now() });
+      function clearRequest() {
+        try { if (localStorage.getItem(LINK_KEY) === pending) localStorage.removeItem(LINK_KEY); } catch (e) { /* unavailable */ }
+      }
+      try { localStorage.setItem(LINK_KEY, pending); } catch (e) { /* the code still works */ }
       return B.sendCode(email, '', true, location.origin + location.pathname).catch(function (err) {
-        try { localStorage.removeItem(LINK_KEY); } catch (e) { /* nothing saved */ }
+        clearRequest();
         throw err;
-      }).then(function () { main.innerHTML = signInHTML('code'); A.$('#ad-code').focus(); bindForm('ad-verify', function () { return B.verifyCode(email, A.$('#ad-code').value.trim()).then(boot); }); });
+      }).then(function () { main.innerHTML = signInHTML('code'); A.$('#ad-code').focus(); bindForm('ad-verify', function () { return B.verifyCode(email, A.$('#ad-code').value.trim()).then(function () { clearRequest(); return boot(); }); }); });
     });
   }
   // The second step: enrol an authenticator app once, then enter its code each time
@@ -215,11 +219,9 @@
     if (!p || !B.enabled()) return usual();
     if (!p.get('access_token')) return usual('This sign-in link has expired or was already used. Ask for a new one below.');
     if (!pending || !pending.email || !(Date.now() - pending.at < 3600e3)) return usual('Open the sign-in link in the same browser where you asked for it, within an hour. Or ask for a new one below.');
-    var refuse = function (message) { return B.signOut().catch(function () { /* signed out locally anyway */ }).then(function () { askEmail(message); }); };
-    return B.signInFromLink(p).then(function (profile) {
-      if (String(profile.email || '').toLowerCase() !== pending.email) return refuse('That sign-in link was for a different email address. Ask for a new one below.');
-      return boot();
-    }, function (err) { return refuse((err && err.message) || 'That sign-in link didn\u2019t work. Ask for a new one below.'); });
+    return B.signInFromLink(p, pending.email).then(boot, function (err) {
+      return usual((err && err.message) || 'That sign-in link did not work. Ask for a new one below.');
+    });
   }
   var LINK_KEY = 'zs-admin-link';
   start();

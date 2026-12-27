@@ -29,13 +29,20 @@ test('an OTP result becomes an account only after server identity and contact co
   assert(x.data.has('zs-auth-session'));
 });
 test('a sign-in link asks Supabase to return to the given page, and its session is checked with the server', async () => {
-  const x = setup(url => url.includes('/otp') ? answer({}) : url.endsWith('/user') ? answer({ id:'auth-1',email_confirmed_at:'2026-11-01' }) : answer([{ id:9,name:'Staff',email:'s@example.test' }]));
+  const x = setup(url => url.includes('/otp') ? answer({}) : url.endsWith('/user') ? answer({ id:'auth-1',email:'s@example.test',email_confirmed_at:'2026-11-01' }) : answer([{ id:9,name:'Staff',email:'s@example.test' }]));
   await x.client.sendCode('s@example.test','',true,'https://shop.example/admin/');
   assert.equal(x.calls[0].url,'https://test-project.supabase.co/auth/v1/otp?redirect_to=https%3A%2F%2Fshop.example%2Fadmin%2F');
-  const profile = await x.client.signInFromLink(new URLSearchParams('access_token=a.b.c&refresh_token=r&expires_in=3600'));
+  const profile = await x.client.signInFromLink(new URLSearchParams('access_token=a.b.c&refresh_token=r&expires_in=3600'), 's@example.test');
   assert.equal(profile.id,9);
+  const saved = x.data.get('zs-auth-session');
+  await assert.rejects(x.client.signInFromLink(new URLSearchParams('access_token=x.y.z&refresh_token=other'), 'other@example.test'), /different email/);
+  assert.equal(x.data.get('zs-auth-session'), saved);
+  assert.equal(x.client.profile(), profile);
   assert.equal(x.calls.find(c => c.url.endsWith('/user')).init.headers.authorization,'Bearer a.b.c');
   await assert.rejects(x.client.signInFromLink(new URLSearchParams('access_token=not-a-token&refresh_token=r')), /incomplete/);
+  const u = setup(url => url.endsWith('/user') ? answer({ id:'auth-2',email:'s@example.test' }) : answer([]));
+  await assert.rejects(u.client.signInFromLink(new URLSearchParams('access_token=a.b.c&refresh_token=r'), 's@example.test'), /Confirm your email/);
+  assert.equal(u.data.has('zs-auth-session'), false);
   await assert.rejects(x.client.signInFromLink(new URLSearchParams('access_token=a.b.c')), /incomplete/);
 });
 test('unconfirmed contacts cannot obtain an application profile', async () => {
