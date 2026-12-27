@@ -121,9 +121,12 @@
       }
       return B.enrollTotp('Zed Supply admin ' + new Date().toISOString().slice(0, 16)).then(function (f) {
         if (mine !== ticket) return;
-        var qr = f.totp && /^data:image\/svg\+xml/.test(f.totp.qr_code) ? f.totp.qr_code : '';
+        // Supabase Auth sends the QR code as SVG markup (its JavaScript library adds the data: prefix);
+        // shown as an image, any script inside an SVG never runs
+        var raw = String((f.totp && f.totp.qr_code) || '');
+        var qr = /^data:image\/svg\+xml/.test(raw) ? raw : /^\s*(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(raw) ? 'data:image/svg+xml;utf-8,' + encodeURIComponent(raw) : '';
         main.innerHTML = '<div class="admin-sign"><h1>Set up your authenticator app</h1><ol class="admin-steps"><li>Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.</li>' +
-          '<li>Scan this code' + (qr ? '' : '') + ', or type the key into the app.</li><li>Enter the 6-digit code the app shows.</li></ol>' +
+          (qr ? '<li>Scan this code, or type the key into the app.</li>' : '<li>In the app, choose to enter a setup key, and type the key below.</li>') + '<li>Enter the 6-digit code the app shows.</li></ol>' +
           (qr ? '<img class="admin-qr" src="' + A.esc(qr) + '" alt="QR code for your authenticator app" width="200" height="200">' : '') +
           '<p>Key: <code class="admin-key">' + A.esc(f.totp ? f.totp.secret : '') + '</code></p>' +
           '<form class="form form--card" id="ad-enrol"><div class="field"><label for="ad-enrol-code">6-digit code from the app</label><input id="ad-enrol-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></div><button class="btn btn--primary" type="submit">Finish set-up</button><p class="form-status" role="status"></p></form></div>';

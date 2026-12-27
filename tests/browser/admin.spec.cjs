@@ -34,7 +34,7 @@ async function setup(page, { roles = ['owner'], staff = true, enrolled = false, 
     if (p === '/auth/v1/otp') data = {};
     else if (p === '/auth/v1/verify') data = { access_token: token('aal1'), refresh_token: 'r1', expires_in: 3600 };
     else if (p === '/auth/v1/user') data = { id: 'staff-auth-id', email_confirmed_at: '2026-11-01T00:00:00Z', factors: state.enrolled ? [{ id: 'f1', factor_type: 'totp', status: 'verified' }] : [] };
-    else if (p === '/auth/v1/factors') data = { id: 'f1', type: 'totp', totp: { qr_code: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x' } };
+    else if (p === '/auth/v1/factors') data = { id: 'f1', type: 'totp', totp: { qr_code: '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>', secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x' } };
     else if (p === '/auth/v1/factors/f1/challenge') data = { id: 'c1' };
     else if (p === '/auth/v1/factors/f1/verify') {
       if (body.code !== '123456') return route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ msg: 'Invalid TOTP code entered' }) });
@@ -89,7 +89,9 @@ test('staff sign in, set up an authenticator app, and see what needs attention',
   expect(new URLSearchParams(otp.query).get('redirect_to')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/admin\/index\.html$/);
   // No authenticator yet: set one up
   await expect(page.getByRole('heading', { name: 'Set up your authenticator app' })).toBeVisible();
+  // Supabase sends raw SVG markup; it shows as an image that has actually loaded
   await expect(page.locator('.admin-qr')).toBeVisible();
+  expect(await page.locator('.admin-qr').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   await expect(page.locator('.admin-key')).toHaveText('JBSWY3DPEHPK3PXP');
   await expect(page.locator('#admin-nav')).toBeHidden();
   await page.getByLabel('6-digit code from the app').fill('654321');
