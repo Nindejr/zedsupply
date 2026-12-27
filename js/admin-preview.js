@@ -13,7 +13,7 @@
   if (!local) return;
   var q = new URLSearchParams(location.search);
   try {
-    if (q.get('preview') === '0') { sessionStorage.removeItem('zs-admin-preview'); sessionStorage.removeItem('zs-auth-session'); }
+    if (q.get('preview') === '0') { sessionStorage.removeItem('zs-admin-preview'); }
     else if (q.get('preview') === '1') sessionStorage.setItem('zs-admin-preview', q.get('role') || 'owner');
   } catch (e) { /* private browsing: preview only while ?preview=1 stays in the address */ }
   var role; try { role = sessionStorage.getItem('zs-admin-preview'); } catch (e) { role = q.get('preview') === '1' ? (q.get('role') || 'owner') : null; }
@@ -25,7 +25,13 @@
   settings.api = { enabled: true, url: BASE, key: 'local-preview' };
   // A signed-in staff session that has passed the authenticator step (aal2), valid for a day
   var claims = btoa(JSON.stringify({ sub: 'preview-staff', aal: 'aal2' })).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-  try { sessionStorage.setItem('zs-auth-session', JSON.stringify({ access_token: 'preview.' + claims + '.local', refresh_token: 'preview', expires_at: Math.floor(Date.now() / 1000) + 86400 })); } catch (e) { /* the sign-in form shows instead */ }
+  // Keep sample credentials in this page only. The shop shares this tab's sessionStorage.
+  var sampleSession = JSON.stringify({ access_token: 'preview.' + claims + '.local', refresh_token: 'preview', expires_at: Math.floor(Date.now() / 1000) + 86400 });
+  window.ZSAdminPreviewStorage = {
+    getItem: function (key) { return key === 'zs-auth-session' ? sampleSession : null; },
+    setItem: function (key, value) { if (key === 'zs-auth-session') sampleSession = String(value); },
+    removeItem: function (key) { if (key === 'zs-auth-session') sampleSession = null; }
+  };
 
   // ---------- Sample data (fictional; nothing here is a real person or order) ----------
   var day = function (n) { return new Date(Date.now() - n * 864e5).toISOString(); };
@@ -48,7 +54,7 @@
   var AREA_ROLES = { overview: ['operations', 'finance'], sales: ['operations', 'finance'], finance: ['finance'], products: ['operations', 'catalogue', 'finance'],
     orders: ['operations'], customers: ['operations', 'finance'], support: ['operations', 'support'], marketing: ['catalogue', 'finance'], geography: ['operations', 'finance'],
     traffic: ['operations', 'catalogue', 'finance'], system: ['operations'], security: [], data_quality: ['operations', 'catalogue'] };
-  var views = [], targets = [{ metric: 'sales', month: new Date().toISOString().slice(0, 8) + '01', target: 5000 }];
+  var nextViewId = 1, views = [], targets = [{ metric: 'sales', month: new Date().toISOString().slice(0, 8) + '01', target: 5000 }];
   var order = { id: 41, ref: 'ZS-PREVIEW1', status: 'placed', created_at: day(0.2), contact_name: 'Sample Buyer', recipient_phone: '+260970000001', buyer_town: 'Lusaka',
     deliver_to: 'Sample address, Lusaka', fulfilment: 'delivery', total_zmw: 300, delivery_zmw: null, paid_zmw: 0, payment_status: 'unpaid', heavy_delivery: true,
     order_items: [{ id: 1, quantity: 2, unit_price_zmw: 150, product_id: 'SA1', products: { title: 'Sample cement bag', seller_id: 'sample-store' } }],
@@ -91,7 +97,15 @@
     staff_analytics_targets: function () { return targets; }
   };
   var SAVES = {
-    staff_save_analytics_view: function (b) { views = views.filter(function (v) { return v.name !== b.p_name; }).concat([{ id: views.length + 1, name: b.p_name, config: b.p_config }]); return views.length; },
+    staff_save_analytics_view: function (b) {
+      var view = views.find(function (v) { return v.name === b.p_name; });
+      if (!view) {
+        view = { id: nextViewId++, name: b.p_name };
+        views.push(view);
+      }
+      view.config = b.p_config;
+      return view.id;
+    },
     staff_delete_analytics_view: function (b) { views = views.filter(function (v) { return v.id !== b.p_id; }); return null; },
     staff_set_analytics_target: function (b) { targets = targets.filter(function (t) { return !(t.metric === b.p_metric && t.month === b.p_month); }); if (b.p_target != null) targets.push({ metric: b.p_metric, month: b.p_month, target: b.p_target }); return null; }
   };
@@ -118,7 +132,7 @@
       if (rpc && READS[rpc]) return READS[rpc](body);
       if (rpc && SAVES[rpc]) { notSaved(); return SAVES[rpc](body); }
       if (rpc) { notSaved(); return null; }
-      if (path === '/rest/v1/orders') return url.indexOf('ref=eq.') !== -1 ? [order] : [order];
+      if (path === '/rest/v1/orders') return [order];
       if (path === '/rest/v1/seller_payouts') return [{ id: 31, seller_id: 'sample-store', amount_zmw: 270, commission_zmw: 30, status: 'due', release_after: day(1), paid_at: null, reference: null, created_at: day(5), sellers: { name: 'Sample Store' }, orders: { ref: 'ZS-PREVIEW1' } }];
       if (path === '/rest/v1/seller_applications') return [{ id: 'app-1', business: 'Sample Solar Traders', contact_name: 'Sample Applicant', phone: '+260977000000', email: 'applicant@preview.invalid', town: 'Kafue', pacra: null, categories: ['Solar, Power & Energy'], about: 'Sample application', status: 'new', staff_note: null, seller_id: null, created_at: day(2) }];
       if (method !== 'GET') { notSaved(); return null; }

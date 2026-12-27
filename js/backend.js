@@ -125,7 +125,7 @@
   var factory = { create: create, mapProduct: mapProduct };
   if (typeof module !== 'undefined' && module.exports) module.exports = factory;
   if (typeof window !== 'undefined') {
-    var store; try { store = window.sessionStorage; } catch (e) { store = { getItem: function () {}, setItem: function () {}, removeItem: function () {} }; }
+    var store; try { store = window.ZSAdminPreviewStorage || window.sessionStorage; } catch (e) { store = { getItem: function () {}, setItem: function () {}, removeItem: function () {} }; }
     window.ZSBackend = create({ config: (window.ZS_CATALOGUE.settings.api || {}), fetch: window.fetch.bind(window), storage: store });
     window.ZSBackend.mapProduct = mapProduct;
   }
