@@ -34,7 +34,7 @@ npm run preview:admin
 
 ## Access
 
-- Staff sign in as for the rest of the admin, with an email code and an authenticator app (aal2).
+- Staff sign in as for the rest of the admin, with an email code (or the emailed sign-in link, opened in the same browser within an hour) and an authenticator app (aal2).
   The server refuses analytics to anyone else.
 - The dashboard has 13 areas: executive overview, sales and revenue, financial, products and
   inventory, orders and deliveries, users and customers, customer care, marketing and conversions,

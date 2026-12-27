@@ -46,8 +46,11 @@ configuration completeness only, not hosted security or operational readiness.
    add a new one instead.
 2. Configure confirmed email sign-in, an approved sender/SMTP service, hosted
    sign-in limits and appropriate abuse protection. Set the email template to
-   include the one-time `{{ .Token }}` code expected by the UI. Confirm the allowed
-   site/redirect settings. [Supabase passwordless email documentation](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+   include the one-time `{{ .Token }}` code expected by the UI. Supabase locks the templates
+   while the project uses its built-in sender, so this needs your own SMTP service. Until then
+   only the admin can sign in, using the emailed link: add `https://<site>/admin/**` to
+   Authentication → URL Configuration → Redirect URLs, and set the Site URL. The shop's buyer and
+   seller sign-in still needs the code. Confirm the allowed site/redirect settings. [Supabase passwordless email documentation](https://supabase.com/docs/guides/auth/auth-email-passwordless)
 3. In staging, set `settings.api` to the hosted project URL and **publishable** key
    and `enabled:true`. Never put a secret/service-role key in website files.
    Review the matching backend tax/business configuration with verified facts.
