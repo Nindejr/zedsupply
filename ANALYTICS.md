@@ -237,9 +237,9 @@ paid yet, so a seller sees money actually received.
 
 Migration `20261227000050_product_traffic.sql` counts product page views and add-to-basket for every
 visitor (the owner chose not to tie this to the cookie banner; the privacy policy says so). Only
-daily totals per product are kept (`product_daily_stats`). The shop sends one count per product per
-page load (`countEvent` in `js/main.js`, only when the secure server is on, never in the sample shop
-or for obvious bots). `public.count_product_event` then counts each visitor once per product per day
+daily totals per product are kept (`product_daily_stats`). The shop sends one count per product and kind per
+Lusaka day while a tab stays open, and tries again on the next view if a count fails (`countEvent` in `js/main.js`, only when the secure server is on, never in the sample shop
+or for obvious bots). `public.count_product_event` then counts each IP address once per product per day (people sharing a connection count as one)
 using a SHA-256 hash of the day's secret, the visitor's IP address (first address in
 `x-forwarded-for`), the product and the kind. Only the hash is stored; secrets and hashes older than
 yesterday are deleted, after which nobody can match a hash to an address. Unknown or hidden

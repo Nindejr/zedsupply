@@ -999,6 +999,12 @@ test('opening a product and adding it to the basket each count once, with no per
   await page.waitForTimeout(300);
   expect(calls.filter(c => c.path === '/rest/v1/rpc/count_product_event').length).toBe(2);
   expect(calls.filter(c => c.path === '/rest/v1/rpc/count_product_event').every(c => !c.headers.authorization)).toBe(true);
+  // Keep the tab open into the next Lusaka day.
+  await page.clock.setFixedTime(new Date(await page.evaluate(() => Date.now()) + 86400000));
+  await page.goto('/index.html?demo=0#/cart');
+  await expect(page.getByRole('heading',{level:1,name:/Cart/i})).toBeVisible();
+  await page.goto('/index.html?demo=0#/product/LIVE1');
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/count_product_event').length).toBe(3);
 });
 
 test('the sample shop never counts views', async ({page}) => {

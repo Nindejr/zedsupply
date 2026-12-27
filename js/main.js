@@ -145,14 +145,18 @@
   var china = !!S.chinaOrdering;
   function secureMode() { return !DEMO && window.ZSBackend && window.ZSBackend.enabled(); }
   /* Store insights for sellers: one anonymous count per product view or add-to-basket, sent to our own
-     database only when it's switched on. Once per product per page load here; the server also counts
+     database only when it's switched on. Once per product per Lusaka day here; the server also counts
      each visitor once a day and skips the store's own team and staff (migration 050). */
   var countedEvents = {};
   function countEvent(p, kind) {
-    if (!p || !p._server || !secureMode() || countedEvents[kind + '|' + p.id]) return;
+    if (!p || !p._server || !secureMode()) return;
     if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent || '')) return;
-    countedEvents[kind + '|' + p.id] = true;
-    window.ZSBackend.rpc('count_product_event', { p_product: p.id, p_kind: kind }).catch(function () { /* counting never gets in the way */ });
+    var key = kind + '|' + p.id, day = campaignDateFormat.format(new Date());
+    if (countedEvents[key] === day) return;
+    countedEvents[key] = day;
+    window.ZSBackend.rpc('count_product_event', { p_product: p.id, p_kind: kind }).catch(function () {
+      if (countedEvents[key] === day) delete countedEvents[key];
+    });
   }
   var onIndex = !!document.getElementById('view');
   var R = onIndex ? '#/' : 'index.html#/';   // prefix for store links

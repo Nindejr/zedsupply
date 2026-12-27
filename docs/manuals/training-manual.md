@@ -1,5 +1,7 @@
 # Zed Supply training manual
 
+Last updated 27 December 2026.
+
 For whoever trains new Zed Supply staff and new sellers, and for the people being trained. Each session has goals, a hands-on exercise and a checklist to sign off. Last updated 27 December 2026 (release r69).
 
 > Train on practice data, never on real orders. The practice admin and the sample shop below save nothing and send nothing.

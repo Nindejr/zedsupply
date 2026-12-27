@@ -1,5 +1,7 @@
 # Zed Supply owner handbook
 
+Last updated 27 December 2026.
+
 For the owner of Zed Supply. It explains how the shop is put together, what the owner decides and does, and what is still to do before launch. Last updated 27 December 2026 (release r69).
 
 > This handbook lives in a public repository. Never write passwords, keys, recovery codes, bank details or private business documents in it. Those stay in your password manager and your private business folder.

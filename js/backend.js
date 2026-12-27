@@ -21,12 +21,15 @@
       if (authenticated) await accessToken();
       var headers = { apikey: cfg.key, 'content-type': 'application/json' };
       if (linkToken) headers.authorization = 'Bearer ' + linkToken;
-      else if (session && session.access_token) headers.authorization = 'Bearer ' + session.access_token;
+      // Public calls carry the sign-in only while it is still valid: an expired token would be refused
+      // (401) even where a guest is welcome, and public calls don't refresh it.
+      else if (session && session.access_token && (authenticated || Number(session.expires_at) * 1000 > Date.now())) headers.authorization = 'Bearer ' + session.access_token;
       var res = await reach(fetcher(cfg.url.replace(/\/$/, '') + path, { method: method || (body === undefined ? 'GET' : 'POST'),
         headers: headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(timeoutMs || 20000) }));
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
-        if (!linkToken && res.status === 401) save(null);
+        // Optional public calls can carry a stale token. Only the current protected request can clear it.
+        if (authenticated && res.status === 401 && session && headers.authorization === 'Bearer ' + session.access_token) save(null);
         var error = new Error(data.error_description || data.msg || data.message || data.error || 'The service could not complete your request.'); error.status = res.status; throw error;
       }
       return data;
