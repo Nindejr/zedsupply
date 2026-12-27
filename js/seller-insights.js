@@ -32,8 +32,8 @@
 
     // A tile: the figure, the same number of days before it, and the change (red when it's worse).
     // Rates change by percentage points; other figures by percent, or just up or down from zero.
-    function tile(name, key, fmt, worseUp, hint, points) {
-      var a = cur[key], b = pre[key], before = 'the previous ' + esc(String(data.days)) + ' days', prev;
+    function tile(name, key, fmt, worseUp, hint, points, from) {
+      var a = (from || cur)[key], b = (from ? from.pre : pre)[key], before = 'the previous ' + esc(String(data.days)) + ' days', prev;
       if (a == null || b == null) prev = 'Nothing to compare with in ' + before;
       else if (Number(a) === Number(b)) prev = 'Same as ' + before;
       else {
@@ -56,6 +56,27 @@
     }).join('') + '</ul></nav>' : '';
     var perf = data.performance || {}, pay = data.payouts, rev = data.reviews || {}, lst = data.listings || {};
 
+    // Views and baskets (migration 050): anonymous daily totals, counted from counting_since
+    var tr = o.traffic, trafficHTML = '';
+    if (tr && tr.kpis) {
+      var tc = Object.assign({ pre: tr.kpis.pre || {} }, tr.kpis.cur || {}), ts = tr.series || [];
+      var since = tr.counting_since ? 'Counting began on ' + day(tr.counting_since) + (tr.counting_since > data.from ? ', so earlier days show none' : '') + '. ' : 'Nothing has been counted yet. ';
+      trafficHTML =
+        '<section class="card si-card si-card--wide" id="si-traffic" aria-labelledby="si-traffic-title"><h2 id="si-traffic-title">Views and baskets</h2>' +
+          '<p class="pmeta">How often your listings were opened and added to a basket. Each visitor counts once per item a day, and your own team\'s and Zed Supply staff\'s visits aren\'t counted. ' + esc(since) + 'No names or cookies are involved.</p>' +
+          '<ul class="si-kpis">' + tile('Views', 'views', count, false, null, false, tc) + tile('Added to basket', 'baskets', count, false, null, false, tc) +
+            tile('Views that became a basket', 'basket_rate', pct, false, null, true, tc) + tile('Views that became an order', 'order_rate', pct, false, null, true, tc) + '</ul>' +
+          '<div class="si-split"><div><h3>From view to order</h3>' + C.funnel({ steps: [{ label: 'Viewed', value: tc.views }, { label: 'Added to basket', value: tc.baskets }, { label: 'Ordered', value: tc.orders }] }) + '</div>' +
+          '<div><h3>Views over time</h3>' + C.line({ label: 'Views over time', width: (root.clientWidth || 0) >= 900 ? 700 : C.width, labels: ts.map(function (x) { return label(x.b); }), series: [
+            { name: 'Views', values: ts.map(function (x) { return Number(x.views); }), area: true },
+            { name: 'Added to basket', values: ts.map(function (x) { return Number(x.baskets); }) }] }) + '</div></div>' +
+          ((tr.products || []).length ? '<h3>By item</h3><div class="cmp" role="region" tabindex="0" aria-label="Views by item (scrolls sideways)"><table><caption class="visually-hidden">Views, baskets and orders by item</caption>' +
+            '<thead><tr><th scope="col">Item</th><th scope="col">Views</th><th scope="col">Added to basket</th><th scope="col">Orders</th><th scope="col">Views that became an order</th></tr></thead><tbody>' +
+            tr.products.map(function (p) { return '<tr><th scope="row">' + productLink(p) + '</th><td>' + count(p.views) + '</td><td>' + count(p.baskets) + '</td><td>' + count(p.orders) + '</td><td>' + esc(pct(p.order_rate)) + '</td></tr>'; }).join('') +
+            '</tbody></table></div>' : '') +
+        '</section>';
+    }
+
     root.innerHTML =
       '<p class="si-lead"><strong>' + esc(data.store ? data.store.name : o.sid) + '</strong> · ' + esc(day(data.from)) + ' to ' + esc(day(data.to)) +
         '. Figures from your orders, returns, reviews and stock. Zed Supply doesn\'t track who browses your store.</p>' + picker +
@@ -75,6 +96,7 @@
           C.line({ label: 'Sales over time', labels: labels, format: 'money', width: (root.clientWidth || 0) >= 700 ? C.wide : C.width, series: [
             { name: 'Sales', values: series.map(function (s) { return Number(s.sales); }), area: true },
             { name: 'Paid', values: series.map(function (s) { return Number(s.paid); }) }] }) + '</section>' +
+        trafficHTML +
         '<section class="card si-card" aria-labelledby="si-orders-title"><h2 id="si-orders-title">Orders</h2>' +
           C.bars({ label: 'Orders', labels: labels, series: [{ name: 'Orders', values: series.map(function (s) { return Number(s.orders); }) }] }) + '</section>' +
         '<section class="card si-card" aria-labelledby="si-top-title"><h2 id="si-top-title">Best sellers</h2>' +

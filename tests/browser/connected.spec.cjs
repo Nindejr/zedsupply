@@ -10,7 +10,7 @@ const product = { id:'LIVE1',title:'Approved studio lamp',department_id:'tech',s
 const application = {id:'app-1',business:'Kafue Solar Traders',contact_name:'Mwila Banda',phone:'+260977123456',email:'buyer@example.test',town:'Kafue',pacra:null,
   categories:['Solar, Power & Energy'],about:'Solar lamps and panels',status:'new',staff_note:null,seller_id:null,created_at:'2026-11-03T08:00:00Z',updated_at:'2026-11-03T08:00:00Z',decided_at:null};
 const TRACK_TOKEN = '0123456789abcdef0123456789abcdef';
-async function setup(page, { staff = false, teamRole = 'owner', memberRole = 'owner', applications = [], quote = {total:100,subtotal:100,vat:0,currency:'ZMW',delivery_pending:true} } = {}) {
+async function setup(page, { staff = false, teamRole = 'owner', memberRole = 'owner', trafficFails = false, applications = [], quote = {total:100,subtotal:100,vat:0,currency:'ZMW',delivery_pending:true} } = {}) {
   const calls = [], remind = {on:false,channel:null};
   await page.addInitScript(() => {
     localStorage.setItem('zs-consent','denied');
@@ -77,6 +77,10 @@ async function setup(page, { staff = false, teamRole = 'owner', memberRole = 'ow
       invites:[{id:'invite-2',email:'later@example.test',role:'finance',expires_at:'2026-11-09T00:00:00Z'}],
       log:[{action:'joined',subject:'Packer',role:'dispatch',actor:'Packer',created_at:'2026-11-02T00:00:00Z'}]};
     else if (url.pathname === '/rest/v1/rpc/seller_insights') data = insightsFor(body);
+    else if (url.pathname === '/rest/v1/rpc/seller_traffic') {
+      if (trafficFails) return route.fulfill({status:500,contentType:'application/json',body:JSON.stringify({message:'Traffic unavailable'})});
+      data = trafficFor(body);
+    }
     else if (url.pathname.startsWith('/rest/v1/rpc/seller_')) data = null;
     else if (url.pathname === '/rest/v1/seller_applications') data = applications;
     else if (url.pathname === '/rest/v1/rpc/submit_seller_application') data = 'app-1';
@@ -109,6 +113,13 @@ function insightsFor(body) {
     listings:{active:4,paused:0,pending:1,out_of_stock:0},reviews:{n:2,average:4.5},
     performance:{level:'fair',score:72,cancelled:1,orders_90d:4,reply_hours:3.5,late_dispatch:0,upheld_complaints:0},
     payouts:{held:180,due:0,paid:0,commission:20}};
+}
+function trafficFor(body) {
+  const days = Math.round((new Date(body.p_to) - new Date(body.p_from)) / 864e5) + 1;
+  return {from:body.p_from,to:body.p_to,unit:'day',days,counting_since:'2026-12-01',
+    kpis:{cur:{views:400,baskets:40,orders:2,basket_rate:10,order_rate:0.5},pre:{views:200,baskets:30,orders:1,basket_rate:15,order_rate:0.5}},
+    series:[{b:body.p_from,views:300,baskets:30},{b:body.p_to,views:100,baskets:10}],
+    products:[{product_id:'LIVE1',title:'Studio lamp <b data-xss=1>',views:300,baskets:30,orders:2,order_rate:0.7},{product_id:'LIVE2',title:'Desk fan',views:100,baskets:10,orders:0,order_rate:0}]};
 }
 async function signIn(page) {
   await page.goto('/index.html?demo=0#/account');
@@ -945,4 +956,57 @@ test('without seller accounts, store insights explain when they open', async ({p
   await page.goto('/index.html#/insights');
   await expect(page.getByRole('heading',{level:1,name:'Store insights'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Opens with seller accounts'})).toBeVisible();
+});
+
+test('store insights show views, baskets and the funnel, and still load without them', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await setup(page); await signIn(page);
+  await page.goto('/index.html?demo=0#/insights');
+  const traffic = page.locator('#si-traffic');
+  await expect(traffic.getByRole('heading',{name:'Views and baskets'})).toBeVisible();
+  await expect(traffic).toContainText('Counting began on 1 Dec');
+  await expect(traffic.locator('.si-kpi').filter({hasText:/^Views/}).first()).toContainText('▲ 100% on the previous 30 days (200)');
+  await expect(traffic.locator('.si-kpi').filter({hasText:'became a basket'})).toContainText('▼ 5 points');
+  await expect(traffic.locator('.si-kpi').filter({hasText:'became a basket'}).locator('.si-delta')).toHaveClass(/is-bad/);
+  await expect(traffic.locator('.ax-funnel li')).toHaveCount(3);
+  await expect(traffic.locator('.ax-funnel li').nth(1)).toContainText('Added to basket 40');
+  await expect(traffic.locator('table').getByRole('link',{name:'Studio lamp <b data-xss=1>'})).toBeVisible();
+  expect(await page.locator('[data-xss]').count()).toBe(0);
+  expect(await accessibilityViolations(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('store insights still show sales when views and baskets fail to load', async ({page}) => {
+  await setup(page, { trafficFails: true }); await signIn(page);
+  await page.goto('/index.html?demo=0#/insights');
+  await expect(page.locator('.si-kpi').filter({hasText:'Net sales'})).toBeVisible();
+  await expect(page.locator('#si-traffic')).toHaveCount(0);
+});
+
+test('opening a product and adding it to the basket each count once, with no personal details', async ({page}) => {
+  const calls = await setup(page);
+  await page.goto('/index.html?demo=0#/product/LIVE1');
+  await expect(page.getByRole('heading',{level:1,name:'Approved studio lamp'})).toBeVisible();
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/count_product_event').length).toBe(1);
+  expect(calls.find(c => c.path === '/rest/v1/rpc/count_product_event').body).toEqual({p_product:'LIVE1',p_kind:'view'});
+  await page.getByRole('button',{name:/^Add to cart/}).first().click();
+  await page.getByRole('button',{name:/^Add to cart/}).first().click();
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/count_product_event').length).toBe(2);
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/count_product_event')[1].body).toEqual({p_product:'LIVE1',p_kind:'basket'});
+  // Going back to the same product in this visit doesn't count again
+  await page.goto('/index.html?demo=0#/cart'); await page.goto('/index.html?demo=0#/product/LIVE1');
+  await expect(page.getByRole('heading',{level:1,name:'Approved studio lamp'})).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/count_product_event').length).toBe(2);
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/count_product_event').every(c => !c.headers.authorization)).toBe(true);
+});
+
+test('the sample shop never counts views', async ({page}) => {
+  const counts = [];
+  page.on('request', r => { if (r.url().includes('count_product_event')) counts.push(r.url()); });
+  await page.goto('/index.html?demo=1#/product/L041');
+  await expect(page.getByRole('heading',{level:1,name:'Wooden shape learning puzzle'})).toBeVisible();
+  await page.goto('/index.html?demo=1#/cart'); await page.goto('/index.html?demo=1#/product/L041');
+  await page.waitForTimeout(500);
+  expect(counts).toEqual([]);
 });

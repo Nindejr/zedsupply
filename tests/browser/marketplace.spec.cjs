@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-for (const route of ['', '#/departments', '#/search?q=solar', '#/product/L041', '#/cart', '#/account', '#/device', '#/seller', '#/earnings', '#/learn', '#/staff', '#/delivery-times', '#/riders', '#/services', 'help.html', 'privacy.html', '404.html', 'shop/', 'shop/departments/solar/', 'shop/departments/enterprise/']) {
+for (const route of ['', '#/departments', '#/search?q=solar', '#/product/L041', '#/cart', '#/account', '#/device', '#/seller', '#/earnings', '#/learn', '#/staff', '#/delivery-times', '#/riders', '#/services', 'help.html', 'privacy.html', '404.html', 'shop/', 'shop/departments/solar/', 'shop/departments/enterprise/', 'shop/guides/buyers/', 'shop/guides/sellers/']) {
   test('usable layout, working artwork and accessible content: ' + (route || 'home'), async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -806,4 +806,16 @@ test('an eligible seller promotion gets a notice between seasonal campaigns in D
   await expect(notice.getByText(/15% off until/)).toBeVisible();
   await expect(notice.getByRole('link', { name: 'View promotion' })).toHaveAttribute('href', '#/promo/SUMMER');
   await expect(notice.locator('img')).toHaveCount(0);
+});
+
+test('the buyer and seller guides are linked from help, and their contents jump within the page', async ({ page }) => {
+  await page.goto('/help.html');
+  await page.locator('.page-hero').getByRole('link', { name: 'seller manual' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Seller manual' })).toBeVisible();
+  await page.locator('.toc').getByRole('link', { name: 'Orders and delivery', exact: true }).click();
+  await expect(page).toHaveURL(/\/shop\/guides\/sellers\/#5-orders-and-delivery$/);
+  await expect(page.locator('[id="5-orders-and-delivery"]')).toBeInViewport();
+  await page.goto('/shop/guides/buyers/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Buyer guide' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Returns' }).first()).toHaveAttribute('href', 'help.html#returns');
 });
