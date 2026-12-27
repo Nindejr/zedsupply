@@ -16,16 +16,17 @@
         error.status = 0; error.offline = true; throw error;
       }
     }
-    async function request(path, body, authenticated, method, timeoutMs) {
+    async function request(path, body, authenticated, method, timeoutMs, linkToken) {
       if (!enabled()) throw new Error('Secure services are not activated.');
       if (authenticated) await accessToken();
       var headers = { apikey: cfg.key, 'content-type': 'application/json' };
-      if (session && session.access_token) headers.authorization = 'Bearer ' + session.access_token;
+      if (linkToken) headers.authorization = 'Bearer ' + linkToken;
+      else if (session && session.access_token) headers.authorization = 'Bearer ' + session.access_token;
       var res = await reach(fetcher(cfg.url.replace(/\/$/, '') + path, { method: method || (body === undefined ? 'GET' : 'POST'),
         headers: headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(timeoutMs || 20000) }));
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
-        if (res.status === 401) save(null);
+        if (!linkToken && res.status === 401) save(null);
         var error = new Error(data.error_description || data.msg || data.message || data.error || 'The service could not complete your request.'); error.status = res.status; throw error;
       }
       return data;
@@ -40,9 +41,13 @@
       await accessToken();
       var user = await request('/auth/v1/user', undefined, true);
       if (!user.email_confirmed_at && !user.phone_confirmed_at) { save(null); throw new Error('Confirm your email or phone before continuing.'); }
-      var rows = await request('/rest/v1/users?select=id,name,email,phone,is_staff,business_name,business_tpin,business_address&auth_id=eq.' + encodeURIComponent(user.id), undefined, true);
+      profile = await linkedProfile(user);
+      return profile;
+    }
+    async function linkedProfile(user, linkToken) {
+      var rows = await request('/rest/v1/users?select=id,name,email,phone,is_staff,business_name,business_tpin,business_address&auth_id=eq.' + encodeURIComponent(user.id), undefined, !linkToken, undefined, undefined, linkToken);
       if (!rows[0]) throw new Error('Your verified account is not linked yet. Please contact support.');
-      profile = rows[0]; profile.auth_id = user.id; return profile;
+      rows[0].auth_id = user.id; return rows[0];
     }
     async function initialize() {
       if (!enabled()) return;
@@ -59,11 +64,19 @@
       sendCode: function (email, name, existingOnly, linkTo) { return request('/auth/v1/otp' + (linkTo ? '?redirect_to=' + encodeURIComponent(linkTo) : ''), existingOnly ? { email: email, create_user: false } : { email: email, create_user: true, data: { name: name } }, false); },
       verifyCode: async function (email, code) { save(await request('/auth/v1/verify', { email: email, token: code, type: 'email' }, false)); return identity(); },
       // A sign-in link returns with the session in the address fragment (params: URLSearchParams)
-      signInFromLink: async function (params) {
+      signInFromLink: async function (params, expectedEmail) {
         var at = params.get('access_token'), rt = params.get('refresh_token');
         if (!at || !rt || at.split('.').length !== 3) throw new Error('This sign-in link is incomplete. Ask for a new one.');
+        // Verify the candidate independently so a rejected link leaves the current session intact.
+        var user = await request('/auth/v1/user', undefined, false, undefined, undefined, at);
+        if (!user.email_confirmed_at) throw new Error('Confirm your email before continuing.');
+        if (!expectedEmail || String(user.email || '').toLowerCase() !== expectedEmail.toLowerCase()) {
+          throw new Error('That sign-in link was for a different email address. Ask for a new one below.');
+        }
+        var linked = await linkedProfile(user, at);
         save({ access_token: at, refresh_token: rt, token_type: 'bearer', expires_in: Number(params.get('expires_in')) || 3600, expires_at: Number(params.get('expires_at')) || undefined });
-        return identity();
+        profile = linked;
+        return profile;
       },
       signOut: async function () { try { if (session) await request('/auth/v1/logout', {}, true); } finally { save(null); } },
       // The second sign-in step for staff: an authenticator app (TOTP) through Supabase Auth.

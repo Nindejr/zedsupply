@@ -33,7 +33,7 @@ async function setup(page, { roles = ['owner'], staff = true, enrolled = false, 
     let data = [];
     if (p === '/auth/v1/otp') data = {};
     else if (p === '/auth/v1/verify') data = { access_token: token('aal1'), refresh_token: 'r1', expires_in: 3600 };
-    else if (p === '/auth/v1/user') data = { id: 'staff-auth-id', email_confirmed_at: '2026-11-01T00:00:00Z', factors: state.enrolled ? [{ id: 'f1', factor_type: 'totp', status: 'verified' }] : [] };
+    else if (p === '/auth/v1/user') data = { id: 'staff-auth-id', email: 'staff@example.test', email_confirmed_at: '2026-11-01T00:00:00Z', factors: state.enrolled ? [{ id: 'f1', factor_type: 'totp', status: 'verified' }] : [] };
     else if (p === '/auth/v1/factors') data = { id: 'f1', type: 'totp', totp: { qr_code: '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>', secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x' } };
     else if (p === '/auth/v1/factors/f1/challenge') data = { id: 'c1' };
     else if (p === '/auth/v1/factors/f1/verify') {
@@ -89,6 +89,7 @@ test('staff sign in, set up an authenticator app, and see what needs attention',
   expect(new URLSearchParams(otp.query).get('redirect_to')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/admin\/index\.html$/);
   // No authenticator yet: set one up
   await expect(page.getByRole('heading', { name: 'Set up your authenticator app' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('zs-admin-link'))).toBeNull();
   // Supabase sends raw SVG markup; it shows as an image that has actually loaded
   await expect(page.locator('.admin-qr')).toBeVisible();
   expect(await page.locator('.admin-qr').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
@@ -155,12 +156,12 @@ test('a sign-in link is refused when this browser did not ask, it is stale, it i
   await openLink(page);
   await expect(page.locator('#ad-email [role="status"]')).toContainText('within an hour');
   expect(await signedIn()).toBeNull();
-  // A link for a different account than the one asked for is signed out again
+  // A link for a different account than the one asked for is rejected before loading a profile
   await askForLink(page, 'someone.else@example.test');
   await openLink(page);
   await expect(page.locator('#ad-email [role="status"]')).toContainText('different email address');
   expect(await signedIn()).toBeNull();
-  expect(calls.some(c => c.path === '/auth/v1/logout')).toBe(true);
+  expect(calls.some(c => c.path === '/auth/v1/logout')).toBe(false);
   // An expired or used link comes back with an error instead of a session
   await askForLink(page);
   await openLink(page, '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
