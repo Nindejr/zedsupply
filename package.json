@@ -13,6 +13,7 @@
     "check:launch": "node scripts/check-launch.cjs",
     "test:browser": "playwright test",
     "preview:admin": "node scripts/preview-admin.cjs",
+    "preview:data": "node scripts/build-admin-preview-data.cjs",
     "test:db": "node db/tests/concurrency.mjs && node db/tests/staff-concurrency.mjs && node db/tests/functions.mjs && node db/tests/notifications.mjs"
   },
   "engines": {

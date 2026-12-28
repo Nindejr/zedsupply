@@ -121,6 +121,27 @@ without demo mode. The two overseas samples require demo mode with
 The fixture stores have no logins. Use a rehearsal seller's own store to test
 seller permissions and listing approval.
 
+### Staging sample activity (for the analytics)
+
+`db/staging-activity.sql` fills staging with 180 days of fictional activity for the four sample
+stores, so the admin analytics and the sample stores' Store insights have figures to show:
+about 120 buyer accounts that can't sign in, roughly 1,000 orders in every state, payments by each
+method, lay-by deposits, cancellations, refunds, returns, seller payouts, parcels with promised
+dates, reviews, complaints and daily product views. Dates are relative to the day it runs.
+
+- Load `supabase/seed.sql` and `db/staging-products.sql` first; it refuses to run without the
+  sample stores, so it can't fill production by mistake, and it refuses to run twice.
+- Nothing is sent: the messages that new orders queue are deleted in the same transaction.
+  Guest phone numbers start `+260000`, which no real phone uses.
+- Every row is marked (buyers `@sample.invalid`, orders `ZS-FK…`, complaints `ZC-FK…`, payments
+  from provider `sample-seed`). `db/staging-activity-remove.sql` takes all of it out again, and
+  clears the view counts of the `staging-sample-` listings. To move the dates up later, run the
+  removal file, then the activity file.
+- Run them in the staging SQL Editor, or from the staging checkout with
+  `npx supabase db query --linked -f db/staging-activity.sql`.
+- `npm run preview:data` checks both files on a throwaway local database and rebuilds the practice
+  admin's analytics figures (`tests/browser/admin-preview-analytics.json`) from them.
+
 Migration 004 adds optional item condition, required notes for non-new items, validated feature bullets and additional category-template fields. Extra variation axes use the existing custom-option relationships. See [the detailed product brief](../PRODUCT-FEATURES.md) for frontend field mapping and acceptance criteria.
 
 Migration 005 adds units for storage (MB, GB, TB), battery capacity (mAh, Ah), power (W, kW), energy (Wh, kWh), voltage (V), plus cl, oz, lb and ft, and a `product_images` table for up to six extra photos per product. It also scales a buyer's offer range to a variation's own price, matching the browser.

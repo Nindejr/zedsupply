@@ -81,10 +81,10 @@ test('the owner sees every area, figures from the server, insights and working f
   // Filters reach the server and stay in the address
   await page.getByLabel('Period', { exact: true }).selectOption('90d');
   await page.getByLabel('Province', { exact: true }).selectOption('lusaka');
-  await page.getByLabel('Payment', { exact: true }).selectOption('mobile_money');
+  await page.getByLabel('Payment', { exact: true }).selectOption('mtn');
   await page.getByRole('button', { name: 'Apply' }).click();
-  await expect(page).toHaveURL(/#\/analytics\/overview\?p=90d&province=lusaka&payment_method=mobile_money$/);
-  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/staff_analytics').pop().body.p_filters).toEqual({ province: 'lusaka', payment_method: 'mobile_money' });
+  await expect(page).toHaveURL(/#\/analytics\/overview\?p=90d&province=lusaka&payment_method=mtn$/);
+  await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/staff_analytics').pop().body.p_filters).toEqual({ province: 'lusaka', payment_method: 'mtn' });
   await expect(page.locator('.ax-filtertext')).toContainText('province: lusaka');
   await page.getByRole('button', { name: 'Reset filters' }).click();
   await expect(page).toHaveURL(/#\/analytics\/overview$/);

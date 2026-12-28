@@ -14,7 +14,7 @@ http.createServer((req, res) => {
   // The admin preview's sample analytics figures, as a script (the admin page only runs its own
   // scripts and only connects to Supabase). Served here, never by the published sites.
   if (name === 'admin/preview-data.js') {
-    fs.readFile(path.join(root, 'tests/browser/analytics-fixture.json'), 'utf8', (err, data) => {
+    fs.readFile(path.join(root, 'tests/browser/admin-preview-analytics.json'), 'utf8', (err, data) => {
       if (err) { res.writeHead(404).end(); return; }
       res.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' });
       res.end('window.ZSAdminPreviewData = ' + JSON.stringify(JSON.parse(data)) + ';\n');

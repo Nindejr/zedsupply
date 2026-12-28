@@ -1,6 +1,6 @@
 # Zed Supply staff admin manual
 
-For Zed Supply staff who use the admin panel. Last checked against the admin on 27 December 2026 (release r69).
+For Zed Supply staff who use the admin panel. Last checked against the admin on 28 December 2026.
 
 > Keep this manual in step with the admin: whoever changes a screen, a role or a rule updates the matching section here in the same change. It contains no passwords, keys or private business details, and must never do so: the repository is public.
 
@@ -163,6 +163,10 @@ Codes buyers enter in the cart. The server checks every code, its dates and limi
 ## 13. Analytics
 
 The full dashboard has 13 areas: executive overview, sales and revenue, financial, products and inventory, orders and deliveries, users and customers, customer care, marketing and conversions, geography, website traffic, system performance, security and audit, and data quality. The owner decides which roles see each area (**Dashboard settings → Who sees each area**). Finance and the owner set monthly targets. Each person can save up to 20 views. Buyers appear as "Account N" or "Guest" with the last four digits of the phone; open the order in Orders to see who a buyer is.
+
+The **Payment** filter and the payment charts use the names buyers see at checkout: MTN MoMo, Airtel Money, Zamtel Mobile Money, Bank transfer, Card and Cash on delivery.
+
+On staging, orders starting `ZS-FK` and complaints starting `ZC-FK` are made-up sample activity for trying the analytics, not real buyers. Don't contact them; they can be removed in one step.
 
 Definitions of every figure are in `ANALYTICS.md` in the repository.
 

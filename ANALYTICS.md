@@ -22,7 +22,12 @@ npm run preview:admin
 
 - This opens `http://127.0.0.1:4174/admin/index.html?preview=1#/analytics` in your browser.
 - Sign-in is skipped and every section shows sample data. The analytics figures are the server's
-  real output for the database test's sample orders.
+  real output for the fictional activity in `db/staging-activity.sql` (180 days of orders,
+  payments, refunds, payouts, deliveries, reviews and complaints), for the last 7, 30 and 90 days.
+  Other periods show the nearest of those, and the dates are moved up to today.
+- After changing the analytics or the sample activity, rebuild the figures with
+  `npm run preview:data` (needs PostgreSQL on this computer; see `db/README.md`). The same activity
+  can be loaded on staging to see the real admin with figures.
 - A gold banner says it's a preview. Nothing is saved or sent anywhere: saving shows "Preview:
   nothing is saved", and the page makes no outside requests.
 - To see another role's view, run `npm run preview:admin -- finance` (or operations, support,

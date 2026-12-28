@@ -56,7 +56,11 @@
     ['this_year', 'This year'], ['last_year', 'Last year'], ['ytd', 'Year to date'], ['all', 'All time (five years)'], ['custom', 'Custom dates']];
   var ZONES = ['Africa/Lusaka', 'Africa/Johannesburg', 'Africa/Nairobi', 'UTC', 'Europe/London', 'Asia/Shanghai', 'America/New_York'];
   var CURRENCIES = [['ZMW', 'K'], ['USD', 'US$'], ['ZAR', 'R'], ['GBP', '£'], ['EUR', '€'], ['CNY', '¥']];
-  var PAY_NAMES = { mobile_money: 'Mobile money', cod: 'Pay on delivery', card: 'Card', bank: 'Bank transfer', cash: 'Cash', 'not chosen': 'Not chosen' };
+  // Orders store the checkout's payment option id (js/catalogue.js settings.payments); payments
+  // store the method the provider reports. The filter offers only what orders can carry.
+  var PAY_NAMES = { mtn: 'MTN MoMo', airtel: 'Airtel Money', zamtel: 'Zamtel Mobile Money', bank: 'Bank transfer', card: 'Card', cod: 'Cash on delivery',
+    cash: 'Cash', mobile_money: 'Mobile money', 'not chosen': 'Not chosen' };
+  var PAY_FILTER = ['mtn', 'airtel', 'zamtel', 'bank', 'card', 'cod', 'not chosen'];
 
   // ---------- Preferences (this device only; nothing personal) ----------
   var PREF_KEY = 'zs-analytics-prefs';
@@ -464,7 +468,7 @@
       '<div class="field ax-custom"' + (state.period === 'custom' ? '' : ' hidden') + '><label for="ax-to">To</label><input type="date" id="ax-to" value="' + e(r[1]) + '" max="' + e(todayIn(state.tz)) + '"></div>' +
       sel('ax-province', 'Province', provs, state.filters.province, 'All provinces') +
       sel('ax-department', 'Department', deps.map(function (d) { return [d.id, d.name]; }), state.filters.department, 'All departments') +
-      sel('ax-payment', 'Payment', Object.keys(PAY_NAMES).map(function (k) { return [k, PAY_NAMES[k]]; }), state.filters.payment_method, 'All payments') +
+      sel('ax-payment', 'Payment', PAY_FILTER.map(function (k) { return [k, PAY_NAMES[k]]; }), state.filters.payment_method, 'All payments') +
       sel('ax-fulfil', 'Fulfilment', [['delivery', 'Delivery'], ['collection', 'Collection']], state.filters.fulfilment, 'Delivery and collection') +
       sel('ax-tz', 'Time zone', ZONES.map(function (z) { return [z, z.replace('_', ' ')]; }), state.tz) +
       '<div class="check ax-compare"><input type="checkbox" id="ax-cmp"' + (state.compare ? ' checked' : '') + '><label for="ax-cmp">Compare with the period before</label></div>' +
