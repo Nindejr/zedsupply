@@ -1,8 +1,6 @@
 # Zed Supply owner handbook
 
-Last updated 27 December 2026.
-
-For the owner of Zed Supply. It explains how the shop is put together, what the owner decides and does, and what is still to do before launch. Last updated 27 December 2026 (release r69).
+For the owner of Zed Supply. It explains how the shop is put together, what the owner decides and does, and what is still to do before launch. Last updated 28 December 2026.
 
 > This handbook lives in a public repository. Never write passwords, keys, recovery codes, bank details or private business documents in it. Those stay in your password manager and your private business folder.
 
@@ -18,6 +16,8 @@ For the owner of Zed Supply. It explains how the shop is put together, what the 
 | Code | Everything above, with its history and automatic checks | GitHub repository `Nindejr/zedsupply` (public) |
 
 Every change goes to GitHub, where automatic checks run (storefront, database and build tests). The live site and staging update from GitHub after the checks pass. Database changes ("migrations") are applied to both databases separately.
+
+**Made-up figures on staging.** So you can see what the admin analytics look like with a busy shop, staging can be filled with six months of made-up activity for its four sample stores: buyers, orders, payments, refunds, deliveries, reviews and complaints. They're clearly marked (orders start `ZS-FK`, complaints `ZC-FK`), no messages go out, and one step removes them all again. It never runs on the live database. Ask your developer to load or remove it ("load the sample activity on staging" or "remove the sample activity"). The practice admin on a computer shows the same kind of figures.
 
 ## 2. Your accounts and how to keep them safe
 

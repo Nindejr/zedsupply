@@ -21,7 +21,7 @@ test('the preview opens the admin as the owner without signing in, and sends not
   await expect(page.locator('.admin-preview-bar')).toContainText('Local preview');
   await expect(page.locator('.admin-preview-bar')).toContainText('Sample data as Owner');
   await expect(page.getByRole('heading', { name: 'Analytics', level: 1 })).toBeVisible();
-  await expect(page.locator('.ax-kpi').filter({ hasText: 'Sales' }).first().locator('.ax-kpi__value')).toHaveText('K1,195');
+  await expect(page.locator('.ax-kpi').filter({ hasText: 'Sales' }).first().locator('.ax-kpi__value')).toHaveText('K149,691');
   await expect(page.getByRole('navigation', { name: 'Analytics areas' }).getByRole('link', { name: 'Security and audit' })).toBeVisible();
   // Other sections work too
   await page.getByRole('navigation', { name: 'Admin sections' }).getByRole('link', { name: /^Orders/ }).click();

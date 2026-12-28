@@ -4,8 +4,10 @@
    - the page is served from this computer (localhost or 127.0.0.1), never the published sites;
    - the address has ?preview=1 (remembered for this tab; ?preview=0 turns it off).
    Then it stands in for Supabase inside the page: sign-in is skipped, and the admin's requests are
-   answered with sample data. The analytics figures are the server's real output for the database
-   test's sample orders (tests/browser/analytics-fixture.json, served as admin/preview-data.js). Nothing is sent anywhere and nothing
+   answered with sample data. The analytics figures are the server's real output for the fictional
+   activity in db/staging-activity.sql over the last 7, 30 and 90 days (npm run preview:data writes
+   tests/browser/admin-preview-analytics.json, served as admin/preview-data.js); the nearest range is
+   shown, with its dates moved up to today. Nothing is sent anywhere and nothing
    is saved; a banner says so. ?role=finance (or operations, support, catalogue) previews that role. */
 (function () {
   'use strict';
@@ -51,6 +53,18 @@
     loading.catch(function () { loading = null; });
     return loading;
   }
+  // Moves every date in the stored figures forward by the days since they were made, so the
+  // charts end today
+  function shiftDates(value, generated) {
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lusaka' }).format(new Date());
+    var offset = generated ? Math.round((Date.parse(today) - Date.parse(generated)) / 864e5) : 0;
+    if (!offset) return value;
+    return JSON.parse(JSON.stringify(value), function (key, v) {
+      if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(v)) return v;
+      var moved = new Date(Date.parse(v.slice(0, 10)) + offset * 864e5).toISOString().slice(0, 10);
+      return moved + v.slice(10);
+    });
+  }
   var AREA_ROLES = { overview: ['operations', 'finance'], sales: ['operations', 'finance'], finance: ['finance'], products: ['operations', 'catalogue', 'finance'],
     orders: ['operations'], customers: ['operations', 'finance'], support: ['operations', 'support'], marketing: ['catalogue', 'finance'], geography: ['operations', 'finance'],
     traffic: ['operations', 'catalogue', 'finance'], system: ['operations'], security: [], data_quality: ['operations', 'catalogue'] };
@@ -88,7 +102,9 @@
     },
     staff_analytics: function (b) {
       return analytics().then(function (d) {
-        var data = d.areas[b.p_area];
+        var days = Math.round((Date.parse(b.p_to) - Date.parse(b.p_from)) / 864e5) + 1;
+        var range = d.ranges ? d.ranges[days <= 14 ? '7' : days <= 60 ? '30' : '90'] : d.areas;
+        var data = range && range[b.p_area] && shiftDates(range[b.p_area], d.generated);
         if (!data) throw { status: 400, message: 'Unknown analytics area' };
         return Object.assign({}, data, { from: b.p_from, to: b.p_to, filters: b.p_filters || {}, generated_at: new Date().toISOString(), sample: true });
       });

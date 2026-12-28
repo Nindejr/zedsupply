@@ -1,8 +1,6 @@
 # Zed Supply training manual
 
-Last updated 27 December 2026.
-
-For whoever trains new Zed Supply staff and new sellers, and for the people being trained. Each session has goals, a hands-on exercise and a checklist to sign off. Last updated 27 December 2026 (release r69).
+For whoever trains new Zed Supply staff and new sellers, and for the people being trained. Each session has goals, a hands-on exercise and a checklist to sign off. Last updated 28 December 2026.
 
 > Train on practice data, never on real orders. The practice admin and the sample shop below save nothing and send nothing.
 
@@ -23,6 +21,8 @@ The practice admin is the real admin panel with sample data, running on the trai
 4. **Leave preview** on the banner turns it off. Press Ctrl+C in the terminal to stop.
 
 When someone saves in the practice admin, they see "Preview: nothing is saved". That's expected.
+
+The analytics in the practice admin show six months of made-up orders, payments, refunds, deliveries, reviews and complaints, so every chart has something to explain. The last 7, 30 and 90 days each have their own figures; other periods show the nearest of these. To practise on the real staging admin with the same kind of figures, ask your developer to load the staging sample activity (and to remove it afterwards).
 
 ## The practice shop
 
