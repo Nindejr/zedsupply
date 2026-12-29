@@ -1,7 +1,7 @@
 /* Connected buyer journeys. Demo mode always retains its isolated sample experience. */
 (function () {
   'use strict';
-  var ext = window.ZSExt = window.ZSExt || { hooks: {}, views: {} }, B = window.ZSBackend, ready = {}, wishTried = {}, navigation = 0;
+  var ext = window.ZSExt = window.ZSExt || { hooks: {}, views: {} }, B = window.ZSBackend, ready = {}, navigation = 0;
   function Z() { return window.ZS; }
   function active() { return B && B.enabled() && Z() && !Z().S.isSample; }
   function esc(value) { return Z().esc(value); }
@@ -821,6 +821,33 @@
       Z().toast('Application sent. We\'ll be in touch.', 'success'); Z().route();
     });
   }
+  // Wishlist and compare keep product ids on this device. Fetch any listing this page hasn't
+  // loaded yet (for example after a reload). Only a completed lookup can establish that a saved
+  // listing is unavailable, and the view is drawn directly so an empty answer never loops.
+  function loadSaved(current, key, title, message, render, ticket) {
+    var saved = current();
+    var wanted = Array.from(new Set(saved)).filter(function (id) {
+      var item = Z().product(id);
+      return !item || !item._server;
+    });
+    if (!wanted.length) return false;
+    show('<p role="status" id="' + key + '-loading">' + message + '&hellip;</p>', title);
+    var loading = document.getElementById(key + '-loading');
+    Promise.all(wanted.map(function (id) { return B.rpc('catalogue_page', { product_id: id, page_size: 1 }); })).then(function (pages) {
+      if (ticket !== navigation || !loading.isConnected) return;
+      if (pages.some(function (rows, i) { return !Array.isArray(rows) || (rows.length && rows[0].id !== wanted[i]); })) {
+        throw new Error('Some saved products could not be checked.');
+      }
+      Z().ingest([].concat.apply([], pages));
+      if (JSON.stringify(saved) !== JSON.stringify(current())) { Z().route(); return; }
+      render();
+    }).catch(function (e) {
+      if (ticket !== navigation || !loading.isConnected) return;
+      show(errorHTML(e) + '<button type="button" class="btn btn--primary" id="' + key + '-retry">Try again</button>', title + ' unavailable');
+      document.getElementById(key + '-retry').addEventListener('click', function () { Z().route(); });
+    });
+    return true;
+  }
   ext.hooks.route = function (path, query) {
     if (!active()) return false;
     var ticket = ++navigation;
@@ -850,22 +877,10 @@
       }).catch(function (e) { if (ticket === navigation) show(errorHTML(e), 'Cart unavailable'); });
       return true;
     }
-    // Saved items are kept as ids on this device; load any listing the page hasn't fetched yet
-    // (for example after a reload), once per visit, so a missing listing can't loop.
-    if (path[0] === 'wishlist') {
-      var wanted = (Z().wish ? Z().wish() : []).filter(function (id, idx, arr) { return arr.indexOf(id) === idx && !wishTried[id] && !(Z().product(id) && Z().product(id)._server); });
-      if (!wanted.length) return false;
-      wanted.forEach(function (id) { wishTried[id] = true; });
-      show('<p role="status">Loading your wishlist…</p>', 'Wishlist');
-      Promise.all(wanted.map(function (id) { return B.rpc('catalogue_page', { product_id: id, page_size: 1 }); })).then(function (pages) {
-        if (ticket !== navigation) return;
-        Z().ingest([].concat.apply([], pages));
-        Z().route();
-      }).catch(function (e) {
-        wanted.forEach(function (id) { delete wishTried[id]; });
-        if (ticket === navigation) show(errorHTML(e), 'Wishlist unavailable');
-      });
-      return true;
+    if (path[0] === 'wishlist') return loadSaved(Z().wish, 'wish', 'Wishlist', 'Loading your wishlist', Z().renderWishlist, ticket);
+    if (path[0] === 'compare') {
+      var listed = function () { return query.get('ids') ? query.get('ids').split(',').filter(Boolean) : Z().compareIds(); };
+      return loadSaved(listed, 'compare', 'Compare', 'Loading the products to compare', function () { Z().renderCompare(query); }, ticket);
     }
     if (path[0] === 'seller') { show('<p>Your store insights, team and shipments use secure server records. Listing, promotion and store-detail tools are awaiting their authenticated integration.</p><div class="btn-row"><a class="btn btn--primary" href="#/insights">Store insights</a><a class="btn btn--secondary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/pricing">Price rules</a><a class="btn btn--secondary" href="#/sell">Apply to sell</a><a class="btn btn--secondary" href="shop/guides/sellers/">Seller manual</a><a class="btn btn--secondary" href="#/account">My Account</a></div>', 'Seller Centre'); return true; }
     if (['staff', 'addresses', 'alerts'].indexOf(path[0]) !== -1) { show('<p>This account uses secure server records. These management tools are awaiting their authenticated integration.</p><a class="btn btn--secondary" href="#/account">My Account</a>', 'Secure account tools'); return true; }
