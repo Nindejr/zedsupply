@@ -265,7 +265,7 @@ test('chart downloads require the logo and show the title on narrow charts', asy
   await setup(page);
   await signIn(page, '#/analytics/sales');
   const button = page.getByRole('button', { name: 'Download Payment methods as SVG' });
-  await page.route('**/logo-print.png', route => route.abort(), { times: 1 });
+  await page.route('**/logo-print.png*', route => route.abort(), { times: 1 });
   await button.click();
   await expect(page.locator('#admin-toast')).toContainText('logo could not load');
   const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);

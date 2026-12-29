@@ -835,7 +835,7 @@ test('printed shop pages and guides start with the Zed Supply logo instead of th
 test('silver shop controls leave room for search and open the location picker', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('zs-consent', 'denied'));
   await page.goto('/index.html?demo=1&theme=off#/product/L041');
-  for (const width of [320, 900, 1121, 1280]) {
+  for (const width of [320, 900, 1121, 1240, 1241, 1280]) {
     await page.setViewportSize({width, height: 840});
     expect(await page.locator('#q').evaluate(input => input.clientWidth)).toBeGreaterThan(140);
     for (const name of ['menu', 'search', 'pin', 'account', 'wish', 'cart']) {

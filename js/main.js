@@ -1965,7 +1965,7 @@
     // Photo slides: phones get the smaller 800×640 crop when one is supplied
     var bg = b.image && b.photo && !saverOn ? '<picture>' + (b.imageMobile ? '<source media="(max-width: 599.98px)" ' + srcset + '="' + esc(b.imageMobile) + '">' : '') +
       '<img class="ad__bg" ' + src + '="' + esc(b.image) + '" alt="" width="1440" height="480"' + prio + '></picture>' : '';
-    var art = bg ? '' : (b.art === 'logo' ? '<img class="ad__logo" src="assets/brand/mark-original-3d.webp" alt="" width="320" height="320">' : (b.art ? '<span class="ad__art" aria-hidden="true">' + b.art + '</span>' : ''));
+    var art = bg ? '' : (b.art === 'logo' ? '<img class="ad__logo" src="assets/brand/mark-original-3d.webp?v=4" alt="" width="320" height="320">' : (b.art ? '<span class="ad__art" aria-hidden="true">' + b.art + '</span>' : ''));
     return '<div class="ad ad--designed' + (bg ? ' ad--photo' : '') + (b.curated ? ' ad--curated' : '') + (b.zambia ? ' ad--zambia' : '') + '"' + attrs + ' style="--ad-a:' + c[0] + ';--ad-b:' + c[1] + '">' + bg +
       '<div class="ad__body">' + (b.label ? '<span class="ad__label">' + esc(b.label) + '</span>' : '') +
       '<p class="ad__title">' + esc(b.title || b.alt || 'Advert') + '</p>' + (b.text ? '<p class="ad__text">' + esc(b.text) + '</p>' : '') +
@@ -2506,7 +2506,7 @@
     var legal = (S.business || {}).legalName, tpin = vatActive() && VAT.tpin && !/^\[/.test(VAT.tpin) ? VAT.tpin : '';
     var row = function (label, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + label + '</dt><dd>' + value + '</dd></div>'; };
     return '<article class="receipt" id="receipt" aria-labelledby="rc-title">' +
-      '<header class="receipt__head"><img src="assets/brand/logo-original-3d-dark.webp" alt="Zed Supply" width="190" height="58">' +
+      '<header class="receipt__head"><img src="assets/brand/logo-original-3d-dark.webp?v=4" alt="Zed Supply" width="190" height="58">' +
         '<div class="receipt__id"><h2 id="rc-title">Order receipt</h2><p>No. <strong>' + esc(m.ref) + '</strong></p><p>' + niceDate(m.date) + '</p>' +
         (m.sample ? '<p><span class="tag-sample">Demo order</span></p>' : '') + '</div></header>' +
       '<div class="receipt__flag" aria-hidden="true"></div>' +
@@ -2596,7 +2596,7 @@
     new Promise(function (ok, fail) {
       if (window.ZS_RECEIPT_PDF) return ok();
       var tag = document.createElement('script'); tag.src = versioned('js/receipt-pdf.js'); tag.onload = ok; tag.onerror = fail; document.head.appendChild(tag);
-    }).then(function () { return window.ZS_RECEIPT_PDF.build(receiptDoc(m), { logo: 'assets/brand/logo-original-3d-dark.webp' }); }).then(function (bytes) {
+    }).then(function () { return window.ZS_RECEIPT_PDF.build(receiptDoc(m), { logo: 'assets/brand/logo-original-3d-dark.webp?v=4' }); }).then(function (bytes) {
       var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), a = document.createElement('a');
       a.href = url; a.download = 'Zed-Supply-receipt-' + ref + (m.giftReceipt ? '-gift' : '') + '.pdf';
       document.body.appendChild(a); a.click(); a.remove();

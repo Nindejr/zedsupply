@@ -233,7 +233,7 @@ button { font: inherit; }
 }
 
 /* Leave enough room for the query and department selector at tablet widths. */
-@media (min-width: 900px) and (max-width: 1120px) {
+@media (min-width: 900px) and (max-width: 1240px) {
   .header-main { grid-template-columns: auto 1fr auto; grid-template-areas: "menu logo actions" "search search search"; gap: .5rem; }
 }
 
@@ -2194,12 +2194,12 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   /* Page titles sit on navy on screen; on paper they're dark text on white */
   .page-hero, .store-hero { background: none !important; box-shadow: none !important; padding-top: 0.25rem !important; padding-bottom: 0.5rem !important; }
   .page-hero *, .store-hero * { color: #1A2238 !important; text-shadow: none !important; }
-  body::before { content: image-set("../assets/brand/logo-print.png" 2x); display: block; margin: 0 0 0.9rem; }
+  body::before { content: image-set("../assets/brand/logo-print.png?v=4" 2x); display: block; margin: 0 0 0.9rem; }
   body:has(#receipt)::before { content: none; }
   /* The first page already has a full header. Repeat a compact logo on later sheets. */
   @page {
     margin-top: 16mm;
-    @top-left { content: image-set("../assets/brand/logo-print.png" 4x); }
+    @top-left { content: image-set("../assets/brand/logo-print.png?v=4" 4x); }
   }
   @page :first { @top-left { content: none; } }
 }
