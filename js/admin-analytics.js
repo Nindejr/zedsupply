@@ -676,21 +676,37 @@
     var clone = s.cloneNode(true), src = A.$$('*', s), dst = A.$$('*', clone);
     // Colours come from the page's stylesheet; copy them in so the file looks the same on its own
     src.forEach(function (el, i) { var cs = getComputedStyle(el); ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'fill-opacity', 'font-size', 'font-weight'].forEach(function (p) { dst[i].style.setProperty(p, cs.getPropertyValue(p)); }); });
-    var w = s.viewBox.baseVal.width, h = s.viewBox.baseVal.height, bg = getComputedStyle(cardEl).backgroundColor;
+    var w = s.viewBox.baseVal.width, h = s.viewBox.baseVal.height, bg = solidColour(getComputedStyle(cardEl).backgroundColor);
     clone.removeAttribute('role'); clone.setAttribute('width', w); clone.setAttribute('height', h);
     clone.insertAdjacentHTML('afterbegin', '<rect width="100%" height="100%" fill="' + bg + '"/>');
-    // The Zed Supply logo across the top, with the chart's name and filters beside it
+    // Capture the filters before the asynchronous logo load. Allow room for narrow charts.
+    var caption = e('Zed Supply · ' + title + ' · ' + filterText());
     brandLogo().then(function (logo) {
-      var lw = Math.min(170, w * 0.45), lh = Math.round(lw * 154 / 520), top = logo ? lh + 16 : 0;
+      if (!logo) { A.toast('The Zed Supply logo could not load. Please try the download again.', 'error'); return; }
+      var ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = 'bold 13px Arial, sans-serif';
+      var width = Math.max(w, 210 + Math.ceil(ctx.measureText(title).width)), top = 66;
+      clone.setAttribute('x', (width - w) / 2);
       clone.setAttribute('y', top);
-      var text = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + (h + top) + '" viewBox="0 0 ' + w + ' ' + (h + top) + '"><title>' + e('Zed Supply · ' + title + ' · ' + filterText()) + '</title>' +
+      var text = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + (h + top) + '" viewBox="0 0 ' + width + ' ' + (h + top) + '"><title>' + caption + '</title>' +
         '<rect width="100%" height="100%" fill="' + bg + '"/>' +
-        (logo ? '<image href="' + logo + '" x="10" y="8" width="' + lw + '" height="' + lh + '"/>' +
-          (w - lw > 220 ? '<text x="' + (w - 10) + '" y="' + (8 + lh / 2) + '" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#0A2A66">' + e(title) + '</text>' : '') : '') +
+        '<rect width="100%" height="' + top + '" fill="#fff"/>' +
+        '<image href="' + logo + '" x="10" y="8" width="170" height="50"/>' +
+        '<text x="196" y="33" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#0A2A66">' + e(title) + '</text>' +
         new XMLSerializer().serializeToString(clone) + '</svg>';
       if (what === 'svg') { save(new Blob([text], { type: 'image/svg+xml' }), name + '.svg'); return; }
-      picture(text, w, h + top, name);
+      picture(text, width, h + top, name);
     });
+  }
+  // Cards are partly see-through glass; a picture needs the colour they show over the page,
+  // or the chart comes out washed out (and layered twice beside narrow charts)
+  function solidColour(colour) {
+    var parse = function (c) { var m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null; var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+    var c = parse(colour), page = parse(getComputedStyle(document.body).backgroundColor);
+    if (!c) return '#FFFFFF';
+    if (!page || page.a < 1) page = { r: 255, g: 255, b: 255, a: 1 };
+    var mix = function (k) { return Math.round(c[k] * c.a + page[k] * (1 - c.a)); };
+    return 'rgb(' + mix('r') + ', ' + mix('g') + ', ' + mix('b') + ')';
   }
   // The print logo as a data address, so it travels inside downloaded pictures
   var logoData = null;

@@ -255,3 +255,18 @@ test('printed analytics start with the Zed Supply logo and keep the last-updated
   const loaded = await page.evaluate(() => new Promise(resolve => { const im = new Image(); im.onload = () => resolve(im.naturalWidth); im.onerror = () => resolve(0); im.src = '../assets/brand/logo-print.png'; }));
   expect(loaded).toBe(520);
 });
+
+test('chart downloads require the logo and show the title on narrow charts', async ({ page }) => {
+  await setup(page);
+  await signIn(page, '#/analytics/sales');
+  const button = page.getByRole('button', { name: 'Download Payment methods as SVG' });
+  await page.route('**/logo-print.png', route => route.abort(), { times: 1 });
+  await button.click();
+  await expect(page.locator('#admin-toast')).toContainText('logo could not load');
+  const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  const svg = fs.readFileSync(await file.path(), 'utf8');
+  expect(svg).toContain('>Payment methods</text>');
+  expect(svg).toContain('<image href="data:image/png;base64,');
+  // A solid background: the cards' see-through glass would wash the picture out
+  expect(svg).not.toMatch(/fill="rgba\(/);
+});
