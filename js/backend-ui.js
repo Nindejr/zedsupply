@@ -1,7 +1,7 @@
 /* Connected buyer journeys. Demo mode always retains its isolated sample experience. */
 (function () {
   'use strict';
-  var ext = window.ZSExt = window.ZSExt || { hooks: {}, views: {} }, B = window.ZSBackend, ready = {}, navigation = 0;
+  var ext = window.ZSExt = window.ZSExt || { hooks: {}, views: {} }, B = window.ZSBackend, ready = {}, wishTried = {}, navigation = 0;
   function Z() { return window.ZS; }
   function active() { return B && B.enabled() && Z() && !Z().S.isSample; }
   function esc(value) { return Z().esc(value); }
@@ -848,6 +848,23 @@
         }
         Z().route();
       }).catch(function (e) { if (ticket === navigation) show(errorHTML(e), 'Cart unavailable'); });
+      return true;
+    }
+    // Saved items are kept as ids on this device; load any listing the page hasn't fetched yet
+    // (for example after a reload), once per visit, so a missing listing can't loop.
+    if (path[0] === 'wishlist') {
+      var wanted = (Z().wish ? Z().wish() : []).filter(function (id, idx, arr) { return arr.indexOf(id) === idx && !wishTried[id] && !(Z().product(id) && Z().product(id)._server); });
+      if (!wanted.length) return false;
+      wanted.forEach(function (id) { wishTried[id] = true; });
+      show('<p role="status">Loading your wishlist…</p>', 'Wishlist');
+      Promise.all(wanted.map(function (id) { return B.rpc('catalogue_page', { product_id: id, page_size: 1 }); })).then(function (pages) {
+        if (ticket !== navigation) return;
+        Z().ingest([].concat.apply([], pages));
+        Z().route();
+      }).catch(function (e) {
+        wanted.forEach(function (id) { delete wishTried[id]; });
+        if (ticket === navigation) show(errorHTML(e), 'Wishlist unavailable');
+      });
       return true;
     }
     if (path[0] === 'seller') { show('<p>Your store insights, team and shipments use secure server records. Listing, promotion and store-detail tools are awaiting their authenticated integration.</p><div class="btn-row"><a class="btn btn--primary" href="#/insights">Store insights</a><a class="btn btn--secondary" href="#/team">Store team</a><a class="btn btn--secondary" href="#/fulfilment">Store fulfilment</a><a class="btn btn--secondary" href="#/pricing">Price rules</a><a class="btn btn--secondary" href="#/sell">Apply to sell</a><a class="btn btn--secondary" href="shop/guides/sellers/">Seller manual</a><a class="btn btn--secondary" href="#/account">My Account</a></div>', 'Seller Centre'); return true; }

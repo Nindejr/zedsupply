@@ -3022,8 +3022,11 @@
 
     wishlist: function () {
       var list = wish().map(product).filter(Boolean), bought = store.get('bought', {}), inCart = cart().map(function (l) { return l.id; });
+      // Saved items whose listing has gone (sold out of the shop, removed or not loaded) are named, not hidden
+      var gone = wish().filter(function (id) { return !product(id); });
       var boughtIds = list.filter(function (p) { return bought[p.id]; }).map(function (p) { return p.id; });
       show(crumbs([['Wishlist']]) + head('Your wishlist', 'Products you\'ve liked, saved for later.') +
+        (gone.length ? '<div class="wish-tools"><p class="pmeta">' + gone.length + (gone.length === 1 ? ' saved item is' : ' saved items are') + ' no longer available.</p><button class="btn btn--secondary btn--sm" type="button" data-wish-remove="' + esc(gone.join(',')) + '">Remove ' + (gone.length === 1 ? 'it' : 'them') + '</button></div>' : '') +
         (boughtIds.length ? '<div class="wish-tools"><p class="pmeta">' + boughtIds.length + (boughtIds.length === 1 ? ' item here was' : ' items here were') + ' bought.</p><button class="btn btn--secondary btn--sm" type="button" data-wish-remove="' + esc(boughtIds.join(',')) + '">Remove bought items</button></div>' : '') +
         (list.length ? '<ul class="grid">' + list.map(function (p) {
           var tags = (inCart.indexOf(p.id) !== -1 ? '<span class="wish-tag wish-tag--cart">In your cart</span>' : '') + (bought[p.id] ? '<span class="wish-tag wish-tag--bought">Bought ' + niceDate(bought[p.id]) + '</span>' : '');
@@ -3908,7 +3911,7 @@
   window.ZS = {
     D: D, S: S, ZP: ZP, store: store, today: today, dayText: dayText, lateCreditHTML: lateCreditHTML,
     products: function () { return products; }, product: product, seller: seller, dept: dept, user: user, orders: orders,
-    cart: cart, setCart: setCart, addToCart: addToCart, complaints: complaints, listings: listingsApi, loc: function () { return loc; },
+    cart: cart, setCart: setCart, addToCart: addToCart, wish: wish, complaints: complaints, listings: listingsApi, loc: function () { return loc; },
     esc: esc, kwacha: kwacha, versioned: versioned, niceDate: niceDate, waUrl: waUrl, handoverHTML: handoverHTML, toast: toast, show: show, crumbs: crumbs, head: head, empty: empty,
     cards: cards, ratingOf: ratingOf, priceOf: priceOf, coMode: function () { return coMode(); }, provinceOf: provinceOf,
     route: route, $: $, $$: $$, newRef: newRef, statusClass: statusClass, payByName: payByName, cleanText: cleanText, backendActive: secureMode,

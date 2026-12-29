@@ -1016,3 +1016,20 @@ test('the sample shop never counts views', async ({page}) => {
   await page.waitForTimeout(500);
   expect(counts).toEqual([]);
 });
+
+test('the wishlist loads saved database listings after a reload and names the ones that are gone', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await setup(page);
+  await page.route('**/rest/v1/rpc/catalogue_page', route => { const b = route.request().postDataJSON(); route.fulfill({json: b.product_id === 'GONE1' ? [] : [product]}); });
+  await page.addInitScript(() => localStorage.setItem('zs-wish', JSON.stringify(['LIVE1', 'GONE1'])));
+  // Straight to the wishlist, as after a reload or the header link from another page
+  await page.goto('/index.html?demo=0#/wishlist');
+  await expect(page.getByRole('heading', {name: 'Your wishlist'})).toBeVisible();
+  await expect(page.getByRole('link', {name: 'Approved studio lamp'}).first()).toBeVisible();
+  await expect(page.getByText('1 saved item is no longer available.')).toBeVisible();
+  await page.getByRole('button', {name: 'Remove it'}).click();
+  await expect(page.getByText('1 saved item is no longer available.')).toHaveCount(0);
+  expect(await page.evaluate(() => window.ZS.wish())).toEqual(['LIVE1']);
+  await expect(page.getByRole('link', {name: 'Approved studio lamp'}).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
