@@ -2178,4 +2178,10 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   .page-hero *, .store-hero * { color: #1A2238 !important; text-shadow: none !important; }
   body::before { content: image-set("../assets/brand/logo-print.png" 2x); display: block; margin: 0 0 0.9rem; }
   body:has(#receipt)::before { content: none; }
+  /* The first page already has a full header. Repeat a compact logo on later sheets. */
+  @page {
+    margin-top: 16mm;
+    @top-left { content: image-set("../assets/brand/logo-print.png" 4x); }
+  }
+  @page :first { @top-left { content: none; } }
 }

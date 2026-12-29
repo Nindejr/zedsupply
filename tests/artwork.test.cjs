@@ -45,6 +45,7 @@ test('all public sample artwork exports carry the reviewed pixel branding', () =
   for (const path of paths) {
     const asset = manifest.assets.find(a => a.path === path);
     assert(asset,path);
+    assert.equal(asset.method, 'ribbon-v2', path);
     assert.equal(asset.branding,'ZED SUPPLY / ZS');
     assert.equal(asset.sha256,crypto.createHash('sha256').update(fs.readFileSync(path)).digest('hex'),path);
     assert.notEqual(asset.sourceSha256,asset.sha256,path);

@@ -141,7 +141,7 @@ range (±1.96 × the residual standard error) and the fit (r²).
 ## Exports and reports
 
 - **CSV**: opens in Excel; text that looks like a formula is neutralised.
-- **Excel**: SpreadsheetML (`.xls`), with numbers stored as numbers.
+- **Excel**: a workbook (`.xlsx`, made in the browser by `js/admin-workbook.js`) with the Zed Supply logo, the area, dates, time zone and filters at the top, and numbers stored as numbers.
 - **JSON**: the full figures, plus the period, filters and time zone.
 - **Print / PDF**: through the browser's print window; controls are hidden when printing.
 - **Single charts**: each one downloads as **SVG** or **PNG**, and its figures as CSV. Charts can also

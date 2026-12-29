@@ -66,7 +66,13 @@
       var left = opt.align === 'right' ? x - w : opt.align === 'center' ? x - w / 2 : x;
       ops.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf ' + rgb(opt.color || COL.text) + ' rg ' + left.toFixed(2) + ' ' + fy(top + size * 0.8) + ' Td ' + str(s) + ' Tj ET');
     };
-    var newPage = function () { if (ops.length) pages.push(ops); ops = []; y = M; };
+    var newPage = function () { if (ops.length) pages.push(ops); ops = []; y = M;
+      if (logo) {
+        rect(0, 0, W, 50, COL.navy);
+        ops.push('q 158 0 0 40 ' + M + ' ' + fy(45) + ' cm /Im1 Do Q');
+        y = 64;
+      }
+    };
     var room = function (h) { if (y + h > H - M - 24) { newPage(); return true; } return false; };
 
     // Header: logo on navy, the title and reference on the right

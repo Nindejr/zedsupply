@@ -758,15 +758,12 @@
     if (kind === 'json') { save(new Blob([JSON.stringify({ meta: meta, data: lastData.report ? Object.fromEntries(lastData.parts) : lastData }, null, 2)], { type: 'application/json' }), base + '.json'); return; }
     var rows = lastData.report ? [].concat.apply([], lastData.parts.map(function (p) { return flatten(p[1], p[0], []); })) : flatten(lastData, state.area, []);
     if (kind === 'xls') {
-      // A spreadsheet Excel opens directly (SpreadsheetML), values as numbers where they are numbers
-      var cell = function (v) { var n = typeof v === 'number' || (/^-?\d+(\.\d+)?$/.test(String(v)) && String(v).length < 16); return '<Cell><Data ss:Type="' + (n ? 'Number' : 'String') + '">' + e(v == null ? '' : v) + '</Data></Cell>'; };
-      var xml = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="brand"><Font ss:Bold="1" ss:Size="16" ss:Color="#0A2A66"/></Style></Styles><Worksheet ss:Name="Figures"><Table>' +
-        // Who it's from and what it covers, above the figures
-        '<Row><Cell ss:StyleID="brand"><Data ss:Type="String">Zed Supply</Data></Cell></Row>' +
-        '<Row>' + cell('Analytics ' + (lastData.report ? 'report' : state.area.replace(/_/g, ' ')) + ', ' + r[0] + ' to ' + r[1] + ' (' + state.tz + ') · ' + filterText()) + '</Row>' +
-        '<Row>' + cell('Downloaded ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') + '</Row><Row></Row>' +
-        '<Row>' + ['Section', 'Row', 'Field', 'Value'].map(cell).join('') + '</Row>' + rows.map(function (rw) { return '<Row>' + rw.map(cell).join('') + '</Row>'; }).join('') + '</Table></Worksheet></Workbook>';
-      save(new Blob([xml], { type: 'application/vnd.ms-excel' }), base + '.xls'); return;
+      var title = 'Analytics ' + (lastData.report ? 'report' : state.area.replace(/_/g, ' ')) + ', ' + r[0] + ' to ' + r[1] + ' (' + state.tz + ') - ' + filterText();
+      brandLogo().then(function (logo) {
+        if (!logo) { A.toast('The Zed Supply logo could not load. Please try the download again.', 'error'); return; }
+        save(window.ZS_WORKBOOK(logo, title, meta.generated.slice(0, 16).replace('T', ' '), rows), base + '.xlsx');
+      });
+      return;
     }
     A.csv(base + '.csv', ['Section', 'Row', 'Field', 'Value'], rows);
   }

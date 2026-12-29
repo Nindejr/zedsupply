@@ -53,9 +53,14 @@ should follow their existing 3D reference artwork and responsive dimensions.
 
 ## Branding and private sources
 
-The 113 current product, department, collection and banner WebP files have baked-in
-Zed Supply / ZS inscriptions. Products and banners use a repeated light inscription
-and a legible corner mark. Department inscriptions are clipped to their existing
+Run `node scripts/ribbon.cjs "path to the approved PNG"` from the project root to
+size the supplied ribbon for the shop, icons and social preview. Then run
+`node scripts/print-logo.cjs` for documents and charts. Preserve the original
+2172 x 724 master privately. Change the watermark method version when changing
+the ribbon so exports are rebuilt from the private originals.
+
+The WebP files listed in the branding manifest carry the blue and green ZS
+ribbon. Products and banners use light repeats and a corner mark. Department marks are clipped to their existing
 alpha silhouette so transparent backgrounds remain transparent.
 
 `scripts/brand-artwork.cjs` uses Sharp, as explicitly authorized by the owner for

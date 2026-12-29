@@ -143,13 +143,18 @@ test('exports, saved views, targets and the owner\'s access settings work', asyn
   const { calls, views } = await setup(page);
   await signIn(page, '#/analytics/sales');
   await expect(page.locator('#ax-sales-series svg')).toBeVisible();
-  for (const [button, ext] of [['JSON', '.json'], ['CSV', '.csv'], ['Excel', '.xls']]) {
+  for (const [button, ext] of [['JSON', '.json'], ['CSV', '.csv'], ['Excel', '.xlsx']]) {
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.ax-top').getByRole('button', { name: button, exact: true }).click()]);
     expect(download.suggestedFilename()).toMatch(new RegExp('^zed-supply-sales-\\d{4}-\\d{2}-\\d{2}-to-\\d{4}-\\d{2}-\\d{2}\\' + ext + '$'));
     const text = fs.readFileSync(await download.path(), 'utf8');
     if (ext === '.json') expect(JSON.parse(text).data.waterfall.items).toBe(1100);
     else expect(text).toContain('sales.waterfall');
-    if (ext === '.xls') expect(text).toMatch(/<Data ss:Type="String">Zed Supply<\/Data>.*Analytics sales, \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}/);
+    if (ext === '.xlsx') {
+      expect(text.startsWith('PK')).toBe(true);
+      expect(text).toContain('xl/media/logo.png');
+      expect(text).toContain('name="Zed Supply"');
+      expect(text).toMatch(/Analytics sales, \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}/);
+    }
   }
   const [svg] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download Sales over time as SVG' }).click()]);
   const svgText = fs.readFileSync(await svg.path(), 'utf8');
