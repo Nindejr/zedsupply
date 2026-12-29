@@ -1,6 +1,8 @@
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply" width="260">
+
 # Seller manual
 
-Last updated 27 December 2026.
+Last updated 29 December 2026.
 
 <!-- description: How to open a store on Zed Supply and run it: your team, listings, prices, orders and delivery, store insights, payouts and complaints. -->
 <!-- Maintainers: keep this manual in step with the Seller Centre. Update it in the same change as any seller-facing feature, then run npm run release (it rebuilds shop/guides). Fees stay as the placeholder until the owner approves them. -->

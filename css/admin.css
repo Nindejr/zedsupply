@@ -258,7 +258,7 @@
 
 /* Printing or saving as PDF: just the figures, in black on white, one card per block */
 @media print {
-  .admin-bar, .admin-nav, .ax-top, .ax-find, .ax-filters, .ax-tabs, .ax-tools, .ax-info, .ax-legend, .ax-report-form, .btn-row, .admin-toast, .ax-tip { display: none !important; }
+  .admin-bar, .admin-preview-bar, .admin-nav, .ax-top .btn-row, .ax-find, .ax-filters, .ax-tabs, .ax-tools, .ax-info, .ax-legend, .ax-report-form, .btn-row, .admin-toast, .ax-tip { display: none !important; }
   .admin-layout { display: block; padding: 0; max-width: none; }
   .admin-body { background: #FFFFFF; }
   .ax-card, .ax-kpi, .ax-insights-box, .ax-filters, .ax-report { box-shadow: none !important; background: #FFFFFF !important; border-color: #BBBBBB !important; break-inside: avoid; }

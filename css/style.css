@@ -2165,3 +2165,17 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .si .ax-funnel__text small { color: var(--color-muted); }
 @media (prefers-reduced-motion: reduce) { .si .ax-bar { transition: none; } }
 @media print { .si-period, .si-tip, .si .ax-legend { display: none !important; } .si-kpi, .si-card { box-shadow: none; background: #fff; } }
+
+/* ---------- Printing and saving as PDF: the Zed Supply logo on every printed page ----------
+   Analytics, reports, orders, store insights, guides and policies all start with the logo
+   (assets/brand/logo-print.png, made by scripts/print-logo.cjs from the official logo). Its navy
+   band is part of the picture, so it prints even with background colours turned off. The shop's
+   header and footer make way for it; receipts already have their own logo header. */
+@media print {
+  .site-header, .subnav, .fest-bar, .site-footer, .skip-link, .consent, .toast, .connection-status { display: none !important; }
+  /* Page titles sit on navy on screen; on paper they're dark text on white */
+  .page-hero, .store-hero { background: none !important; box-shadow: none !important; padding-top: 0.25rem !important; padding-bottom: 0.5rem !important; }
+  .page-hero *, .store-hero * { color: #1A2238 !important; text-shadow: none !important; }
+  body::before { content: image-set("../assets/brand/logo-print.png" 2x); display: block; margin: 0 0 0.9rem; }
+  body:has(#receipt)::before { content: none; }
+}

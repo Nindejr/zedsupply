@@ -676,13 +676,42 @@
     var clone = s.cloneNode(true), src = A.$$('*', s), dst = A.$$('*', clone);
     // Colours come from the page's stylesheet; copy them in so the file looks the same on its own
     src.forEach(function (el, i) { var cs = getComputedStyle(el); ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'fill-opacity', 'font-size', 'font-weight'].forEach(function (p) { dst[i].style.setProperty(p, cs.getPropertyValue(p)); }); });
-    clone.removeAttribute('role'); clone.setAttribute('width', s.viewBox.baseVal.width); clone.setAttribute('height', s.viewBox.baseVal.height);
-    clone.insertAdjacentHTML('afterbegin', '<rect width="100%" height="100%" fill="' + getComputedStyle(cardEl).backgroundColor + '"/><title>' + e(title + ' · ' + filterText()) + '</title>');
-    var text = new XMLSerializer().serializeToString(clone);
-    if (what === 'svg') { save(new Blob([text], { type: 'image/svg+xml' }), name + '.svg'); return; }
+    var w = s.viewBox.baseVal.width, h = s.viewBox.baseVal.height, bg = getComputedStyle(cardEl).backgroundColor;
+    clone.removeAttribute('role'); clone.setAttribute('width', w); clone.setAttribute('height', h);
+    clone.insertAdjacentHTML('afterbegin', '<rect width="100%" height="100%" fill="' + bg + '"/>');
+    // The Zed Supply logo across the top, with the chart's name and filters beside it
+    brandLogo().then(function (logo) {
+      var lw = Math.min(170, w * 0.45), lh = Math.round(lw * 154 / 520), top = logo ? lh + 16 : 0;
+      clone.setAttribute('y', top);
+      var text = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + (h + top) + '" viewBox="0 0 ' + w + ' ' + (h + top) + '"><title>' + e('Zed Supply · ' + title + ' · ' + filterText()) + '</title>' +
+        '<rect width="100%" height="100%" fill="' + bg + '"/>' +
+        (logo ? '<image href="' + logo + '" x="10" y="8" width="' + lw + '" height="' + lh + '"/>' +
+          (w - lw > 220 ? '<text x="' + (w - 10) + '" y="' + (8 + lh / 2) + '" text-anchor="end" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#0A2A66">' + e(title) + '</text>' : '') : '') +
+        new XMLSerializer().serializeToString(clone) + '</svg>';
+      if (what === 'svg') { save(new Blob([text], { type: 'image/svg+xml' }), name + '.svg'); return; }
+      picture(text, w, h + top, name);
+    });
+  }
+  // The print logo as a data address, so it travels inside downloaded pictures
+  var logoData = null;
+  function brandLogo() {
+    if (logoData) return logoData;
+    logoData = new Promise(function (resolve) {
+      var im = new Image();
+      im.onload = function () {
+        try { var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0); resolve(cv.toDataURL('image/png')); }
+        catch (err) { resolve(null); }
+      };
+      im.onerror = function () { resolve(null); };
+      im.src = '../assets/brand/logo-print.png';
+    });
+    logoData.then(function (d) { if (!d) logoData = null; });
+    return logoData;
+  }
+  function picture(text, width, height, name) {
     var img = new Image(), scale = 2;
     img.onload = function () {
-      var cv = document.createElement('canvas'); cv.width = s.viewBox.baseVal.width * scale; cv.height = s.viewBox.baseVal.height * scale;
+      var cv = document.createElement('canvas'); cv.width = width * scale; cv.height = height * scale;
       var ctx = cv.getContext('2d'); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0);
       cv.toBlob(function (b) { if (b) save(b, name + '.png'); else A.toast('The picture couldn’t be made in this browser', 'error'); }, 'image/png');
     };
@@ -715,7 +744,11 @@
     if (kind === 'xls') {
       // A spreadsheet Excel opens directly (SpreadsheetML), values as numbers where they are numbers
       var cell = function (v) { var n = typeof v === 'number' || (/^-?\d+(\.\d+)?$/.test(String(v)) && String(v).length < 16); return '<Cell><Data ss:Type="' + (n ? 'Number' : 'String') + '">' + e(v == null ? '' : v) + '</Data></Cell>'; };
-      var xml = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Figures"><Table>' +
+      var xml = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="brand"><Font ss:Bold="1" ss:Size="16" ss:Color="#0A2A66"/></Style></Styles><Worksheet ss:Name="Figures"><Table>' +
+        // Who it's from and what it covers, above the figures
+        '<Row><Cell ss:StyleID="brand"><Data ss:Type="String">Zed Supply</Data></Cell></Row>' +
+        '<Row>' + cell('Analytics ' + (lastData.report ? 'report' : state.area.replace(/_/g, ' ')) + ', ' + r[0] + ' to ' + r[1] + ' (' + state.tz + ') · ' + filterText()) + '</Row>' +
+        '<Row>' + cell('Downloaded ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') + '</Row><Row></Row>' +
         '<Row>' + ['Section', 'Row', 'Field', 'Value'].map(cell).join('') + '</Row>' + rows.map(function (rw) { return '<Row>' + rw.map(cell).join('') + '</Row>'; }).join('') + '</Table></Worksheet></Workbook>';
       save(new Blob([xml], { type: 'application/vnd.ms-excel' }), base + '.xls'); return;
     }
