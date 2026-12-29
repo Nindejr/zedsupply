@@ -9,27 +9,31 @@ const root = path.resolve(__dirname, '..');
 const backupRoot = path.join(root, 'Business', 'brand-assets', 'artwork-originals');
 const manifestPath = path.join(root, 'assets', 'branding-manifest.json');
 
-function overlay(width, height, department, notice, transparent) {
+const method = 'ribbon-v2';
+function overlay(width, height, department, notice, transparent, icon) {
+  const stamp = (x,y,w,opacity) => '<image xlink:href="' + icon + '" x="'+x+'" y="'+y+'" width="'+w+'" height="'+w*.53+'" opacity="'+opacity+'"/>';
+  let marks = '';
   if (notice) {
-    const x = transparent ? width * .56 : width * .94;
-    const y = transparent ? height * .25 : height * .94;
-    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="${x}" y="${y}" text-anchor="end" font-family="Arial, sans-serif" font-size="${width * .13}" font-weight="700" fill="${transparent ? '#0A2A66' : '#fff'}" stroke="${transparent ? '#fff' : '#0A2A66'}" stroke-width="1" paint-order="stroke">ZS</text></svg>`);
-  }
-
-  const font = department ? Math.max(12, Math.round(width / 13)) : Math.max(16, Math.round(Math.min(width, height) / 22));
-  const stepX = department ? width * 0.55 : Math.max(180, width / 3);
-  const stepY = department ? height * 0.4 : Math.max(110, height / 3);
-  let text = '';
-  for (let y = stepY / 2; y < height + stepY; y += stepY) {
-    for (let x = -stepX / 3; x < width + stepX; x += stepX) {
-      text += `<text x="${x}" y="${y}" transform="rotate(-24 ${x} ${y})">${department ? 'ZS' : 'ZED SUPPLY'}</text>`;
+    marks = stamp(transparent ? 46 : 102, transparent ? 24 : 124, 48, .96);
+  } else {
+    const stepX = department ? width/2 : width/3, stepY = height/3;
+    const size = Math.min(stepX*.46,stepY*.72);
+    for (let row=0;row<3;row++) {
+      for (let col=0;col<(department ? 2 : 3);col++) {
+        const x = stepX*(col+.5), y = stepY*(row+.5);
+        marks += '<g transform="translate('+x+' '+y+') rotate(-18)">'+stamp(-size/2,-size*.265,size,department ? .42 : .16)+'</g>';
+      }
+    }
+    if (!department) {
+      const w = Math.min(width*.16,height*.24);
+      marks += stamp(width-w-width*.03,height-w*.53-height*.03,w,.94);
     }
   }
-  const stamp = department ? '' : `<g font-family="Arial, sans-serif" text-anchor="end"><text x="${width - width * .035}" y="${height - height * .035}" font-size="${font * .9}" font-weight="700" fill="#0A2A66" stroke="#fff" stroke-width="${font * .12}" paint-order="stroke" opacity=".75">ZS · ZED SUPPLY</text></g>`;
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><g font-family="Arial, sans-serif" font-size="${font}" font-weight="700" fill="#0A2A66" stroke="#fff" stroke-width="${font * .055}" paint-order="stroke" opacity="${department ? '.28' : '.15'}">${text}</g>${stamp}</svg>`);
+  return Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+width+'" height="'+height+'">'+marks+'</svg>');
 }
 
 async function main() {
+  const icon = 'data:image/png;base64,' + (await sharp(path.join(root,'assets/brand/mark-original-3d.webp')).png().toBuffer()).toString('base64');
   const previous = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')).assets : [];
   const catalogue = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(root,'js/catalogue-sample.js'),'utf8'),catalogue);
@@ -49,12 +53,14 @@ async function main() {
       const hash = crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex');
       const old = previous.find(r => r.path === relative);
       // Idempotent: an already branded export is never stamped again.
-      if (old && old.sha256 === hash) { rows.push(old); continue; }
+      if (old && old.method === method && old.sha256 === hash) { rows.push(old); continue; }
+      if (old && !fs.existsSync(original)) throw new Error('Missing private original: ' + relative);
       if (!fs.existsSync(original)) { fs.mkdirSync(path.dirname(original), { recursive: true }); fs.copyFileSync(target, original); }
       else if (old && old.sha256 !== hash) throw new Error('Artwork changed since branding: review before replacing ' + relative);
       const source = fs.readFileSync(original), meta = await sharp(source).metadata();
-      let mark = await sharp(overlay(meta.width, meta.height, dir.includes('categories'), relative.startsWith('assets/banners/notices/'), meta.hasAlpha)).png().toBuffer();
-      // Mask text to the original silhouette; no text or square is added to transparent space.
+      if (old && old.sourceSha256 !== crypto.createHash('sha256').update(source).digest('hex')) throw new Error('Original changed: ' + relative);
+      let mark = await sharp(overlay(meta.width, meta.height, dir.includes('categories'), relative.startsWith('assets/banners/notices/'), meta.hasAlpha, icon)).png().toBuffer();
+      // Mask ribbons to the original silhouette; no mark or square is added to transparent space.
       if (meta.hasAlpha) mark = await sharp(mark).composite([{ input: source, blend: 'dest-in' }]).png().toBuffer();
       let output;
       for (const quality of [84, 80, 76, 72, 68]) {
@@ -63,11 +69,11 @@ async function main() {
       }
       if ((dir.includes('products') || dir.includes('categories')) && output.length >= 80000) throw new Error('Artwork exceeds budget: ' + relative);
       fs.writeFileSync(target, output);
-      rows.push({ path: relative, branding: 'ZED SUPPLY / ZS', method: 'pixel-composite-v1', width: meta.width, height: meta.height,
+      rows.push({ path: relative, branding: 'ZED SUPPLY / ZS', method, width: meta.width, height: meta.height,
         bytes: output.length, sourceSha256: crypto.createHash('sha256').update(source).digest('hex'), sha256: crypto.createHash('sha256').update(output).digest('hex') });
     }
   }
-  fs.writeFileSync(manifestPath, JSON.stringify({ brand: 'Zed Supply', version: 1, assets: rows }, null, 2) + '\n');
+  fs.writeFileSync(manifestPath, JSON.stringify({ brand: 'Zed Supply', version: 2, assets: rows }, null, 2) + '\n');
   console.log('Branded ' + rows.length + ' artwork files; private originals retained under Business/brand-assets/artwork-originals.');
 }
 main().catch(e => { console.error(e.message); process.exitCode = 1; });

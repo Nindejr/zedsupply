@@ -1,4 +1,4 @@
-<img src="../../assets/brand/logo-print.png" alt="Zed Supply" width="260">
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply ribbon logo, Everything Within Reach" width="260">
 
 # Zed Supply training manual
 

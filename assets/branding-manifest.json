@@ -1,1526 +1,1526 @@
 {
   "brand": "Zed Supply",
-  "version": 1,
+  "version": 2,
   "assets": [
     {
       "path": "assets/products/C001.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 16268,
+      "bytes": 14478,
       "sourceSha256": "38c9f4292ff4880baacae8da1ed7f78bd0f6effe2f008168e3de1eedddecb156",
-      "sha256": "7b9504791e768dd4e57318d48d5f45530747e9f6012fdb436f344affe85a9f32"
+      "sha256": "898bc9af68170653f83034cd42b90c5c45d80a41965b4fc9070d48de7fb008e9"
     },
     {
       "path": "assets/products/C002.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 30162,
+      "bytes": 28456,
       "sourceSha256": "10889817064ce195d6b206cfc33d911bf4f9022e8026f4e25349a6301dda0d4a",
-      "sha256": "ee94ee49499b9cff8053f4beb363f1d4ba783b2095caaeafd5973185d1e4732d"
+      "sha256": "3521e6610ed14e3ed5a8c8c433efcbd2cd7564d64607d707e366dffc91390f58"
     },
     {
       "path": "assets/products/L001.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 23942,
+      "bytes": 21632,
       "sourceSha256": "7bda0e9424abc7fee63e976307f22c2bbb0018fd94ae9e313a93ae1284aaa307",
-      "sha256": "884bdd15b9f92b0a7e78006a6f95096f68d02d8cf2733e02fcdda800d076c6e4"
+      "sha256": "4824435f66d5188893f0561663d47e9b737e78458d81257e69cb13f0346a048e"
     },
     {
       "path": "assets/products/L002.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 25186,
+      "bytes": 23508,
       "sourceSha256": "8fc33772e41cbfb74d474c1caa0ab23089c26743ccd497a082d09d31a0a21a7a",
-      "sha256": "49fefe53d72f5a7e88dc5e8d1294fe0c7839d2ab33af29eabb18170580b23931"
+      "sha256": "3671c80390309f39129385269ab0e734ee18de349fb9377cebe96faa30e78dca"
     },
     {
       "path": "assets/products/L003.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 31092,
+      "bytes": 29588,
       "sourceSha256": "656d338052ea73db62066a6e37e470354649a3a35eeb9181d7a395ab6cfabbaa",
-      "sha256": "73a22d573ee74a7857a4d88e3593f6b27153af14c996609bc2848750cd82b06f"
+      "sha256": "b9f36b1a5f082931b6958a61febe6ce2f69db90ecd3373bf1ba29f9b95f1cacd"
     },
     {
       "path": "assets/products/L004.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 16200,
+      "bytes": 13828,
       "sourceSha256": "037b9e1e8e310ed16ef0eb5d349af084e154333f12db248c9725da559b5cea4b",
-      "sha256": "c2cb6f013ef34053d7960ab1794cff158cbe0d7262446830c199ff1e36c36983"
+      "sha256": "1cd6c83bdde9ed7f7e83072b43b88bc4c833f686cf39d8866d890fc270ab0067"
     },
     {
       "path": "assets/products/L005.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 57922,
+      "bytes": 56774,
       "sourceSha256": "5f274c892f9d8b2a3f18ae37500788180460fe7f71cfaae5e4731fe1c673c7e9",
-      "sha256": "c410d5559a9fe0c1860ee0665e7cb62644e528b0f7d89f356cfe9a7a761ae83d"
+      "sha256": "92c06d615e6a704cc7b818cd2e688afa5fa313f9964365554d07131e6d09730c"
     },
     {
       "path": "assets/products/L006.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 36662,
+      "bytes": 34700,
       "sourceSha256": "3d3e6d37af5bc587a047f5cd94528091cad7926b6ce3a28b25b0d4dd8d152e0c",
-      "sha256": "dd9af7ca4f268cc5737a0db5cc9f43d672ee6334c047129e071c99922170fc58"
+      "sha256": "9f776c5852ae797784cf361e3165f810b83f32f9c30a081d75b2603bc6fb81d4"
     },
     {
       "path": "assets/products/L007.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 26914,
+      "bytes": 23988,
       "sourceSha256": "a4184ff8bde8365cbd6a0853fda012a0872424d387300bc2f03f21aea4a252e2",
-      "sha256": "8c92ceec13bd9f714c5c99f49142136ee2bd7145143ef1aedda9c5fdcd0c3c77"
+      "sha256": "99a5c9e01729ec8aef08cdf6bf108b17a2c763c3be8451a977b9d3bee36d9bf3"
     },
     {
       "path": "assets/products/L008.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 19428,
+      "bytes": 18306,
       "sourceSha256": "71d0faa6e0303cdaa7cde716a096bd29477810d37174f0618085c027f90df888",
-      "sha256": "7672770f960e4ffdf380dbe99f7cd1afd662d8df6636d07e4c8685b400c612bb"
+      "sha256": "2cac766541119fefa5a2287e5b881fbd8f0eea124d671e79325b46a60f40f674"
     },
     {
       "path": "assets/products/L009.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 20944,
+      "bytes": 18520,
       "sourceSha256": "a82a7ba97ba122d9938522fe290ea6cb80184710ef104229bd9c5dca08230b09",
-      "sha256": "6d1fa8298c52e37a6865faee2cab880ff344146b2f3c2a3d047138e3786bb590"
+      "sha256": "b19a689fa235b91c1ff2bcbe2a3dc3c7cef20070174437497f288343f1f0ab3b"
     },
     {
       "path": "assets/products/L010.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 28396,
+      "bytes": 26106,
       "sourceSha256": "42819071daa7dac736e680e709fb295b7b7c00172d59bbddef67a275b012946f",
-      "sha256": "b1d3979935bbe897d32d90e199f3d20dc07988266db4acb200c4294b380fe3b9"
+      "sha256": "96776f17add23996e745e0d1c96a30ab54b13d8b60f4cfa87630a4160e3b3ba0"
     },
     {
       "path": "assets/products/L011.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 23726,
+      "bytes": 21210,
       "sourceSha256": "99270d32900fb9823e238ca3621b1bd2d7d2465de11fb695208b2fd8864a5494",
-      "sha256": "97d4df40a9e3cba7191e74333c3db028be98ef8e84035d6f24184ba945bb2491"
+      "sha256": "bf8b4d3edab172a800e904dcdd5b447ef3c1bd77dc5e232ff7f7aa7711f90ced"
     },
     {
       "path": "assets/products/L012.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 26414,
+      "bytes": 23980,
       "sourceSha256": "6827ad38754d1c647c7ec861d1c3535f3138cec9f846f44b96dbf8d42f84ae70",
-      "sha256": "20359410ff5f2e31b0f33c1acdf374d98d1febd10174a62a0d848cf656a626fb"
+      "sha256": "6dbedeaeb51ffe3085c6da25de1c1f1c92185824f0af94424bf6557bff4321ba"
     },
     {
       "path": "assets/products/L013.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 39040,
+      "bytes": 36452,
       "sourceSha256": "b740224ccc0c131db79a55e8dc30a1fb9e60bd7a768cb28cf9f799d47eb71d06",
-      "sha256": "2050a323b59f8903afbe5e9d78ec7ac5d55b71cf78cbe7e2b87b41848b374019"
+      "sha256": "75d397728ac24b1459fb654ab042974db556cced3b5ae8e6c35c730c4b5615c7"
     },
     {
       "path": "assets/products/L014.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 23468,
+      "bytes": 21100,
       "sourceSha256": "41e3bbd78645ca95fd02ffb73d2c6ac76bd94577b8482bae63c0b7df73a7704e",
-      "sha256": "2d08afda0b69db23399fb03ee973afee4fb38617cc6fac3e25cf1ffbb8bc40d2"
+      "sha256": "60cc35a474dbb5f071de97ff23e2f2b7c50f5b4f1f0b730c7dde5d4c79fcf062"
     },
     {
       "path": "assets/products/L015.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 16910,
+      "bytes": 15710,
       "sourceSha256": "f5c818cbf0ffb0199e5cac402ccb65bdd72640df6053fe6870128cd963193689",
-      "sha256": "439cb6cae187d0717411000b910174201a2e7ebeda7ee0e2a53a80ee67537392"
+      "sha256": "fb326fe1c302e57186ceda9dcb2b6a8bc4e02ae68be86ff5cbc8f21e229e120a"
     },
     {
       "path": "assets/products/L016.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 35146,
+      "bytes": 32582,
       "sourceSha256": "7c2e88f4c396743099d4b97f63f79a356737328fefbdd7bc5ecaf6436c07321b",
-      "sha256": "aebabcdb5e1690ef1b419b6059b2de7d034a0cb1e837041eb67cf5bfdaf53cae"
+      "sha256": "c8c343f0b4d2495dc66eb8dfbaec67f8945347b9648ae9c8985ee648be70c9a8"
     },
     {
       "path": "assets/products/demo/L020.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 25834,
+      "bytes": 23334,
       "sourceSha256": "8298482fb03fc606067f99b6c890bf3560e4bd5ff5ed4e2c4c4ac2fa6e12116d",
-      "sha256": "edcb2eeaea9e39f7b7cc64ea4f3096dafb0f69715db1482db21f676df9c5b02b"
+      "sha256": "be2950de05fba040bae4ce5ce03152f29747689662c9644fa4d91cfdccf7fd9c"
     },
     {
       "path": "assets/products/demo/L021.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 29076,
+      "bytes": 27824,
       "sourceSha256": "21091af9ae7c58c4000556880e6b885f9c8f73eaca81c1a307939a720f5af132",
-      "sha256": "a9255cab5141ec5473230dc31233724c664f07be619a4b98498e8d147baf12c1"
+      "sha256": "fae4551cf31bf072b08532873d2ee283638268617f3a6464b7c587536aa33f8b"
     },
     {
       "path": "assets/products/demo/L022.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 13006,
+      "bytes": 11464,
       "sourceSha256": "317d661c2c952adb376168d843e46599a6b34f0ef95f99af8b98f8b9771e41b9",
-      "sha256": "11b7147af36c3c58b53a2f40025f4109de0759ca87ba655539ca1b3e748d5a6f"
+      "sha256": "f0a03e0686f16fad776b6c8bab87438d8381f80c6d5ae87f402967078fe07e25"
     },
     {
       "path": "assets/products/demo/L023.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 13744,
+      "bytes": 12464,
       "sourceSha256": "5c0860d1f3811db2168e36909299421dcd00a75da0487187bbe9bd5c1aa27ae4",
-      "sha256": "86d3246bacb147a49e283f1b6704604ea312f60929a1a16e70a780c0bef259ce"
+      "sha256": "60b993b0b2979286a01a60cd2b4c759a9e1fd91a1f67edecb2a75fec6d4faa39"
     },
     {
       "path": "assets/products/demo/L024.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 23376,
+      "bytes": 20314,
       "sourceSha256": "c256f4fa2d608555e221769a4d85c172bca7d168516cc2fbcaa7de815a964c9c",
-      "sha256": "a2033395c825537b4f67c26b42039f1f40d302e5a1fd1f5c5191302e282eee52"
+      "sha256": "da02908fe80e2e168f60aceba2c8885da89cca2443bcf035799bb96aaedea24f"
     },
     {
       "path": "assets/products/demo/L025.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 31996,
+      "bytes": 29432,
       "sourceSha256": "e71fd578b4cfd3bc2a4b652bd32d8eb7ffb9edec05618efb794f0b809a6d90da",
-      "sha256": "38a8a16150f27b9e8a5f5c4ccfa7ef89e419238995d3fb58be429f7e7812709f"
+      "sha256": "2dbcbfe692d68d34003e23d3d31f9cff94adccc24a68dd8f66f60bb54b5012f8"
     },
     {
       "path": "assets/products/demo/L026.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 31740,
+      "bytes": 28800,
       "sourceSha256": "96015f8c163f6a9fb7d072025a437f6f678c0c76d1aa45d63e058c2af9bd447d",
-      "sha256": "099b97cc1a90cb2858b0dc096b9139995651f0c23c1295048ac28752aa41a6f2"
+      "sha256": "ea76306c1740d069916ec1a5c559efedd9c666bac0c570109764653ec1c7ea9d"
     },
     {
       "path": "assets/products/demo/L027.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 33654,
+      "bytes": 31756,
       "sourceSha256": "6e38e4a83f730c2ec34e9f9ae021a83635aa5d5deff4e352161023e359406074",
-      "sha256": "97b83c4bcc844f9ff30e1cd3566d1dae9ba41958f63c8b59b9437a17e12b99c0"
+      "sha256": "ce7b17c27f4539625008caba5c877c7cb9e5a0259e621b358dfe9e690935ce21"
     },
     {
       "path": "assets/products/demo/L028.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 22702,
+      "bytes": 20750,
       "sourceSha256": "12e7ac3f72a61863a6632ce8bf92f33798997fc81c3cb1b7b9dea217e73e7a59",
-      "sha256": "539a1d1dfcbb2506bb21c79129162e0d1df89efbe4caa067da0bb2ddb0fa56dd"
+      "sha256": "ef715fd4e8b0ca5e57b286b4f33287ff5e73ef66ebeccc96bef1b023e813db7a"
     },
     {
       "path": "assets/products/demo/L029.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 30910,
+      "bytes": 28678,
       "sourceSha256": "c33d38fa17cd3489f13e51b11ac5709bdcb8e935005ebe05b0888b66ad527eb0",
-      "sha256": "b3e9ae953b908dca01038fde49d961f8076d5bd90d949c2018b48b78a5971774"
+      "sha256": "da8f495f08bd3271781dbc0e90825a911ca4d358a6b68fb23bbdce9d78611fb1"
     },
     {
       "path": "assets/products/demo/L030.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 28376,
+      "bytes": 26360,
       "sourceSha256": "ac4344ce61fc2f5c967a0bb29f10ba1555e7e868ea51dd607fb2ea3c8731fc0f",
-      "sha256": "faa4ad8e6e6e17ccd1ba59b016eca018612445373d0d1d29f2212f14f6eb1075"
+      "sha256": "287eb7305c379aa2ce7344d260f929f95d2de03c4403c7904b7ecf23265f5b37"
     },
     {
       "path": "assets/products/demo/L031.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 27572,
+      "bytes": 26360,
       "sourceSha256": "003352e94b53397c4edc032684df9eaa5a58f35247233da16bcb8ab2e1ab9a15",
-      "sha256": "27ae05b7f55ec256515f9e8b0ead48ce4a5b1b1b078234e0b3f7c5eb8f31d8b5"
+      "sha256": "52234478a5863c24a450a8628e0bce06f8ea5c1aad1ccce846fecc46ca386e0d"
     },
     {
       "path": "assets/products/demo/L032.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 12188,
+      "bytes": 10334,
       "sourceSha256": "69e243efa688002b1425ab125ea04589f23f2433d4c8bdbc187c8cb3b807b934",
-      "sha256": "a3d23ded8ac745f3d266fb67e0ad300793ed3dfaf90e916a0ee54949c3ebc7a8"
+      "sha256": "73402b46673a8ef5f040030ba123ecfa56ece2caa18d0a76e6e0a7413ee0c1b2"
     },
     {
       "path": "assets/products/demo/L033.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 41778,
+      "bytes": 38862,
       "sourceSha256": "99caee09ac3b4f87de003725e6602c66d9d1c030c1baf69715032dcefbfe289e",
-      "sha256": "5d2e0368acd3ae5bac19067e86a6bd6789fedf518cbe0fa742dc4461a556a941"
+      "sha256": "b1a29c55ea2c00939375ab1722e23786ebc19e0a254d6d3faedc7b6fbffc849e"
     },
     {
       "path": "assets/products/demo/L034.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 34420,
+      "bytes": 32688,
       "sourceSha256": "30fa3aa7521ab59050eb9e07f8c9ee57975b216e6b7fd05bc59c3dbfe32e49ce",
-      "sha256": "efa8ad7191605ee49a599344c362a80af5ba03a215e7bd65d72fb16f79eab204"
+      "sha256": "63926998a0b1051117c8e63b1657845a160780206f005ed7d203f1e494e066eb"
     },
     {
       "path": "assets/products/demo/L035.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 58466,
+      "bytes": 56092,
       "sourceSha256": "51d66e0fa89f9025e67ed8687d50f2920fc043e52a3848471fa33c63d8f9780a",
-      "sha256": "60c779f051f804c3e496a0b50871f1d01707e7fd9df883e92b87b8efae704d60"
+      "sha256": "205e1d1d6e3d4035283aabb449d10a6dc33f2c5851b934ff73a94ce90f3a5a08"
     },
     {
       "path": "assets/products/demo/L036.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 14480,
+      "bytes": 12856,
       "sourceSha256": "e90fa1f4cea9b4996189501e68b675e59f3f595a14ad5a4fcde82c71d92e1ee3",
-      "sha256": "267f4909bd177bffa88a5315227a43aa603f79213667e468a33524566496309f"
+      "sha256": "fdf7ec0c7902162fbc830def4d9918b239bd36fd84fc593f5406db2515adcdfc"
     },
     {
       "path": "assets/products/demo/L037.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 49758,
+      "bytes": 48410,
       "sourceSha256": "0c584c6d9c53d140a61ae79b51e7a5fc9a53ecaf753abbb76ef48e1580dac103",
-      "sha256": "6cbe357cd2a1c554bf0e895f65630c8586a92091f65e6bf34bf03edda536bf01"
+      "sha256": "7b96fc45a437610985325da0274bc70fe21ef85d6771ce6454f0e3528c965eec"
     },
     {
       "path": "assets/products/demo/L038.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 49630,
+      "bytes": 47972,
       "sourceSha256": "30a38a9d0e82ecdf9cb24889195ad7bf0d480e1c919355dd3d76ff2481535e48",
-      "sha256": "86dfa9e1ff3fc3af59f41611181610d7a02499ca2c7ecfd98d313d65bcf83f1a"
+      "sha256": "b04ac1448f0bef0d1551afd3b4916dc6ea8a6b18909fe57b14bcf3ecda042a4a"
     },
     {
       "path": "assets/products/demo/L039.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 42656,
+      "bytes": 41848,
       "sourceSha256": "8ec471735185a6ed5c00cd47d387538362bf73244a16aebf64c45a734e6da40d",
-      "sha256": "1c1cb34c03d7bda637417a10904aa540a92d8c84e46fc29311d6ddaa0a2cc9ba"
+      "sha256": "d08a48464b35f5080c44259aee33e5460a8b003bf0c0ddd5e5175c5537ec79cd"
     },
     {
       "path": "assets/products/demo/L040.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 28694,
+      "bytes": 25302,
       "sourceSha256": "eba02cd1f1052946eb36ab25033d282aef5bb893455456f49be155e59b0576e1",
-      "sha256": "b2b29eb88eb50f9030bf6cf9a7bbef266e52356c86cc2ff1526bec54b274d3ae"
+      "sha256": "3cc8f45e60aab288a470fb88c91f380ec8ad1efe806124167f4371c8d0750ec8"
     },
     {
       "path": "assets/products/demo/L041-shapes.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 25634,
+      "bytes": 22914,
       "sourceSha256": "96062c2ce58eb3ec0886b355f1b1dffc21945faa3836c42874b369685069fd60",
-      "sha256": "203094f792708d35f9458d3968a4834b5a069a531968879602c0c293e35e017a"
+      "sha256": "c167301fc576fc4677e8db45a571307d3d1300cd9eb196b8cd9af2e111ed406e"
     },
     {
       "path": "assets/products/demo/L041.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 36864,
+      "bytes": 35192,
       "sourceSha256": "04e76534ae16ad7ddc661892f05691b216560c07d9a550a422ec136bec55e00d",
-      "sha256": "e641d568d0597b1811a74f829fa2f660bde011d033bd9eff52edbff5344d25f9"
+      "sha256": "fe614e741932d7c52061cf071bc84eac156ce9504c55500f5c7561e6e3c1a89d"
     },
     {
       "path": "assets/products/demo/L042.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 41766,
+      "bytes": 40144,
       "sourceSha256": "7b927b5f996133e4310854fb4ea4b5d7918a80b6cb97a76729502e63d4fd4864",
-      "sha256": "e26b29601dcd18db3f8fdde1b966c9a97cc5a77c0ae11de7b0d01092f4e6cee4"
+      "sha256": "43de2f1292d5dc3e4055683905345fcf92336d27f1e66a44cd22ac569b6fea1b"
     },
     {
       "path": "assets/products/demo/L043.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 21384,
+      "bytes": 19378,
       "sourceSha256": "48efc86b2448553a00174e2e3d28d1a35ba546c95f8befc8845d876aee4826c6",
-      "sha256": "7fa62bf25c48678ebc9e04c5bb11cf072536c9f8efee16658f1fcab8e82e168b"
+      "sha256": "e956c1370d3cc6916f9b1bb5cc2a872f6d6e3875996bfeccc7be77bdee25f8aa"
     },
     {
       "path": "assets/products/demo/L044.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 20688,
+      "bytes": 18904,
       "sourceSha256": "f6e5c0d69cfef50ee462c7036bc00428b962494b5d2f909c6c97f218330fcbb6",
-      "sha256": "2f746b8acd17f9b3b602b6c70659069ac84845b42dc6cbfb06400a21a815ba03"
+      "sha256": "f9ec8f63cf62a0051c04f1756022c88e89c911f0ef59b4119c0230f3af41ebb2"
     },
     {
       "path": "assets/products/demo/L045.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 39390,
+      "bytes": 36442,
       "sourceSha256": "12fb0ec4ccd043ce3c91f71a715feb25f6ecf2b5d0d3970dc7a0501d64b18fc2",
-      "sha256": "49b44fe4437294f8d79d6d344a537a9d578c8392e01de0f1a3c153cbb7b132ad"
+      "sha256": "798000bd8e634ba9eb59f768927b88cf340c5bd35351c5e981489a5d79c18f5b"
     },
     {
       "path": "assets/products/demo/L046.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 19642,
+      "bytes": 18044,
       "sourceSha256": "0322c1e618a060738b4f9f42313e293ec3bb62a5a84f5ecf3fbe16b122839087",
-      "sha256": "09943744537832b6e2e82e939b5eb41715f646617f699bda6a7bb9c701ec86c4"
+      "sha256": "00ea931fb4d620ad3e4e9afdbe5e42ee59457259ff584626fd60138d834e2ab6"
     },
     {
       "path": "assets/products/demo/L047.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 29542,
+      "bytes": 27054,
       "sourceSha256": "9193d00bdd46f7d25b39efefc215e5d288665485e6e355f0143e30899f1ca0e7",
-      "sha256": "39f977f13936dde0661d3ec6e695183905bb4f6905bc4a26d3f782ce6074daed"
+      "sha256": "d2fd1429b7e0c6d22ddeaf33814f45fedc54c858a9fdc70403515acb98bef745"
     },
     {
       "path": "assets/products/demo/L048.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 26920,
+      "bytes": 25198,
       "sourceSha256": "49ba37c21c716b6ce5813a6ba72cda254f69517f779cb60bd357a872e0dd7150",
-      "sha256": "1cadd5b0503ce5b1a8858076d9138c5c62ddcd7522a33e96a3fc5bc62a129fc6"
+      "sha256": "a035f4a856012f8b228745afdb6eb28d4faa7997744775f4da0f2e7a6d770138"
     },
     {
       "path": "assets/products/demo/L049.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 57904,
+      "bytes": 55004,
       "sourceSha256": "9991c2ace1c95a3cfe0fb44f849e4016e50a9b663b20d9f74ec18c32c9798e10",
-      "sha256": "6a4786102b73e9711ab4ed9cc05b24c0f7d36c2ddba499835ef4c1833d4d34df"
+      "sha256": "56a8315a84a45c574889f8ce3cc1488aeb72a6906543c91e128d7dea7bada016"
     },
     {
       "path": "assets/products/demo/L050.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 23520,
+      "bytes": 21018,
       "sourceSha256": "69dc246a1288793c966fb0edc46bd0016d0082f9c6ed73a28ff8a26f0cae697d",
-      "sha256": "ebf6b2a96388bcded42d4c34a2c6d68e71c535f9f036076c62ca00efab9f869b"
+      "sha256": "185bc2775ada4ee9c242ee2b0d6a5757c071571e0951edce6a7f00f9ba634602"
     },
     {
       "path": "assets/products/demo/L051.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 52504,
+      "bytes": 49918,
       "sourceSha256": "f01b2e565564487bbb96be8bb18173dab6c20b9b72a5745b456976bd5cb2118c",
-      "sha256": "fc094a6848b1a561b64b5d523767e06c71bba14ebd769eafdd2eb6c158f87537"
+      "sha256": "a26da19afde20788d0a43217d0415f877d82ff29208d3bc6e2ccb4db7bda4afc"
     },
     {
       "path": "assets/products/demo/L052.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 42948,
+      "bytes": 40468,
       "sourceSha256": "b054447505150ffff67d571161be6f6dd98f718bfa773f47a1a339a4bac754c3",
-      "sha256": "def22048bc84f3d23319e80fa5079d511b30ebe3fb387bfd568106d0972d28c2"
+      "sha256": "01b0ec09007b72eeb67fe208f0641f14935ed452abb995d1d5b4036af627f595"
     },
     {
       "path": "assets/products/demo/L053.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 36546,
+      "bytes": 35542,
       "sourceSha256": "e2c3257cfa1eaa05bc6b8b619fc1e6e5bd8e86f1094a8fdd5970162c9165f319",
-      "sha256": "2772665dd5a4029b92efb8ca6f10deab2c41be61f88a802818ecdbe0d3bc21e8"
+      "sha256": "7d792c2aa1b27cfcd2f3f59c383c1227a921a0ad31c9ce55acd22b47e5481809"
     },
     {
       "path": "assets/products/demo/L054.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 55382,
+      "bytes": 52660,
       "sourceSha256": "16ee662ced0435f30c599734ebea8ca4df888ac82fb76b8390fb8eaf292de8ae",
-      "sha256": "1757bf6b0a6cbd0d9c3c5bac2ec3abda421554ef87a673363ce51f7c099b7cd7"
+      "sha256": "4abdffb4301058dedf6eb8ecf15fc2392bbf16c9b01b016a47db7836ce18627c"
     },
     {
       "path": "assets/products/demo/L055.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 18336,
+      "bytes": 16506,
       "sourceSha256": "09d5f1f5d5f16ef21eb75c6aa04b7207fb51d7bf86d5b25af99ae14307f7082b",
-      "sha256": "b79a6745bc58ee910df4f2f312fb5c6e7f290108b38efeff52bb90a7fc01c559"
+      "sha256": "18bd0acc90c56f48313c6b00609ea43ac4d20df0f8680c2014eef50828508ac6"
     },
     {
       "path": "assets/products/demo/staging/agri.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 51428,
+      "bytes": 48382,
       "sourceSha256": "12c0ca89ff86ecf8a1d1cab38e202f5ac03d67741774e722ee2f0cee2432e72c",
-      "sha256": "bf46f12d598148759ce23e768ad4b1b1ca9822e1cc6d2fd28611fcf830d68142"
+      "sha256": "a57deeeadb8ca39447364ce3f49dd75a0cc21401f213362e1b82bd28522c49df"
     },
     {
       "path": "assets/products/demo/staging/arts.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 41678,
+      "bytes": 39694,
       "sourceSha256": "d214ffd469d56389e4abb0637cdaf20ca52652d9cce79377ea2cba0735d8a54b",
-      "sha256": "6673a0167bac4728ed5abf71fbd7bb77a589e0ca171159aee60e42be28bb52d4"
+      "sha256": "f4b0e6c9480f3ee4399dfd1fd026783a6eeabfff5b00efac0bdb39611517b780"
     },
     {
       "path": "assets/products/demo/staging/auto.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 27044,
+      "bytes": 23888,
       "sourceSha256": "c752de7f88edefaa9599ff3a33248f711db011d2a50844758e60baeedce27069",
-      "sha256": "4b5e2253ddce7301f16c4174982565c576be6a2e136400c00ce873f0ab590592"
+      "sha256": "d1cf2c0a77ee92de8103508cf1c567a47d5ace3a05ee6b20916c97c13e23a636"
     },
     {
       "path": "assets/products/demo/staging/baby.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 15948,
+      "bytes": 12910,
       "sourceSha256": "31d000ce4da9d6534b869f332569659eebc33e32bc9d5913f0295e5067128fad",
-      "sha256": "f09b6ee8c548dcb1b9e8cd3c69cedebad4ced7afb76d6927147301b1667ef355"
+      "sha256": "7df19f0a55fc557a920fc3668fe392085f36225597cc0c7df0e1136312a99ac3"
     },
     {
       "path": "assets/products/demo/staging/beauty.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 16532,
+      "bytes": 14976,
       "sourceSha256": "c7bc6176d4ba20dcb4f76c99cf4aeacf6f523524c389c62a17ea52da17ba3789",
-      "sha256": "c991d9c35d04ab8081272dedd42274b5c4df34f57df48dfa7627797efd5e3f7d"
+      "sha256": "279d16136dfe6b857578f9765729374547ce802494e2b1b5dbe73e075d26f573"
     },
     {
       "path": "assets/products/demo/staging/boys.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 46800,
+      "bytes": 44178,
       "sourceSha256": "8d097bf011388c79e221efb26cb3506620603e8edbbd9f6df3163b2c3d53dd47",
-      "sha256": "3de5c2013c2cd49b3056625f2b50d6f061c0d0b41277bb3e43cdb76317555d2f"
+      "sha256": "31eb70574671d9ca14310d0b6cd19cb8f90e3afa74e45a2e98e55f3cee09a264"
     },
     {
       "path": "assets/products/demo/staging/business.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 28752,
+      "bytes": 25500,
       "sourceSha256": "625af6cd93204f9be177a41597b5a28a7c6a1ce2e8e00f66dd9b405536dbd4e4",
-      "sha256": "22a0c799947e6b4702bd4ecf4e068be89b4a8f2fef8d5028d31d7f87cf30974c"
+      "sha256": "093d3caa23578e3c2572abc91b600a9215bd9d98aee26c9f27aa96332910f466"
     },
     {
       "path": "assets/products/demo/staging/computers.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 29418,
+      "bytes": 28036,
       "sourceSha256": "2928c8ea12b89fd4929aeb751b602509e9344ec1aee9cde6827ae672ff63ea06",
-      "sha256": "cccea244d8af8f428bf09038a797841c6c19f7fb3c8f137d7e68fe35100d5410"
+      "sha256": "a88f8f4a6e231d3d7e9cda47533ff0100c96df5a3c3f9c38e206f8c0c589840f"
     },
     {
       "path": "assets/products/demo/staging/essentials.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 37682,
+      "bytes": 36406,
       "sourceSha256": "116119054c78c58c2815f26ccc21ecac24afb22e0070d79509feab491a543fda",
-      "sha256": "5556b0a97daff0b009a079bcd91074257e8f548e4c7311b4906595c5a7aecab6"
+      "sha256": "892199b6f72929c61dac8d9f2d415a9d0922220b83fe386f0ac2262a17fe4026"
     },
     {
       "path": "assets/products/demo/staging/games.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 36646,
+      "bytes": 33796,
       "sourceSha256": "c3204795cdf45505c3e742a752fc4a124cc2f70fdedba5dfe41827b3fc44ff5d",
-      "sha256": "9d6e070d5b5dab5e60f42b14e1b991fed2d6ab98c6f60a292d2639ee4feb6eaf"
+      "sha256": "42bf353e574c14435dc1a2b99eda039fcdb95a32e9abbbe1e7b5f4d4b6b92b1a"
     },
     {
       "path": "assets/products/demo/staging/girls.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 21998,
+      "bytes": 20562,
       "sourceSha256": "289cc9d2e522b24b32f6afeb1db882b7933ec9d920676bdbda66ec0fcdf3d281",
-      "sha256": "9b98bd148d43429858a183d487cb698b836d1155fc80ef5393d8207e0273ab7f"
+      "sha256": "89a985e38d96422886245eec2bb70389a52ffd8a4a3d6486ff57117e57f50d83"
     },
     {
       "path": "assets/products/demo/staging/hardware.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 36990,
+      "bytes": 34284,
       "sourceSha256": "619dbb30f8f88f92979ef205929131addb976b7d7203124c8c675799edc82f01",
-      "sha256": "ae2a739aa218d2319d84f8a83ce906a31977914fba4ef6107133b7b54e5c754f"
+      "sha256": "59499286720e640b2ee01f787af5c91d9eb45260a8b89c2dd142cb50bba2915f"
     },
     {
       "path": "assets/products/demo/staging/health.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 68218,
+      "bytes": 66866,
       "sourceSha256": "0309aac8d8e5b6c9507fd33d626b7b1f6a4ec8e270c2e9969f43b53ffb0e9561",
-      "sha256": "28edf7fa5f254dcc85583017f28fa6e5320f47eb35a1a5eb8592d2740e9c99df"
+      "sha256": "f40d09e4071d3d372dec7b6812ecaed4121b1f3d04083572f526a38809508d25"
     },
     {
       "path": "assets/products/demo/staging/home.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 18046,
+      "bytes": 15778,
       "sourceSha256": "3aaf4bfa2437045afef0980ee2b24b312d5e271a2fa11f8926ab7b2c837ed184",
-      "sha256": "c32bbf24b9440108ed66028a8bfed1b4c27d466c8ff96dc550116ab6bfcd6f55"
+      "sha256": "53c2b2608bbe09301912cfc20a1531b57620f19c57b76593a3dcf21c11a056ac"
     },
     {
       "path": "assets/products/demo/staging/luggage.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 23302,
+      "bytes": 21170,
       "sourceSha256": "bfe77a9bde7dc3922fc1a7528d1a6ecdfdfed8522517bcaa43ed801212804dda",
-      "sha256": "b8e14caa39d16c887e27857e1c1d02eec2645fa85a641f392c196a7776a8b8a8"
+      "sha256": "e016658393bbcd398bc8a74a5f324481e987a0424555c5595e1a03c767ae89a4"
     },
     {
       "path": "assets/products/demo/staging/mens.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 35796,
+      "bytes": 34284,
       "sourceSha256": "1d262ec3e78e707583a7272d1adc00fc0b0daea9f7a092ce49b1ed637dfe6ace",
-      "sha256": "e6fddef30208555c92c83462248618ccc5e9aa026cb2f078f8f7d8f4310774df"
+      "sha256": "3d0c51d6b1c059b4d3e642371030341ac8654252f8743d75b26500c5d1e72009"
     },
     {
       "path": "assets/products/demo/staging/office.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 31422,
+      "bytes": 30076,
       "sourceSha256": "3d30f7c73cb46e084c50008c983598b322e63b09d2cfbe69dcabc8617fdc794d",
-      "sha256": "3a5dfbe76505b64216c93a7092b994696c3a904f14cd5dda576fbd8e8cbec021"
+      "sha256": "678201a4cdb395238c9f0261ada231f071eccf1ef9431e7038dfdc78721ec501"
     },
     {
       "path": "assets/products/demo/staging/pets.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 23718,
+      "bytes": 20760,
       "sourceSha256": "6238980f01f3c02dc83c54046ce61d33b1f3676b2527ec5560479eb7738684b8",
-      "sha256": "7e6a8468ec5031954f49716e5bf626d4f4cdb69b1a70552ff280ace291fcd150"
+      "sha256": "6e718cc67215a5b148fd3adc94fd9819c6707f0c8df4fd8462d30731413bf404"
     },
     {
       "path": "assets/products/demo/staging/salaula.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 61932,
+      "bytes": 60590,
       "sourceSha256": "93ccf28b0564291a12a7e443e2854115fe3aee8f60b92253e626ef96d785a4bf",
-      "sha256": "dd5c01493fb6db327c8e4ae1fd1b98377215d4f2a306dc50b03e1c972906947e"
+      "sha256": "c32108e46eef48e156d1ecbc0e154c0e366278a2763061701fdf8765341608a2"
     },
     {
       "path": "assets/products/demo/staging/smarthome.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 15158,
+      "bytes": 13370,
       "sourceSha256": "d217846344185e70aca46faaeae3bff3c24d5eb93e103329d9b7e868c5a9a076",
-      "sha256": "3f3fdd170d9bb91f3efad79ddcb68144fc07cdf093403dc714db658c1a960153"
+      "sha256": "8d31a043db565f76586e9bf072ddd7735ce48a6e482d80eb0133b0d20b52de5b"
     },
     {
       "path": "assets/products/demo/staging/solar.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 24872,
+      "bytes": 23132,
       "sourceSha256": "6f797159fe6b173f01bca156de0a42d2451b9760be7f25737a874fce3429ce69",
-      "sha256": "53e7a2ada072652884b1572ff8c0fd709993c9c5e20948658516d2348c093d50"
+      "sha256": "6ceb5ccbcae0c6da37f46c8c4f2c045b73fae1bbf443e80490c1009ef1bc4588"
     },
     {
       "path": "assets/products/demo/staging/sports.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 41872,
+      "bytes": 39808,
       "sourceSha256": "c9b8fd5a15dfe363ba2019dbe9bc3476ac3692324d11dd5d3213f337c554e506",
-      "sha256": "cc27a2811f7f8d9ae44fa86e843eb57bea888dfd9f2d269c2412a16912821068"
+      "sha256": "c22d9d0dcb18ae338e48be1cf1c78a7f79430393cd3760db1d3c23ab9a9bf67a"
     },
     {
       "path": "assets/products/demo/staging/tech.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 67962,
+      "bytes": 65138,
       "sourceSha256": "ae45e609b62741516bd4d59f6424e335b1e0fcb0d57b727835209382b1f8b3c4",
-      "sha256": "2861e90df8a847f005ad6450c10051f1cd47e14dee3dea06a98e42557412f5e5"
+      "sha256": "3e1d9e745f71a17463a40a9a1df106218c0967d0f89c8f8169d5659724b9f0b2"
     },
     {
       "path": "assets/products/demo/staging/toys.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 39504,
+      "bytes": 36044,
       "sourceSha256": "6212b2ccaa46e657d2289cc9584f5428d0eaa64d5562a8b7a2d63938c93ea99b",
-      "sha256": "496bc9c0b1e52430a9710909888960ffff1a91d7e56a7548c53108e779e7985f"
+      "sha256": "4abef3acdcabff283cecae095001c04750b01630f154e474b195918c60d36370"
     },
     {
       "path": "assets/products/demo/staging/tv.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 20040,
+      "bytes": 17406,
       "sourceSha256": "89c8ee55e1ab1be85e1a50824c7a977e6909288a77818dacf04f539afbefcef3",
-      "sha256": "acf0e719f12868b027f32847374aab492cf23cab7bc446d6f968e5106221dd97"
+      "sha256": "8c4cd3a6959f803763451e0bd863cdb2ffe024c0c4ec624b7b8044e944a3f263"
     },
     {
       "path": "assets/products/demo/staging/womens.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 600,
       "height": 600,
-      "bytes": 34372,
+      "bytes": 31754,
       "sourceSha256": "3628a7c06143e72c492592f8209970abe37161bb9db9f4433126f1ea56f37494",
-      "sha256": "d919c5adc4e2cf073fb0660a6d6ef140df6ad2ea24701204c601a1f00be07b9c"
+      "sha256": "b3bf5f391af493621c9c3424548a9db547ed61dae83fb544eb68e48251ff2d2c"
     },
     {
       "path": "assets/categories-3d/agri.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 11728,
+      "bytes": 12074,
       "sourceSha256": "65e48cb1158925ddaac25789f0cb3dba996df3ad960e4e25abf14b9d17e84bd4",
-      "sha256": "e264ffaf09460f21091ec448a74105c5878a992ab8034baf8c1956a9a4db1e53"
+      "sha256": "8f8b1f76bd9d8e55e250ae1eac55d49aab41791823ff69be8df207148e9e7ae7"
     },
     {
       "path": "assets/categories-3d/arts.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 16718,
+      "bytes": 16696,
       "sourceSha256": "69f1ab049556e58adae1ffe627b754f9369d9d4eff81c7394ae02a888ac10e07",
-      "sha256": "9ae1ebad02495bda1627449acb20f2abd9f9e5dc487fb6b4b5deb77f286ff199"
+      "sha256": "37de62f6f6055dccc05a4c805f2f21c7dc9f32bdd1ab47a99afe44c63387c622"
     },
     {
       "path": "assets/categories-3d/auto.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 10164,
+      "bytes": 10622,
       "sourceSha256": "4a91348595844879d35a144a2593271c317bc51a63bffd764ec5e2394ea4e760",
-      "sha256": "afd299a24ddf8c65e107c495d83c70055d7ddd71f3b09c2ebf8cb31bf2cb53cc"
+      "sha256": "2dfc4146e4ef35276aaf698dca70ab7d89a81043d0176286e85516a5829c19dd"
     },
     {
       "path": "assets/categories-3d/baby.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 10168,
+      "bytes": 10752,
       "sourceSha256": "f88cddece341c55d711cd04fcbb55278223b5758331bbba1d88ec37949dfa5eb",
-      "sha256": "b00da68737ae47187adc2dfeca4260d1639bf86cda56f0146d69f7ff01b59413"
+      "sha256": "02db744edece58c6a6facb47cce5d370ae716a4a2c72c098e09bb54f6731757c"
     },
     {
       "path": "assets/categories-3d/beauty.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 14576,
+      "bytes": 14758,
       "sourceSha256": "b76c25818d3d47515d440f887de228f0c24211c78cb8b54ee3074d6f2bc03240",
-      "sha256": "3be6873db01200d3759491ebada6c95e115ee5e53e064c61613fc3b8d84e4cf8"
+      "sha256": "7a1f6ddb40e2238bfafa1377d9af5ff7fc3988650c8d2d0f3a77c2df7fa7c498"
     },
     {
       "path": "assets/categories-3d/benefit-confirmation.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 224,
       "height": 224,
-      "bytes": 14564,
+      "bytes": 15054,
       "sourceSha256": "95c5edbeff835c81ca52199182f37c29ec27c9096832aeb3d5f66d6594db53f1",
-      "sha256": "a98fc1a22f09aae463bc3ba696bb1ca61944daa9dcfd191f495d178d21123dfd"
+      "sha256": "2bb0c35e268c5dd407c9789af5047bdb21fa4a3d67aa099c428e837c01316c07"
     },
     {
       "path": "assets/categories-3d/benefit-kwacha.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 224,
       "height": 224,
-      "bytes": 15212,
+      "bytes": 16108,
       "sourceSha256": "ee9a817aba6c3b36843914f5942d1e1816e3020d62953c51fd82f53e5c24eb3c",
-      "sha256": "42f611c088f0cd55184c7289c1935c61c865e8d04b97a8594a683b27c6d31997"
+      "sha256": "ed8e74b891d65d46e4b84f51364ac57c1c2feb0e261497384c1a26c76cc9e55e"
     },
     {
       "path": "assets/categories-3d/benefit-lusaka.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 224,
       "height": 224,
-      "bytes": 13018,
+      "bytes": 13350,
       "sourceSha256": "6bae4a6577e160dcdb99fe261c1d8a464d349a5ba276fd232155806d26ab63d8",
-      "sha256": "f823b391f5b0bf8abec5bbcac078accd12ab8f347e4c62d7f6dcbd3daaede123"
+      "sha256": "ab8b13d5fc7533ba35b9cfc89dc8622b760f374a195e82ac9245ceeae7f442e1"
     },
     {
       "path": "assets/categories-3d/benefit-whatsapp.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 224,
       "height": 224,
-      "bytes": 13060,
+      "bytes": 13290,
       "sourceSha256": "dab222337f20de16c9bd6cfa8b2be0e3ea00b52551491f2ae7bfd9cde1b88845",
-      "sha256": "31b01188c31659d6c808bbaaf30d86aa58aa05301b3e2977f0e1701ba3dfebb5"
+      "sha256": "75d6d48d3378151d8420e437a870b56a7c8ef00de40af065289edb5cfd858a7c"
     },
     {
       "path": "assets/categories-3d/boys.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 18768,
+      "bytes": 18828,
       "sourceSha256": "9a1ad7afcea134b6c14a67218604085f95eace04919bc0d1b525648517e09082",
-      "sha256": "28dc1539a4d82189eaf58c2c9fbaf9df04ea7519527d6111e8b0b448c501b61c"
+      "sha256": "8a54f2d477c3c27668f80fabd7ad429cc97a5369b2ba1c957c94a42c94008169"
     },
     {
       "path": "assets/categories-3d/business.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 9356,
+      "bytes": 9778,
       "sourceSha256": "0a259b414dd350905d3c1a20539ae0038199b0cdbc818429e5603ae8afd5228a",
-      "sha256": "dafa81aec010967b3939131f9764fc19f94629f52d65fe6f8e295d711e5fb1ce"
+      "sha256": "ecc3da857a597a97561f8c73a0d3eafc0968301f6f0f3ae1457fda339ac917a3"
     },
     {
       "path": "assets/categories-3d/computers.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 12758,
+      "bytes": 12908,
       "sourceSha256": "476b50682638b2a7aed5e39decf229119686613774fc932e5320202798181626",
-      "sha256": "89237f99fd583ed1de83dc01eb84d1b4e2746f24a53cb7778cf30712f734247b"
+      "sha256": "6d0af45e6f6f13c69fca3580ad498bfb7824cbdad871e3470103644aa8152016"
     },
     {
       "path": "assets/categories-3d/essentials.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 11214,
+      "bytes": 11848,
       "sourceSha256": "7176679d26118e33b1874ab60d8be4123840889d03067a1f41f4d0b963078054",
-      "sha256": "81e4361b8e8fec36ac263d9bf26ae299f2826bed67638d6a0ad6c6d60a017ffa"
+      "sha256": "62853be2ddc6bee2476b731aa00fe61f4ba35aae9e513b36e7981878ff6eeb0d"
     },
     {
       "path": "assets/categories-3d/fashion.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 11648,
+      "bytes": 11972,
       "sourceSha256": "f04151716e55c7f5f6a88194521959282b3e7378773642ce0d8cd641b6107b2b",
-      "sha256": "a34eebd867ea0a4cb6bfffa2015601811736ca5874580d04ac22aa82ceea9d0e"
+      "sha256": "f47bc870bca6b401111352867446ecb3e50484cdbbcaaa785f0a33fee0fad9cf"
     },
     {
       "path": "assets/categories-3d/games.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 13314,
+      "bytes": 13534,
       "sourceSha256": "189ac59faa3db855971b4a8a61c603a34d70176873a977072ecbfc2d8dab338e",
-      "sha256": "51825edfb6a4c28b51ea3532ce9b16395361a1926010282cc573bde7d6128be9"
+      "sha256": "3bc9e63746b56b0b937559928b3338db29917af383d44a6f7dfe1e81f9b0f719"
     },
     {
       "path": "assets/categories-3d/girls.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 17674,
+      "bytes": 17484,
       "sourceSha256": "19eb33eb0e7d668858e91ac69044dadf6e4c04af6c4d28b1919130047fa9973c",
-      "sha256": "ae126e039cde9df25400c6e678c38ecf15d55911e07e561fd7b2f2f330f5a4f7"
+      "sha256": "14248eda70d9e4294c3719ccc0ea57fe478fb31b5c06aaf89a30d67853bf363d"
     },
     {
       "path": "assets/categories-3d/hardware.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 12366,
+      "bytes": 13048,
       "sourceSha256": "06e0bfe6365719105b7f2629b1a7e4c7357898453f5f1b05a964659193518970",
-      "sha256": "5718e6a611692b91b7316e0fdeac9194e8b6644f0eec7705ef9d0349110061d8"
+      "sha256": "b6d8ef5fb388d83296d79026d1eb0b188c84fa9baf26e41b7f7499e1309c3473"
     },
     {
       "path": "assets/categories-3d/health.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 9094,
+      "bytes": 9580,
       "sourceSha256": "e9e544b3b5430ca7d16161c918925d2a3e0db8788cde43210c34c5fcf5e50ea3",
-      "sha256": "d4e0efcf02a62bef93cef21c12be9b3753592d8256f32c384ecd95250880857b"
+      "sha256": "8811a733d607d8ae4ae70339052d464d367fa8bd2851990b19e9eee878a3882a"
     },
     {
       "path": "assets/categories-3d/home.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 8504,
+      "bytes": 9218,
       "sourceSha256": "9dfdac24502b7a02c49e9ac8f5657a4b84b6e1aa0a15bf4eebf1fc3ed763263c",
-      "sha256": "e02d571ab8f018b0b36acf644af15a738a23935d2493e552d059520792875b04"
+      "sha256": "7b19976563f284c4e8118619cc435072b335583c812bb013248e730c84ba2a43"
     },
     {
       "path": "assets/categories-3d/luggage.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 16252,
+      "bytes": 16402,
       "sourceSha256": "8401967d8d9e0a4e8c3b8e1ca4b6787a918d693c6c12a6de69c67fcfd6bf7463",
-      "sha256": "1c863baeb16f2944439d84e303b725cdad73e02280ab8a3699ecbc5c78821b4e"
+      "sha256": "31f905b0f1d61de1f9d8ef83ad718e052d3ad4eb0205f405eab284fc21273537"
     },
     {
       "path": "assets/categories-3d/mens.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 16680,
+      "bytes": 16648,
       "sourceSha256": "fe2b839abcf4465b8c8e3b2d709d0e50b775b4774a27d8372a6413a2082cd55a",
-      "sha256": "7bce603c93ef45830c4284b03525af4f8f0f75d7d02b9b83ec892374b646b5d5"
+      "sha256": "3e966c3aa2c74d5a1304597cfeb8c29f72847f744f1899f28ebafcf3cb22fc7e"
     },
     {
       "path": "assets/categories-3d/office.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 8800,
+      "bytes": 9170,
       "sourceSha256": "ba102e7020637c739d2ab69dbe44bcc08e99ba70e0628ade3b718b4824e1105e",
-      "sha256": "f0c12023c98367f8ed90f8c21f6add4763fdd38c71684cdc8b0025e4e1f59b03"
+      "sha256": "2461c892fef7615d5ad45c7f14ee77cafe527c845217b31b0f2d208c0b0b9b0c"
     },
     {
       "path": "assets/categories-3d/pets.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 18428,
+      "bytes": 18278,
       "sourceSha256": "cb58d5ea42ecd720bce04db49112b66e2f13dda825c45e2a7fce2d15266302a0",
-      "sha256": "9feb81407a0cc90cdd38b2ebf82c0f8232ae45e916e45e8a581779a21f502781"
+      "sha256": "d61f0f91f3ebfedb1e892e62ca2d04243225680cba11bc97a11724f3a661e38d"
     },
     {
       "path": "assets/categories-3d/salaula.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 224,
       "height": 224,
-      "bytes": 10840,
+      "bytes": 11114,
       "sourceSha256": "a20d17410af2fdfe077e72c9409142ee8db05979e074c7143cc14e55896daf53",
-      "sha256": "07632f8d2fe8f44cc4596bc570957f0f8f0d3e8b3170e702c448241a6e442204"
+      "sha256": "8e9064bc585ffa065407bbf93d822a021ff3356a6e6a6cc9f4bb23ff4053b5ee"
     },
     {
       "path": "assets/categories-3d/smarthome.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 9952,
+      "bytes": 10194,
       "sourceSha256": "45690aeefaea9d0cf1abb981f16a689ba43459e38a853c4cd31f58d98716c386",
-      "sha256": "98f9917735e3f9e6951dfeee4918bba5d9d4e77a695c0badefbdeb0d810af1d0"
+      "sha256": "eecf97072b9d94d7ea57622dedb9ddecf661dea9fe866f8ef306cbf89a382867"
     },
     {
       "path": "assets/categories-3d/solar.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 11262,
+      "bytes": 11578,
       "sourceSha256": "8c00479f17077b1e80980e657f9949cfddc967a32c211c191da75063d56d4731",
-      "sha256": "85aec6822bd43500898e00ac5187838fb63871a80c68509339ac1c689a07db1a"
+      "sha256": "d11d1f73d368a4a014c957ae01b9a3ca5af5561dbd34e5b419ae15b06bf6bbaa"
     },
     {
       "path": "assets/categories-3d/sports.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 13218,
+      "bytes": 13280,
       "sourceSha256": "9bf2756f17c421b3033633f0833b56086c2fc6a5288f05a51a8e48e09ea163ec",
-      "sha256": "edd7dd386bbcfe405eb39ed18f75a6aeb6ac9c1d10752acc177a72b60e837968"
+      "sha256": "5f49a3b3816e427e56bf56291ddb79955f41bbe6b69decd6622b9ca478a035eb"
     },
     {
       "path": "assets/categories-3d/tech.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 200,
       "height": 200,
-      "bytes": 9334,
+      "bytes": 9544,
       "sourceSha256": "be8287935bfbc76181318793d679cdba16e4cfec190292be46bd44d2c08966fc",
-      "sha256": "9bc2d02e499175457ce6eb4c36842b6132aa3c0387e40024b35949a4b039a98c"
+      "sha256": "a7e69983eea64634d11631c17c0b214fc3ab08eab52f415e1beee5abcaa79597"
     },
     {
       "path": "assets/categories-3d/toys.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 19842,
+      "bytes": 19930,
       "sourceSha256": "d0f35d4c1f82e2b98c5412064690de347bc9334886e0ed39127e67f148c69c79",
-      "sha256": "2e838c5bb2bcdd4e266a3ccb6133e5c92011776e3f46c5ed45ac9d5f70003372"
+      "sha256": "ce83fe51c61c03c00752faeeaeb4515afea17f147b8485c0e7f8d47d0fdd5719"
     },
     {
       "path": "assets/categories-3d/tv.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 256,
       "height": 256,
-      "bytes": 12994,
+      "bytes": 13152,
       "sourceSha256": "155911f968a072b69840e69c4164a588459a8cd4475784684ec24e3bffe4111e",
-      "sha256": "3573fd4805ace75f3f9229c560d67d0f00745bda4ff3dd5035b7be23e937fb9d"
+      "sha256": "a81bfbe1ed8b2b86e38c2b24ab089c0c2b255110018fa36accbf3a5fd524e796"
     },
     {
       "path": "assets/banners/sample-ad-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 640,
-      "bytes": 33822,
+      "bytes": 28214,
       "sourceSha256": "de5cfac6d25e19be32ae117b0ed2c41f5c96064741083003ad75870988a9fb3c",
-      "sha256": "f02e51aac63eee045497c9fbacb4824622d287567e2db4d028ca9ce182b17b4b"
+      "sha256": "06aef5531af1df08a56a84d055b47be256f7c529b6db34cb33a8f73cfa76fefe"
     },
     {
       "path": "assets/banners/sample-ad-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 39782,
+      "bytes": 37858,
       "sourceSha256": "b6a222adaaf7d5f5dce665aa166a026706387e5a7d132f7d9d3c8b5c6d9bffbe",
-      "sha256": "f3792b987dd092fd86524cac4b38c55a70129462226ad915d8e651aec0da95c8"
+      "sha256": "f963edeadc45bad9e54507d66e5dfb9c456fdca5de018497c8e7b13070150950"
     },
     {
       "path": "assets/banners/alternatives/business-3d-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 640,
-      "bytes": 47376,
+      "bytes": 41390,
       "sourceSha256": "353a3c5cad0a6d6ee952ecd891e442579c52f2e4bc551aaa5e240d8b7840a781",
-      "sha256": "39d0f718f934666636b11999d8ea18c56d522a48c2a9072a1c7e8ffa74c92f15"
+      "sha256": "ce53a9171fa75170c91e83f3e5a57ab01ef6c4b14b778416e79219c2c1f8ea4e"
     },
     {
       "path": "assets/banners/alternatives/business-3d.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1440,
       "height": 480,
-      "bytes": 39634,
+      "bytes": 37090,
       "sourceSha256": "c04a0b0fef6bfa70ab4c905a43bff7610a28283d3f589dfb6315e54a166f7f24",
-      "sha256": "c7168fdfbbcab5ec4f108c1d7ffe980e6150e30d6630063f7f802e7225ee15c5"
+      "sha256": "598c67a223ffdfefebdeca5c29876b998b122cdcf37e90145bf75912fba5c5b3"
     },
     {
       "path": "assets/banners/alternatives/marketplace-3d-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 640,
-      "bytes": 45686,
+      "bytes": 39484,
       "sourceSha256": "c21fa732f0c91d1ea1f766e8b31eee83a89f820656166c3ffc2ba7a51341b479",
-      "sha256": "72a1afa2cb724c44d84755e03712a809584ac1bc8b5ffc06cc8b538cfe8e4869"
+      "sha256": "15e86dfed1bb25a6507b4fdbac6760c2c9c75c917456e5709ec6688ad663a566"
     },
     {
       "path": "assets/banners/alternatives/marketplace-3d.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1440,
       "height": 480,
-      "bytes": 36682,
+      "bytes": 34262,
       "sourceSha256": "988f31c03806af64b65fa69bb948a99301cb9322b2bf2c167c0c4e97f74b03b4",
-      "sha256": "a78d250d76014500fe1f21e11b5c76b60c5807a3f0820f79b766777d4d7cceaa"
+      "sha256": "4584dca1c8c4a6259fb752b448b57249a9c9c13b179c52cf366c9af06c5f8057"
     },
     {
       "path": "assets/banners/alternatives/solar-3d-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 640,
-      "bytes": 45928,
+      "bytes": 40476,
       "sourceSha256": "0cfb3807ba54fe22074f3303b533afdee764e28cb08e743a086a5af247ca84f9",
-      "sha256": "40963faa34fb5547aadcf64cfd4f1a48eed12fda0913db959340e279f367c9d4"
+      "sha256": "449b7f27b043ced9a91a94e4bc6558f0b854e4a2b3f48d90354108c20397b523"
     },
     {
       "path": "assets/banners/alternatives/solar-3d.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1440,
       "height": 480,
-      "bytes": 41166,
+      "bytes": 39122,
       "sourceSha256": "e955696c9b3d965c5c4e1292a980d9224a6cfcc9f58f1caaf5b4d17a0a6aee98",
-      "sha256": "2022b633aa265e0d303a6b6f7cbfedb56149912dabdf388f2064d541c7083060"
+      "sha256": "f5dc247e14cf8ea19119fd40dd998f06eb5b74f42cdf1ed77c445c7b16a66808"
     },
     {
       "path": "assets/banners/alternatives/world-3d-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 640,
-      "bytes": 58162,
+      "bytes": 53032,
       "sourceSha256": "5fa08920b8517a3847d794ef7290446bd06f22476132f7ad0ac68a1fa8a81e0b",
-      "sha256": "26f1e2502df24edf50e8f287b34a2b13edf4d5cf33c98d4eccf7a99470fd8ec8"
+      "sha256": "b1fa1eb9b492b3c289092b27879bcb8d5c37cbd3c5aa7a251a95db4571d25a89"
     },
     {
       "path": "assets/banners/alternatives/world-3d.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1440,
       "height": 480,
-      "bytes": 47042,
+      "bytes": 45252,
       "sourceSha256": "8973d2a44854f29e94ef94fb76692414a439444918efd86ad3de5f50fe3d228d",
-      "sha256": "ee70705672900e54e50a1d007320f057621fe57cb9f1ae14f42b4c070a16eb0d"
+      "sha256": "c5213c328855e420e34d04257b923f12780f4c60567a5af56ee298f140696c85"
     },
     {
       "path": "assets/banners/collections/connected-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 49794,
+      "bytes": 41794,
       "sourceSha256": "4e9f24885965dc65dc6780dfbd6de318cc5ff3928aeaeb0b0272ee3181ba38ca",
-      "sha256": "3a4a6d93a1c9cb72dfe7569dac1504d02e215b730b49e3642b45b748eb4a9e53"
+      "sha256": "06ea43bd80a8726cb32aa5dceb4d7cbc0007edf5922c2fbd5bcc555283c6892b"
     },
     {
       "path": "assets/banners/collections/connected-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 54266,
+      "bytes": 52368,
       "sourceSha256": "31dd4b419024901822001f12522d798a4ba8554da7108795ca91964800cc2cf5",
-      "sha256": "2577b692df785a5b51ab7c76ee82fd5fa5572a7cab9476e95eaea820eaf6ec42"
+      "sha256": "bebd5207a00c43577df42cb78e2548d9b142eca3a3efc5a5f9018e9c870f7d4a"
     },
     {
       "path": "assets/banners/collections/enterprise-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 54618,
+      "bytes": 46454,
       "sourceSha256": "38de58b18ca10038469b50b6f643c3de1b16470f161fa6f606d7a217a32da8f9",
-      "sha256": "e30fd4aa9c40ff7468d2e36d513d0279e1116692f43588b5d510b612b00c540a"
+      "sha256": "92a3f9b9aa3b30c07ba5ab9da36604af16db0a10a287f647e886a5bc9d4a8ab1"
     },
     {
       "path": "assets/banners/collections/enterprise-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 61830,
+      "bytes": 58924,
       "sourceSha256": "1c3974868cb759615dea1aeeef4ee834be108aca113dc7e55f6b816efffe05bc",
-      "sha256": "c7ab58c4164bbdefdc5856bc9674462d32b1ebd10abc48da2e1ab2a170e96674"
+      "sha256": "7ee427c73e64670173d217e3b1d2d621a8ceb837b194d4dd49715431c15fc2b3"
     },
     {
       "path": "assets/banners/collections/everyday-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 48334,
+      "bytes": 39600,
       "sourceSha256": "394c20c7bfbc5cf3b140b93a949d014713c8d5b2a137027fbcc6e0dd085b343a",
-      "sha256": "7fb75fc952c798cc360ab99c4c122c44e3a29e881c7e47a9c98d6195fd8a618a"
+      "sha256": "77ac00083258bcf93bea4f73a86eae020a3291ae7557f6aaaffa4396037d22ba"
     },
     {
       "path": "assets/banners/collections/everyday-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 51708,
+      "bytes": 49520,
       "sourceSha256": "53171aa1130768702e9b73788c09ec59640df2d71ae6e2567f7889a18fe42109",
-      "sha256": "e232545af547f9c0e74535df1402fe0d6fb04870871b62653e009b2dd16a0a4b"
+      "sha256": "7884530758bd9b652f374b5bfb6890cce22d43f0db416178b961c4985fda6179"
     },
     {
       "path": "assets/banners/notices/blackfriday.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 6130,
+      "bytes": 6100,
       "sourceSha256": "0da3636cb66b33e3564d5e9ed3edccdea338f2e2187033df833618de9f114bf3",
-      "sha256": "24bea05b9304bb72b6859646881a6465fa048114b043151217064f9454c35971"
+      "sha256": "0e3f83263d398520175199260984c3e6b4b1463054b569cf13eb4a8a941c96c2"
     },
     {
       "path": "assets/banners/notices/christmas.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 6364,
+      "bytes": 6272,
       "sourceSha256": "71530dae8f812e6fb2ef3c36644845d0c3e3f847d125e9b8f883d7dbd1bc9834",
-      "sha256": "4302a65507e3042d6d82a57308b63971492def4d1b7de116ac599d620325f073"
+      "sha256": "ac319334c06030cf7639c9f860808f778949e6f67eaa454ee0c5805c5723a633"
     },
     {
       "path": "assets/banners/notices/easter.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 8168,
+      "bytes": 8248,
       "sourceSha256": "a47a345b428952ec98fe6e5cea86525229acfa43fe159422b010c875267b575f",
-      "sha256": "b9ce56c0656ab5d3caee0fc6f30874401e8095910252328a087a818f0f64be6a"
+      "sha256": "621a845de91bc00febbf674c77ad0eadc40f76cdd96d9d6d8bec183e19038710"
     },
     {
       "path": "assets/banners/notices/farmers.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 8030,
+      "bytes": 7952,
       "sourceSha256": "af9ab68010047d245434dffb418bf93833eddecf41907007ceb13dd3c5a675bf",
-      "sha256": "db41b59c6a1a0bb315aab4b601c8719b17bdd1688f01b165ad11f570bee53852"
+      "sha256": "1d07dc16bbc4415aba01e9f52e526e40e29b821e918f14a1d485b67db6a1c28b"
     },
     {
       "path": "assets/banners/notices/independence.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 6912,
+      "bytes": 6906,
       "sourceSha256": "b785b37ebbdba57c73d9aadad4b9b416bf022a3d4eed0b6d15ce4ed965e2b52b",
-      "sha256": "296849b52362fa19fdbc4ca68d8ba9bab410c1aa253c815ff4acdc5bd802a23f"
+      "sha256": "ddf28ab7220575bbaa9da15116cc95d42767fbda065a33c8dbd0c6a820431078"
     },
     {
       "path": "assets/banners/notices/newyear.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 4534,
+      "bytes": 4694,
       "sourceSha256": "193b64722ef95d297194688c5dba00cf412d89a0ab75d0c8441b228f7c13db65",
-      "sha256": "774de8b9e5b3426ce89fca367ec74a4e0314fb1c4f62b91ec7e76c145995fa9e"
+      "sha256": "b33fe48ff8e53205c13e5090129da7ef6e194f63a67082eb551beafab60561d5"
     },
     {
       "path": "assets/banners/notices/own.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 6168,
+      "bytes": 6246,
       "sourceSha256": "ac16fe3faceaddecd0f544f30a5abe16d66edaf8a1df3acde79231d7eed3ae6d",
-      "sha256": "dfbb9772de9def15ef0d2a996d1480c3f24b34cbf54b86f9de64e77b6a56cd0e"
+      "sha256": "b455c959d57f6c82f458e81c6381ae2f9081998a366847c2c9b50b7b51b78689"
     },
     {
       "path": "assets/banners/notices/school.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 5888,
+      "bytes": 5828,
       "sourceSha256": "20cfba5c552840646636d703acbdb05c8a95fd351014132e9677a55056bf5922",
-      "sha256": "fcbc8f4a29ad595ff4d5160fcd8e6f9fed5e5b60cf1b2f001536c17aa26d6eca"
+      "sha256": "43eecf5841f600946b70fe41e58c3d6127b6aa6181373ea4d289aafe7d5c5de2"
     },
     {
       "path": "assets/banners/notices/valentines.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 160,
       "height": 160,
-      "bytes": 5854,
+      "bytes": 5932,
       "sourceSha256": "5c80f09e21b3bbe2fb980b073019eede3d0dc6b010f8319d653f34ff1142ef0e",
-      "sha256": "4903de3f28a09e2390769ac02877b5d9493044a9ce947eb947116c832d5a1a92"
+      "sha256": "de7d8cf8ba045f92e7793f6ff516e479a4203886d676aeec222a21d84dab2bed"
     },
     {
       "path": "assets/banners/seasons/blackfriday-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 47566,
+      "bytes": 38578,
       "sourceSha256": "09c297da650a32c78ce165b75f1904469111b92d6fb54757ca378c906f9867cf",
-      "sha256": "2980a3bb8d74ea58c3b5bbf5e7bbbac472940dede7bbce79c04bf531a0429d15"
+      "sha256": "8e6eeb5693e4c5f5283ea3034d364a1d7c06fa30bf7381cfa20b6539778dd78e"
     },
     {
       "path": "assets/banners/seasons/blackfriday-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 51678,
+      "bytes": 48486,
       "sourceSha256": "038dee401c85d5e83dfbde66b123b5c7461fad0252094e598ff8059a32293933",
-      "sha256": "f395182dbe5ffb38821028d5fe90081b6e3e5bc5988a107d7bcba5360548ed8f"
+      "sha256": "0bc4577a24ca6cf2b172bc97c6083fbf2cb7222b0b823a3b38f3071ab2a1357d"
     },
     {
       "path": "assets/banners/seasons/christmas-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 72654,
+      "bytes": 64232,
       "sourceSha256": "c4b016d4d58a76b7e6814f55521c9c9fd35d51fe9f8c235d86760d13681614c1",
-      "sha256": "2bb9c56fc2152b7afc6d05ad4a25880936d05bb470fbdb834b0223218c09ab9a"
+      "sha256": "b2347ba91c5c2ea01c02ed4c7ba649ec37859720afcff9b0558bcab30f14a706"
     },
     {
       "path": "assets/banners/seasons/christmas-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 86586,
+      "bytes": 84296,
       "sourceSha256": "6dcbf1fbbed8cbfc5fb8316d10dfe715dbf6070cda33dbf67adcfbbffda13c1b",
-      "sha256": "f927a849b3e7760519455f862c5cfcd48fda885534c6de2422cf280cdd6fad99"
+      "sha256": "802c5748f0b99d3ce11e55fa1c1c458296148a08e7180e38e2f45f18a1300910"
     },
     {
       "path": "assets/banners/seasons/easter-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 65654,
+      "bytes": 58426,
       "sourceSha256": "f67dd45b7301635b91fb7c6b4f2815682b9d09236c0c52be64636ffa1e0770bf",
-      "sha256": "0b948d54f19b6cdb20507549696bba087da8293c167cd5ba081cfbae63196ca5"
+      "sha256": "a83cfc7df1311bfb8d20e20cf669cda2db6bb7c2f63ebe127aa577c88e9a55af"
     },
     {
       "path": "assets/banners/seasons/easter-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 75210,
+      "bytes": 73518,
       "sourceSha256": "9f5de9ec66fd257b1d9be831eb4b76c55c91c899168fcc02af06181f66df19b9",
-      "sha256": "7f1f74fc132e3d11b7f077c627ed4aa597b8a8875148026e622fa5e755eec775"
+      "sha256": "8603c6a237b36d585a73880d0b203815dc643892dd5c44015df6793d35dbdeca"
     },
     {
       "path": "assets/banners/seasons/farmers-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 69154,
+      "bytes": 60916,
       "sourceSha256": "1db2b8be4f5a8fa964373dffcfe83b8ea3cb7355493b446ed1c79861a57bd7f6",
-      "sha256": "509600c5f9c374034d1802cc7d3f5cfb3a494c490ae4a7174acf85e387df91bc"
+      "sha256": "704eaa61d5866f79d660311e49bcbddf43b565ce4770db090621de3a04b404bd"
     },
     {
       "path": "assets/banners/seasons/farmers-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 81052,
+      "bytes": 78224,
       "sourceSha256": "9209d8621dc2c4dbcb4b681f102bdd542f1bf74f47cf7f0e9c931f90892ec452",
-      "sha256": "ba609a348a40984d885028cf58fd5852570d20a3307a0a3af3f6d004f0ecd25a"
+      "sha256": "674196aba908fcb2b063f008ec95c5e7bb12138cd4aa83105640147c2e2af161"
     },
     {
       "path": "assets/banners/seasons/freedom-statue-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 48154,
+      "bytes": 40046,
       "sourceSha256": "d11445f0febf03e62eec22c782d2502037affd49a72e11e2e994d8c69cc24957",
-      "sha256": "bfa38d6672570ae83131c073dbdb3844a1e6ad31bc25bd6b25c901234da4245b"
+      "sha256": "1e74fdee0b97b695e99024ed3657990e552fbe4ffc447587526be92b9ff44a10"
     },
     {
       "path": "assets/banners/seasons/freedom-statue-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 51404,
+      "bytes": 49476,
       "sourceSha256": "1add7c7926d31c705952553669bcbb9ac4abac5c25350f773689b1ce88e8fd4b",
-      "sha256": "3353149373e055c874b377f44a5f2735f89e499db21799562a08c47c48aa72b2"
+      "sha256": "c9063711036190221ad817b1989b6c8ad5ca2588b1d0fc9cf56c9bdf596ce9e9"
     },
     {
       "path": "assets/banners/seasons/independence-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 66230,
+      "bytes": 58722,
       "sourceSha256": "594505dcac3d7db39dac0070b9806b7f15bc2457833c3fd552f20eb78e93978e",
-      "sha256": "d90960bcf765ea19dd5054190f13d9d6909e96d48769d53bdb5b1c39b3c5420d"
+      "sha256": "caedfeaf6f1d08970c3d98d599e5f85f20d937bcf0c03dd12c7f54fc2df92a92"
     },
     {
       "path": "assets/banners/seasons/independence-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 76580,
+      "bytes": 74808,
       "sourceSha256": "10c21d78fd931c2dd5d0f1391562e66e2ee435e3f700b92fdd471df869f958b2",
-      "sha256": "b3db9552c8f3895ae41078a2778d28c3510d08ce83780a14150d84f71a2125e4"
+      "sha256": "1466117294720ba7181f502516d05cb6c8dc018458a05c38e7dce974cfe6a7e1"
     },
     {
       "path": "assets/banners/seasons/school-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 47816,
+      "bytes": 38500,
       "sourceSha256": "b18e87f1d8f928799f3ece6c2bbbf18bd7d386b80fa7bc9713675a68bf4d9e7e",
-      "sha256": "acbc1c7147203b30388e6907b59a5e3d96f63c604e7da8a898a8e10e22fceea1"
+      "sha256": "7cf70056ae588f85102d7a3c69e0f2ab4cad0deb77754aa6d5e9f663f411f0ce"
     },
     {
       "path": "assets/banners/seasons/school-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 50802,
+      "bytes": 48966,
       "sourceSha256": "1bfe51829ee93d2586ca6aba5ab2a0eee2cf3e5a999c05958b8beeb0acbecf59",
-      "sha256": "f5e89b7e1d9e3acf2c8c7f74a462b90a61110461c3a7b0084ef52f3f0d7b4e4e"
+      "sha256": "7f2b5cfa312850b0c9e476c900b85cd6d8e0ea9eb9d18e7a2a75a9eea3ab870a"
     },
     {
       "path": "assets/banners/seasons/valentines-mobile.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 800,
       "height": 900,
-      "bytes": 49114,
+      "bytes": 40910,
       "sourceSha256": "ad97e7f842574a25e8e45a995e173e31185db04a0647d3566f9cebb5e120a38a",
-      "sha256": "99828829cadb00fcfd28c01523839e0e851cb0685de647ad780a4dbf4201bd17"
+      "sha256": "8826fb14caed2d44a1977ba69d52e2175aa0ea2f90df45e97cff7d909cfb76ac"
     },
     {
       "path": "assets/banners/seasons/valentines-wide.webp",
       "branding": "ZED SUPPLY / ZS",
-      "method": "pixel-composite-v1",
+      "method": "ribbon-v2",
       "width": 1600,
       "height": 500,
-      "bytes": 54010,
+      "bytes": 51650,
       "sourceSha256": "322bd43cc8a366ac6aad8fe00b860b5bab11515dfd9d439b504daf55e1b05911",
-      "sha256": "8d003b505c80664e2d1b2b7e6ac377514513d54ccf7dc58006ba6e0831014fce"
+      "sha256": "8d3fd0bd0f8c089c7feb9254234da444658b4b815fb273e53f073ce1a52562b2"
     }
   ]
 }
