@@ -193,7 +193,9 @@ test('the Kinetic Comet saves products, stays gold after reload and removes them
   const comet = page.locator('[data-like="L041"]');
   await expect(comet).toHaveAttribute('aria-pressed', 'false');
   await expect(comet.locator('.comet__fill')).toBeHidden();
-  await expect(comet.locator('.comet__tail')).toHaveAttribute('d', 'm2 16 6-4m-4 9 5-5');
+  const outline = await comet.locator('.comet__star').getAttribute('d');
+  const tail = await comet.locator('.comet__tail').getAttribute('d');
+  expect(await page.locator('.hact [data-symbol="wish"] path').getAttribute('d')).toBe(tail + outline);
   await comet.focus();
   await page.keyboard.press('Space');
   await expect(comet).toHaveAttribute('aria-pressed', 'true');
@@ -828,4 +830,24 @@ test('printed shop pages and guides start with the Zed Supply logo instead of th
   expect(await page.evaluate(() => getComputedStyle(document.body, '::before').content)).toContain('assets/brand/logo-print.png');
   await expect(page.locator('.site-header')).toBeHidden();
   await expect(page.getByRole('heading', { level: 1, name: 'Seller manual' })).toBeVisible();
+});
+
+test('silver shop controls leave room for search and open the location picker', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('zs-consent', 'denied'));
+  await page.goto('/index.html?demo=1&theme=off#/product/L041');
+  for (const width of [320, 900, 1121, 1280]) {
+    await page.setViewportSize({width, height: 840});
+    expect(await page.locator('#q').evaluate(input => input.clientWidth)).toBeGreaterThan(140);
+    for (const name of ['menu', 'search', 'pin', 'account', 'wish', 'cart']) {
+      const icon = page.locator('.site-header [data-symbol="' + name + '"]');
+      await expect(icon).toBeVisible();
+      await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    }
+  }
+  await expect(page.locator('#pdp-add [data-symbol="cart"]')).toBeVisible();
+  await page.locator('#loc-pin').click();
+  await expect(page.locator('#location-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({forcedColors:'active'});
+  await expect(page.locator('#loc-pin svg')).toHaveCSS('filter','none');
 });

@@ -1,4 +1,4 @@
-<img src="../../assets/brand/logo-print.png" alt="Zed Supply ribbon logo, Everything Within Reach" width="260">
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply Royal Signature, Everything Within Reach" width="260">
 
 # Seller manual
 
@@ -6,6 +6,8 @@ Last updated 29 December 2026.
 
 <!-- description: How to open a store on Zed Supply and run it: your team, listings, prices, orders and delivery, store insights, payouts and complaints. -->
 <!-- Maintainers: keep this manual in step with the Seller Centre. Update it in the same change as any seller-facing feature, then run npm run release (it rebuilds shop/guides). Fees stay as the placeholder until the owner approves them. -->
+
+Tap the silver person icon at the top of the shop to open **My Account**.
 
 This manual explains how to sell on Zed Supply, from applying to getting paid. New to selling online? Start with [Seller School](index.html#/learn), which has short lessons for each step.
 

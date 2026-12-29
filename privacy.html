@@ -25,7 +25,7 @@
        (and not while Data saver is on). Before that, and after Decline, nothing is sent to them. -->
   <!-- Advertising tags: Meta Pixel, LinkedIn Insight Tag and Google Ads conversions. js/ad-tags.js loads them only
        after the visitor accepts cookies; Decline keeps them off. Set the IDs and conversion labels at the top of that file. -->
-  <script src="js/ad-tags.js?v=20261229-r77" defer></script>
+  <script src="js/ad-tags.js?v=20261229-r80" defer></script>
   <!-- Meta Pixel noscript fallback, switched off on purpose: it is a plain image that would track visitors who have
        JavaScript turned off before they could answer the cookie banner. To use it anyway, put your Pixel ID in the
        line below and delete the comment markers around it. -->
@@ -52,21 +52,21 @@
   <meta name="twitter:image" content="https://nindejr.github.io/zedsupply/assets/og-image.jpg">
   <meta name="twitter:image:alt" content="Zed Supply logo with the tagline Everything Within Reach">
 
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png?v=3">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg?v=3">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
-  <link rel="stylesheet" href="css/style.css?v=20261229-r77">
-  <script src="js/catalogue.js?v=20261229-r77" defer></script>
-  <script src="js/couriers.js?v=20261229-r77" defer></script>
-  <script src="js/delivery.js?v=20261229-r77" defer></script>
-  <script src="js/products.js?v=20261229-r77" defer></script>
-  <script src="js/backend.js?v=20261229-r77" defer></script>
-  <script src="js/marketplace.js?v=20261229-r77" defer></script>
-  <script src="js/backend-ui.js?v=20261229-r77" defer></script>
-  <script src="js/delivery-editor.js?v=20261229-r77" defer></script>
-  <script src="js/checkout.js?v=20261229-r77" defer></script>
-  <script src="js/listing-form.js?v=20261229-r77" defer></script>
-  <script src="js/main.js?v=20261229-r77" defer></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png?v=4">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg?v=4">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
+  <link rel="stylesheet" href="css/style.css?v=20261229-r80">
+  <script src="js/catalogue.js?v=20261229-r80" defer></script>
+  <script src="js/couriers.js?v=20261229-r80" defer></script>
+  <script src="js/delivery.js?v=20261229-r80" defer></script>
+  <script src="js/products.js?v=20261229-r80" defer></script>
+  <script src="js/backend.js?v=20261229-r80" defer></script>
+  <script src="js/marketplace.js?v=20261229-r80" defer></script>
+  <script src="js/backend-ui.js?v=20261229-r80" defer></script>
+  <script src="js/delivery-editor.js?v=20261229-r80" defer></script>
+  <script src="js/checkout.js?v=20261229-r80" defer></script>
+  <script src="js/listing-form.js?v=20261229-r80" defer></script>
+  <script src="js/main.js?v=20261229-r80" defer></script>
 
   <script type="application/ld+json">
   {
@@ -100,9 +100,9 @@
   <header class="site-header">
     <div class="container header-main">
       <button class="icon-btn menu-btn" type="button" data-open-drawer aria-haspopup="dialog" aria-controls="drawer" aria-label="Open categories menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <svg class="zs-icon zs-steel" data-symbol="menu" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><defs><linearGradient id="zs-steel" x1="0" y1="0" x2=".22" y2="1"><stop stop-color="#fff"/><stop offset=".37" stop-color="#d7dee8"/><stop offset=".49" stop-color="#a3afc1"/><stop offset=".54" stop-color="#fff"/><stop offset="1" stop-color="#bcc8d7"/></linearGradient></defs><path d="M2 4H23L20 7H2ZM2 10.5H20L17 13.5H2ZM2 17H23L20 20H2Z"/></svg>
       </button>
-      <a class="site-logo" href="index.html"><img src="assets/brand/logo-original-3d-dark.webp" alt="Zed Supply home" width="379" height="96"></a>
+      <a class="site-logo" href="index.html"><picture><source media="(max-width: 519px)" srcset="assets/brand/mark-original-3d.webp"><img src="assets/brand/logo-original-3d-dark.webp" alt="Zed Supply home" width="240" height="73"></picture></a>
 
       <form class="search" action="index.html" method="get" role="search">
         <label class="visually-hidden" for="q">Search Zed Supply</label>
@@ -137,28 +137,28 @@
         <input id="q" name="q" type="search" placeholder="Search products, brands and stores" list="search-suggest" autocomplete="off" enterkeyhint="search">
         <datalist id="search-suggest"></datalist>
         <button type="submit" aria-label="Search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <svg class="zs-icon zs-steel" data-symbol="search" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M10.3 1.4A8.9 8.9 0 1 0 15.4 17.6L20.3 22.5H24L17.5 15.4A8.9 8.9 0 0 0 10.3 1.4ZM10.3 4.2A6.1 6.1 0 1 1 10.3 16.4A6.1 6.1 0 1 1 10.3 4.2Z"/></svg>
         </button>
       </form>
 
       <nav class="header-actions" aria-label="Your account">
         <button class="hact hact--loc" type="button" id="loc-pin" data-open-location aria-haspopup="dialog" aria-controls="location-dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <svg class="zs-icon zs-steel" data-symbol="pin" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 1C6.6 1 3 4.5 3 9.3Q3 13.2 6.5 17L12 23.5 17.5 17Q21 13.2 21 9.3C21 4.5 17.4 1 12 1ZM12 3.6C8.3 3.6 5.7 6 5.7 9.3Q5.7 12 8.5 15.2L12 19.4 15.5 15.2Q18.3 12 18.3 9.3C18.3 6 15.7 3.6 12 3.6ZM12 5.8 15.3 9.5 12 13.2 8.7 9.5Z"/></svg>
           <span class="hact__label"><small data-loc-pin-mode>Deliver to</small><span data-loc-pin>Set location</span></span>
           <span class="visually-hidden">: choose where to deliver or collect</span>
         </button>
         <a class="hact" href="index.html#/account">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <svg class="zs-icon zs-steel" data-symbol="account" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 1A5.8 5.8 0 1 0 12 12.6A5.8 5.8 0 1 0 12 1ZM12 3.5A3.3 3.3 0 1 1 12 10.1A3.3 3.3 0 1 1 12 3.5ZM2 22V20Q2 14 9 14H15Q22 14 22 20V22H17L19.3 19.7Q19 16.6 15 16.6H9Q5 16.6 4.7 20L7 22Z"/></svg>
           <span class="hact__label"><small data-greet>Hello, sign in</small>My Account</span>
           <span class="visually-hidden">My Account</span>
         </a>
-        <a class="hact hact--orders" href="index.html#/orders"><span><small>Returns</small>&amp; Orders</span></a>
+        <a class="hact hact--orders" href="index.html#/orders"><svg class="zs-icon zs-steel" data-symbol="orders" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 6 12 1 22 6V18L12 23 2 18ZM6.1 6.6 12 9.5 17.9 6.6 12 3.8ZM4.4 8.6V16.5L10.8 19.7V11.8ZM19.6 8.6 13.2 11.8V19.7L19.6 16.5Z"/></svg><span><small>Returns</small>&amp; Orders</span></a>
         <a class="hact" href="index.html#/wishlist" data-label="Wishlist" aria-label="Wishlist">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(10 12 12)" stroke-linecap="round"><path d="m2 16 6-4m-4 9 5-5"/><path d="m15 2 2 4.8 5.2.5-4 3.4 1.2 5.1-4.4-2.7-4.4 2.7 1.2-5.1-4-3.4 5.2-.5Z"/></g></svg>
+          <svg class="zs-icon zs-steel" data-symbol="wish" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M1 15.5 7.5 11.5 7 14.6 1 18ZM2 22 8.2 16 7.5 20 5.3 22ZM14.5 1 17.4 7 24 7.8 19.1 12.6 20.4 19.3 14.5 16 8.5 19.3 9.8 12.6 5 7.8 11.6 7ZM14.5 6 13.1 9 9.7 9.5 12.1 11.9 11.5 15.1 14.5 13.5 17.4 15.1 16.8 11.9 19.3 9.5 15.9 9Z"/></svg>
           <span class="count" data-count="wish" data-zero>0</span>
         </a>
         <a class="hact" href="index.html#/cart" data-label="Cart" aria-label="Cart">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.5L22 7H6"/></svg>
+          <svg class="zs-icon zs-steel" data-symbol="cart" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M.5 2H6L9.3 14.5H18.1L20.1 8H10L7.5 5.4H23.6L20.5 15.5Q20 17 18.4 17H9Q7.4 17 6.9 15.4L4 4.6H2.8ZM9.4 18.3A2 2 0 1 0 9.4 22.3A2 2 0 1 0 9.4 18.3ZM18 18.3A2 2 0 1 0 18 22.3A2 2 0 1 0 18 18.3Z"/></svg>
           <span class="count" data-count="cart" data-zero>0</span>
           <span class="hact__label" aria-hidden="true" data-i18n="nav.cart">Cart</span>
         </a>
@@ -169,8 +169,8 @@
   <nav class="subnav" aria-label="Shop">
     <div class="container">
       <ul>
-        <li><button class="subnav__all" type="button" data-open-drawer aria-haspopup="dialog" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>All categories</button></li>
-        <li><button type="button" data-open-location aria-haspopup="dialog" aria-controls="location-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span data-location-label>Deliver to: set location</span></button></li>
+        <li><button class="subnav__all" type="button" data-open-drawer aria-haspopup="dialog" aria-controls="drawer"><svg class="zs-icon zs-steel" data-symbol="menu" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 4H23L20 7H2ZM2 10.5H20L17 13.5H2ZM2 17H23L20 20H2Z"/></svg>All categories</button></li>
+        <li><button type="button" data-open-location aria-haspopup="dialog" aria-controls="location-dialog"><svg class="zs-icon zs-steel" data-symbol="pin" viewBox="0 0 24 24" fill="url(#zs-steel) currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 1C6.6 1 3 4.5 3 9.3Q3 13.2 6.5 17L12 23.5 17.5 17Q21 13.2 21 9.3C21 4.5 17.4 1 12 1ZM12 3.6C8.3 3.6 5.7 6 5.7 9.3Q5.7 12 8.5 15.2L12 19.4 15.5 15.2Q18.3 12 18.3 9.3C18.3 6 15.7 3.6 12 3.6ZM12 5.8 15.3 9.5 12 13.2 8.7 9.5Z"/></svg><span data-location-label>Deliver to: set location</span></button></li>
         <li><a data-i18n="nav.deals" href="index.html#/deals">Today's deals</a></li>
         <li><a data-i18n="nav.promotions" href="index.html#/promotions">Promotions</a></li>
         <li><a href="index.html#/brands">Brand stores</a></li>
@@ -185,7 +185,7 @@
   <dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
     <div class="drawer__head">
       <p id="drawer-title">Shop by category</p>
-      <button class="icon-btn" type="button" data-close-dialog aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Close menu"><svg class="zs-icon" data-symbol="close" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 4H6L12 10 18 4H22L14 12 22 20H18L12 14 6 20H2L10 12Z"/></svg></button>
     </div>
     <div class="drawer__body">
       <ul>
@@ -245,7 +245,7 @@
   <dialog class="drawer" id="location-dialog" aria-labelledby="location-title">
     <div class="drawer__head">
       <p id="location-title">Where should we deliver?</p>
-      <button class="icon-btn" type="button" data-close-dialog aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Close"><svg class="zs-icon" data-symbol="close" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2 4H6L12 10 18 4H22L14 12 22 20H18L12 14 6 20H2L10 12Z"/></svg></button>
     </div>
     <form class="form drawer__body drawer__form" id="location-form">
       <p class="hint">We add your delivery location to your WhatsApp order, so we can confirm delivery to your area and the delivery fee before you pay.</p>
@@ -510,7 +510,7 @@
 
     <div class="footer-mid">
       <div class="container footer-mid__inner">
-        <a class="footer-mid__logo" href="index.html"><img src="assets/brand/logo-original-3d-dark.webp" alt="Zed Supply, Everything Within Reach" width="379" height="96" loading="lazy" decoding="async"></a>
+        <a class="footer-mid__logo" href="index.html"><img src="assets/brand/logo-original-3d-dark.webp" alt="Zed Supply, Everything Within Reach" width="240" height="73" loading="lazy" decoding="async"></a>
         <ul class="footer-pills" aria-label="Store settings">
           <li><img src="assets/brand/zambia-flag.svg" alt="" width="20" height="14"> Zambia</li>
           <li><span aria-hidden="true">K</span> Kwacha (ZMW)</li>

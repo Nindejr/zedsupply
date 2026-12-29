@@ -1,4 +1,4 @@
-<img src="../../assets/brand/logo-print.png" alt="Zed Supply ribbon logo, Everything Within Reach" width="260">
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply Royal Signature, Everything Within Reach" width="260">
 
 # Zed Supply staff admin manual
 
@@ -166,7 +166,7 @@ Codes buyers enter in the cart. The server checks every code, its dates and limi
 
 The full dashboard has 13 areas: executive overview, sales and revenue, financial, products and inventory, orders and deliveries, users and customers, customer care, marketing and conversions, geography, website traffic, system performance, security and audit, and data quality. The owner decides which roles see each area (**Dashboard settings → Who sees each area**). Finance and the owner set monthly targets. Each person can save up to 20 views. Buyers appear as "Account N" or "Guest" with the last four digits of the phone; open the order in Orders to see who a buyer is.
 
-**Print / PDF** prints the tab you're on with the Zed Supply logo at the top and the "Last updated" time, without the menus and buttons. Pictures of charts (**PNG**, **SVG**) carry the logo and the chart's name, and **Excel** files (.xlsx) start with the Zed Supply ribbon logo, the area, the dates and the filters. If the logo fails to load, the picture or Excel download stops. Check your connection and try again. **CSV** and **JSON** files hold only the figures, so other programs can read them.
+**Print / PDF** prints the tab you're on with the Zed Supply logo at the top and the "Last updated" time, without the menus and buttons. Pictures of charts (**PNG**, **SVG**) carry the logo and the chart's name, and **Excel** files (.xlsx) start with the Zed Supply Royal Signature, the area, the dates and the filters. If the logo fails to load, the picture or Excel download stops. Check your connection and try again. **CSV** and **JSON** files hold only the figures, so other programs can read them.
 
 The **Payment** filter and the payment charts use the names buyers see at checkout: MTN MoMo, Airtel Money, Zamtel Mobile Money, Bank transfer, Card and Cash on delivery.
 

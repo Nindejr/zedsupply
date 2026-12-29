@@ -225,9 +225,10 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + path + '</svg>';
   }
   var I = {
-    comet: '<path class="comet__tail" d="m2 16 6-4m-4 9 5-5"/><path class="comet__star" d="m15 2 2 4.8 5.2.5-4 3.4 1.2 5.1-4.4-2.7-4.4 2.7 1.2-5.1-4-3.4 5.2-.5Z"/>',
-    check: '<path d="M20 6 9 17l-5-5"/>',
-    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>'
+    cart: '<svg class="zs-icon" data-symbol="cart" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M.5 2H6L9.3 14.5H18.1L20.1 8H10L7.5 5.4H23.6L20.5 15.5Q20 17 18.4 17H9Q7.4 17 6.9 15.4L4 4.6H2.8ZM9.4 18.3A2 2 0 1 0 9.4 22.3A2 2 0 1 0 9.4 18.3ZM18 18.3A2 2 0 1 0 18 22.3A2 2 0 1 0 18 18.3Z"/></svg>',
+    comet: '<path class="comet__tail" d="M1 15.5 7.5 11.5 7 14.6 1 18ZM2 22 8.2 16 7.5 20 5.3 22Z"/><path class="comet__star" fill-rule="evenodd" d="M14.5 1 17.4 7 24 7.8 19.1 12.6 20.4 19.3 14.5 16 8.5 19.3 9.8 12.6 5 7.8 11.6 7ZM14.5 6 13.1 9 9.7 9.5 12.1 11.9 11.5 15.1 14.5 13.5 17.4 15.1 16.8 11.9 19.3 9.5 15.9 9Z"/>',
+    check: '<path stroke="none" fill="currentColor" d="M1.5 12H5.6L9.4 15.8 19.2 5.5H23.2L9.4 20Z"/>',
+    shield: '<path stroke-linejoin="miter" stroke-linecap="butt" d="M12 22 5 17 4 13V5L12 2 20 5V13L19 17Z M8 11 11 14 16 9"/>'
   };
 
   /* ---------- Festive periods (dates in js/catalogue.js, settings.festive) ----------
@@ -1036,7 +1037,7 @@
     var townField = locForm.town.closest('.field');
     var gpsRow = document.createElement('div');
     gpsRow.className = 'loc-gps';
-    gpsRow.innerHTML = (LOCSET.gps !== false && navigator.geolocation ? '<button class="btn btn--secondary btn--block" type="button" id="loc-gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>Use my current location</button>' +
+    gpsRow.innerHTML = (LOCSET.gps !== false && navigator.geolocation ? '<button class="btn btn--secondary btn--block" type="button" id="loc-gps"><svg class="zs-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 1V6M12 18V23M1 12H6M18 12H23"/><path fill="currentColor" stroke="none" d="M12 8 15.5 12 12 16 8.5 12Z"/></svg>Use my current location</button>' +
       '<p class="hint">Finds your nearest town on this device. Your exact position isn\'t saved or sent.</p><p class="pmeta" id="loc-gps-status" role="status" aria-live="polite"></p><p class="loc-or"><span>or enter it</span></p>' : '');
     townField.parentNode.insertBefore(gpsRow, townField);
     var provField = document.createElement('div');
@@ -1590,7 +1591,7 @@
     // Each instance needs its own paint server, including repeated product cards.
     var gold = 'wishlist-gold-' + (++cometSequence);
     var artwork = '<defs><linearGradient id="' + gold + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D778"/><stop offset=".45" stop-color="#DDA928"/><stop offset=".65" stop-color="#F2CE63"/><stop offset="1" stop-color="#A66C10"/></linearGradient></defs>' + I.comet +
-      '<path class="comet__fill" fill="url(#' + gold + ')" d="m15 2 2 4.8 5.2.5-4 3.4 1.2 5.1-4.4-2.7-4.4 2.7 1.2-5.1-4-3.4 5.2-.5Z"/>';
+      '<path class="comet__fill" fill="url(#' + gold + ')" d="M14.5 6 13.1 9 9.7 9.5 12.1 11.9 11.5 15.1 14.5 13.5 17.4 15.1 16.8 11.9 19.3 9.5 15.9 9Z"/>';
     return '<button class="like" type="button" data-like="' + esc(p.id) + '" aria-pressed="' + isLiked(p.id) + '" aria-label="Save ' + esc(p.title) + ' to wishlist">' + icon(artwork, ' class="wishlist-comet"') + '</button>';
   }
   // rank: optional position in a trending or top-picks list
@@ -1614,7 +1615,7 @@
         ((p.attributes || {}).condition ? '<p class="pmeta">Condition: ' + esc(ZP.conditionLabel(p)) + '</p>' : '') + starsHTML(p) + (ZP.hasOptions(p) ? '<span class="pmeta">From</span>' : '') + priceHTML(pr) + tradeCardHTML(p) + (p.commit && ZP.commitRange(p, pr.now) ? '<p class="pmeta pcommit">Or name your price from ' + kwacha(ZP.commitRange(p, pr.now).min) + '</p>' : '') + stockHTML(p) +
         (ZP.hasOptions(p) || ZP.inBox(p).addons.length || p.commit
           ? '<a class="btn btn--primary btn--sm" href="' + R + 'product/' + esc(p.id) + '">' + (ZP.hasOptions(p) ? 'Choose options' : 'See options') + '<span class="visually-hidden">: ' + esc(p.title) + '</span></a>'
-          : '<button class="btn btn--primary btn--sm" type="button" data-add="' + esc(p.id) + '">Add to cart<span class="visually-hidden">: ' + esc(p.title) + '</span></button>') +
+          : '<button class="btn btn--primary btn--sm" type="button" data-add="' + esc(p.id) + '">' + I.cart + 'Add to cart<span class="visually-hidden">: ' + esc(p.title) + '</span></button>') +
       '</div></article></li>';
   }
   function cards(list, ranked, priceFor) { return list.map(function (p, i) { return card(p, ranked ? i + 1 : 0, priceFor ? priceFor(p) : null); }).join(''); }
@@ -1964,7 +1965,7 @@
     // Photo slides: phones get the smaller 800×640 crop when one is supplied
     var bg = b.image && b.photo && !saverOn ? '<picture>' + (b.imageMobile ? '<source media="(max-width: 599.98px)" ' + srcset + '="' + esc(b.imageMobile) + '">' : '') +
       '<img class="ad__bg" ' + src + '="' + esc(b.image) + '" alt="" width="1440" height="480"' + prio + '></picture>' : '';
-    var art = bg ? '' : (b.art === 'logo' ? '<img class="ad__logo" src="assets/brand/mark-original-3d.webp" alt="" width="320" height="170">' : (b.art ? '<span class="ad__art" aria-hidden="true">' + b.art + '</span>' : ''));
+    var art = bg ? '' : (b.art === 'logo' ? '<img class="ad__logo" src="assets/brand/mark-original-3d.webp" alt="" width="320" height="320">' : (b.art ? '<span class="ad__art" aria-hidden="true">' + b.art + '</span>' : ''));
     return '<div class="ad ad--designed' + (bg ? ' ad--photo' : '') + (b.curated ? ' ad--curated' : '') + (b.zambia ? ' ad--zambia' : '') + '"' + attrs + ' style="--ad-a:' + c[0] + ';--ad-b:' + c[1] + '">' + bg +
       '<div class="ad__body">' + (b.label ? '<span class="ad__label">' + esc(b.label) + '</span>' : '') +
       '<p class="ad__title">' + esc(b.title || b.alt || 'Advert') + '</p>' + (b.text ? '<p class="ad__text">' + esc(b.text) + '</p>' : '') +
@@ -2102,7 +2103,7 @@
       row('Seller', function (p) { var s = seller(p.seller); return s ? '<a href="' + R + 'store/' + esc(s.id) + '">' + esc(s.name) + '</a>' + verifiedHTML(s) : '–'; }) +
       row('Brand', function (p) { var b = brand(p.brand); return b ? '<a href="' + R + 'brand/' + esc(b.id) + '">' + esc(b.name) + '</a>' : '–'; }) +
       row('Availability', function (p) { return stockHTML(p); }) +
-      row('', function (p) { return (ZP.hasOptions(p) ? '<a class="btn btn--primary btn--sm" href="' + R + 'product/' + esc(p.id) + '">Choose options<span class="visually-hidden">: ' + esc(p.title) + '</span></a>' : '<button class="btn btn--primary btn--sm" type="button" data-add="' + esc(p.id) + '">Add to cart<span class="visually-hidden">: ' + esc(p.title) + '</span></button>') + (removable ? ' <button class="link-btn link-btn--danger" type="button" data-compare-remove="' + esc(p.id) + '">Remove<span class="visually-hidden"> ' + esc(p.title) + '</span></button>' : ''); }) +
+      row('', function (p) { return (ZP.hasOptions(p) ? '<a class="btn btn--primary btn--sm" href="' + R + 'product/' + esc(p.id) + '">Choose options<span class="visually-hidden">: ' + esc(p.title) + '</span></a>' : '<button class="btn btn--primary btn--sm" type="button" data-add="' + esc(p.id) + '">' + I.cart + 'Add to cart<span class="visually-hidden">: ' + esc(p.title) + '</span></button>') + (removable ? ' <button class="link-btn link-btn--danger" type="button" data-compare-remove="' + esc(p.id) + '">Remove<span class="visually-hidden"> ' + esc(p.title) + '</span></button>' : ''); }) +
       '</tbody></table></div>';
   }
   // Buy box: the same item from other sellers, cheapest first
@@ -2505,7 +2506,7 @@
     var legal = (S.business || {}).legalName, tpin = vatActive() && VAT.tpin && !/^\[/.test(VAT.tpin) ? VAT.tpin : '';
     var row = function (label, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><dt>' + label + '</dt><dd>' + value + '</dd></div>'; };
     return '<article class="receipt" id="receipt" aria-labelledby="rc-title">' +
-      '<header class="receipt__head"><img src="assets/brand/logo-original-3d-dark.webp" alt="Zed Supply" width="190" height="48">' +
+      '<header class="receipt__head"><img src="assets/brand/logo-original-3d-dark.webp" alt="Zed Supply" width="190" height="58">' +
         '<div class="receipt__id"><h2 id="rc-title">Order receipt</h2><p>No. <strong>' + esc(m.ref) + '</strong></p><p>' + niceDate(m.date) + '</p>' +
         (m.sample ? '<p><span class="tag-sample">Demo order</span></p>' : '') + '</div></header>' +
       '<div class="receipt__flag" aria-hidden="true"></div>' +
@@ -2855,7 +2856,7 @@
             '<p class="pmeta"><button class="link-btn" type="button" data-open-location aria-haspopup="dialog"><span data-location-label>Deliver to: set location</span></button></p>' +
             '<div><label for="pdp-qty" class="pmeta">Quantity' + (ZP.sellUnit(p) ? ' (' + esc(ZP.unitName(p, 2)) + ')' : '') + '</label><div class="qty"><button type="button" data-step="-1" data-target="#pdp-qty" aria-label="Decrease quantity">−</button><input id="pdp-qty" ' + qtyAttrs(p, ZP.orderRules(p).min) + '><button type="button" data-step="1" data-target="#pdp-qty" aria-label="Increase quantity">+</button></div></div>' +
             commitHTML(range) +
-            '<button class="btn btn--primary btn--block" type="button" id="pdp-add">Add to cart</button>' +
+            '<button class="btn btn--primary btn--block" type="button" id="pdp-add">' + I.cart + '<span>Add to cart</span></button>' +
             '<a class="btn btn--secondary btn--block" id="buy-now" href="#" target="_blank" rel="noopener noreferrer">Buy now on WhatsApp</a>' +
             '<p class="pmeta">The final price and delivery are confirmed on WhatsApp before you pay.</p>' +
             '<button class="btn btn--secondary btn--block btn--sm" type="button" id="pdp-compare" aria-pressed="' + inCompare + '">' + (inCompare ? 'In your compare list' : 'Add to compare') + '</button>' +
@@ -2935,7 +2936,7 @@
           $('label[for="commit-range"]').textContent = 'Name your commitment price (Range: ' + kwacha(q.range.min) + ' – ' + kwacha(q.range.max) + ')';
         }
         add.disabled = !cur.ok;
-        add.textContent = out ? 'Sold out' : missing.length ? 'Choose ' + missing.map(function (x) { return x.name.toLowerCase(); }).join(' and ') : !quantityOK ? 'Choose ' + qtyRange(p, v ? v.stock : null) : q.commit ? 'Add to cart at ' + kwacha(q.each) : 'Add to cart';
+        add.querySelector('span').textContent = out ? 'Sold out' : missing.length ? 'Choose ' + missing.map(function (x) { return x.name.toLowerCase(); }).join(' and ') : !quantityOK ? 'Choose ' + qtyRange(p, v ? v.stock : null) : q.commit ? 'Add to cart at ' + kwacha(q.each) : 'Add to cart';
         buy.classList.toggle('is-disabled', !cur.ok);
         buy.setAttribute('aria-disabled', String(!cur.ok));
         var bits = ZP.describe(p, o), m = q.commit

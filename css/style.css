@@ -4,10 +4,10 @@
    ========================================================================== */
 
 :root {
-  /* Brand colours (taken from the Zed Supply logo) */
-  --color-primary: #0A2A66;     /* navy — "ZED" wordmark; header */
-  --color-secondary: #0057AE;   /* brand blue — "SUPPLY" wordmark */
-  --color-accent: #4CC21A;      /* green — the "S" in the mark; buttons */
+  /* Shop interface palette paired with the silver Royal Monogram */
+  --color-primary: #0A2A66;
+  --color-secondary: #0057AE;
+  --color-accent: #4CC21A;
   --color-accent-ink: #1A6B0E;  /* darker accent for link text on light backgrounds */
   --color-teal: #1BCCBF;        /* decorative only, never for text */
   --color-text: #1A2238;
@@ -174,7 +174,7 @@ button { font: inherit; }
 }
 .menu-btn { grid-area: menu; }
 .site-logo { grid-area: logo; display: inline-flex; align-items: center; min-height: 44px; min-width: 0; max-width: 190px; }
-.site-logo img { width: 190px; height: auto; aspect-ratio: 379 / 96; object-fit: contain; }
+.site-logo img { width: 190px; height: auto; aspect-ratio: 240 / 73; object-fit: contain; }
 .header-actions { grid-area: actions; display: flex; align-items: center; gap: 0.1rem; }
 .hact {
   position: relative; display: inline-flex; align-items: center; gap: 0.35rem;
@@ -193,6 +193,17 @@ button { font: inherit; }
   background: var(--color-accent); color: #061433;
 }
 .count[data-zero] { display: none; }
+/* Silver header icons with angled edges and a bevel on navy. Keep action states distinct. */
+.zs-icon { width: 1.25em; height: 1.25em; flex: none; }
+.zs-steel { filter: drop-shadow(0 1px 0 #081B33) drop-shadow(0 1px 1px rgb(0 0 0 / .25)); }
+.hact .zs-steel { width: 28px; height: 28px; }
+.hact--orders .zs-icon { display: none; }
+@media (min-width: 900px) { .hact--orders .zs-icon { display: block; } }
+:is(button,a):is(:hover,:focus-visible) > .zs-steel { fill: currentColor; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  .zs-steel { fill: currentColor; filter: none; }
+  .like[aria-pressed="true"] .comet__fill { fill: currentColor; }
+}
 
 .search { grid-area: search; display: flex; height: 46px; border-radius: var(--radius-sm); overflow: hidden; background: #FFFFFF; }
 .search:focus-within { outline: 3px solid var(--color-focus); }
@@ -219,6 +230,11 @@ button { font: inherit; }
   .hact--orders { display: inline-flex; font-weight: 700; font-size: 0.9rem; }
   .hact--orders small { display: block; font-size: 0.75rem; color: #C8D6EE; font-weight: 400; }
   .count { top: 0; right: auto; left: 22px; }
+}
+
+/* Leave enough room for the query and department selector at tablet widths. */
+@media (min-width: 900px) and (max-width: 1120px) {
+  .header-main { grid-template-columns: auto 1fr auto; grid-template-areas: "menu logo actions" "search search search"; gap: .5rem; }
 }
 
 /* Sub-navigation strip */
@@ -410,9 +426,9 @@ a.tile { text-decoration: none; }
   border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.92); color: #0A2A66;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); cursor: pointer;
 }
-.like svg { width: 22px; height: 22px; }
-.wishlist-comet { transform: rotate(10deg); }
-.like .wishlist-comet { stroke-width: 1.7; }
+.like .wishlist-comet { stroke: none; fill: currentColor; width: 25px; height: 25px; }
+#pdp-add:disabled svg { display: none; }
+.like .comet__tail { opacity: .87; }
 .like .comet__fill { display: none; }
 .like[aria-pressed="true"] { color: #8A6214; }
 .like[aria-pressed="true"] .comet__fill { display: inline; }
@@ -759,7 +775,7 @@ a.contact-method:hover { border-color: var(--color-secondary); }
 /* 2. Brand row: logo, store settings, social */
 .footer-mid { border-top: 1px solid rgb(255 255 255 / 0.12); }
 .footer-mid__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 2rem; padding-block: 1.75rem; }
-.footer-mid__logo img { width: 150px; height: auto; display: block; }
+.footer-mid__logo img { width: 220px; height: auto; display: block; }
 .footer-pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .footer-pills li { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 36px; padding: 0.3rem 0.8rem; border: 1px solid rgb(255 255 255 / 0.35); border-radius: 6px; color: #E4EAF5; font-size: 0.86rem; max-width: none; }
 .footer-pills img { width: 20px; height: auto; border-radius: 2px; }
@@ -1015,7 +1031,9 @@ html:not(.data-saver) .pmedia:has(> img:not(.is-broken)) > .pmedia__emoji { visi
 
 /* Header logo must fit a 360px phone alongside the menu and three icons */
 .site-logo { max-width: none; }
-.site-logo img { width: clamp(118px, 38vw, 190px); }
+.site-logo img { width: 220px; }
+.site-logo picture { min-width: 0; }
+@media (max-width: 519px) { .site-logo img { width: 50px; aspect-ratio: 1; } }
 @media (min-width: 900px) { .site-logo img { width: 220px; } }
 
 /* Browsers without backdrop-filter: make glass more solid so text stays readable */

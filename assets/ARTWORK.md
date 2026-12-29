@@ -53,14 +53,9 @@ should follow their existing 3D reference artwork and responsive dimensions.
 
 ## Branding and private sources
 
-Run `node scripts/ribbon.cjs "path to the approved PNG"` from the project root to
-size the supplied ribbon for the shop, icons and social preview. Then run
-`node scripts/print-logo.cjs` for documents and charts. Preserve the original
-2172 x 724 master privately. Change the watermark method version when changing
-the ribbon so exports are rebuilt from the private originals.
+Run `node scripts/royal.cjs` to build the icons and social preview from the approved Royal Signature WebP and crown SVGs in `assets/brand` for the shop. The full logo combines the silver crowned ZS monogram with the embossed ZED SUPPLY lettering; the browser tab icon uses the crown alone. The private studio exports the textured WebP. Run `node scripts/print-logo.cjs` for documents and charts, then `npm run brand:artwork` for watermarks. Change the method version before replacing a mark.
 
-The WebP files listed in the branding manifest carry the blue and green ZS
-ribbon. Products and banners use light repeats and a corner mark. Department marks are clipped to their existing
+The WebP files listed in the branding manifest carry the silver crowned ZS monogram. Products and banners use light repeats and a corner mark. Department marks are clipped to their existing
 alpha silhouette so transparent backgrounds remain transparent.
 
 `scripts/brand-artwork.cjs` uses Sharp, as explicitly authorized by the owner for
