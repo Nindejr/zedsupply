@@ -1,10 +1,10 @@
-<img src="../../assets/brand/logo-print.png" alt="Zed Supply ribbon logo, Everything Within Reach" width="260">
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply Royal Signature, Everything Within Reach" width="260">
 
 # Zed Supply owner handbook
 
 For the owner of Zed Supply. It explains how the shop is put together, what the owner decides and does, and what is still to do before launch. Last updated 29 December 2026.
 
-Use the full Zed Supply logo with "Everything Within Reach" on navy for the shop and documents. Use the blue and green ZS ribbon alone for app icons and sample artwork. Keep the original artwork private so you can replace the watermark without stamping an image twice.
+Use the full Zed Supply logo (the silver crowned ZS monogram with the ZED SUPPLY lettering) and "Everything Within Reach" on navy for the shop and documents. Use the crowned ZS monogram alone for app icons and sample artwork, and the crown alone for the small browser tab icon. The shop buttons at the top (menu, search, location, account, wishlist and cart) are silver icons with angled edges. Keep the gold star for saved items and the green counters for quantities. Keep the original artwork private so you can replace the watermark without stamping an image twice.
 
 > This handbook lives in a public repository. Never write passwords, keys, recovery codes, bank details or private business documents in it. Those stay in your password manager and your private business folder.
 

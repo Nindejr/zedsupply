@@ -1,4 +1,4 @@
-<img src="../../assets/brand/logo-print.png" alt="Zed Supply ribbon logo, Everything Within Reach" width="260">
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply Royal Signature, Everything Within Reach" width="260">
 
 # Buyer guide
 
@@ -13,7 +13,7 @@ This guide walks you through shopping on Zed Supply, one task at a time. For the
 
 ## 1. Set your town
 
-1. Tap the pin at the top of the page (**Deliver to**).
+1. Tap the silver pin with a diamond in the centre at the top of the page (**Deliver to**).
 2. Type your town, or choose **Use my current location**. Your device works out your nearest town; your exact position isn't kept.
 3. Choose **Delivery** or **Collection**.
 
@@ -24,7 +24,7 @@ The shop then shows what's in stock near you, delivery dates from each seller, o
 - **Search** at the top of every page: try a product, brand or store name.
 - **All categories** opens the departments. Search results and departments can be narrowed with filters: price, rating, brand, condition, size, colour, age and more. **Clear filters** starts again.
 - **Compare**: tick up to four products to see them side by side.
-- **Wishlist**: tap **Save to wishlist** (the comet button) on any product.
+- **Wishlist**: tap the comet on a product to save it. The star turns gold. Tap the silver comet at the top to open **Wishlist**, or the cart with two wheels to open **Cart**.
 - **Can't find it?** [Send us a request](index.html#request) and we look for it from local suppliers.
 - **Data saver** (in the All categories menu) hides product photos to use less mobile data.
 

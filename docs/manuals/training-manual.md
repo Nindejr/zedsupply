@@ -1,8 +1,10 @@
-<img src="../../assets/brand/logo-print.png" alt="Zed Supply ribbon logo, Everything Within Reach" width="260">
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply Royal Signature, Everything Within Reach" width="260">
 
 # Zed Supply training manual
 
 For whoever trains new Zed Supply staff and new sellers, and for the people being trained. Each session has goals, a hands-on exercise and a checklist to sign off. Last updated 29 December 2026.
+
+On a phone, ask trainees to find the silver icons for location (diamond-centred pin), My Account (person), Wishlist (comet) and Cart (two wheels). Have them save an item and check that its comet turns gold.
 
 > Train on practice data, never on real orders. The practice admin and the sample shop below save nothing and send nothing.
 

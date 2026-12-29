@@ -69,7 +69,7 @@
     var newPage = function () { if (ops.length) pages.push(ops); ops = []; y = M;
       if (logo) {
         rect(0, 0, W, 50, COL.navy);
-        ops.push('q 158 0 0 40 ' + M + ' ' + fy(45) + ' cm /Im1 Do Q');
+        ops.push('q 132 0 0 40 ' + M + ' ' + fy(45) + ' cm /Im1 Do Q');
         y = 64;
       }
     };
@@ -78,7 +78,7 @@
     // Header: logo on navy, the title and reference on the right
     ops = [];
     rect(0, 0, W, 96, COL.navy);
-    if (logo) ops.push('q 182 0 0 46 ' + M + ' ' + fy(24 + 46) + ' cm /Im1 Do Q');
+    if (logo) ops.push('q 182 0 0 55.36 ' + M + ' ' + fy(74) + ' cm /Im1 Do Q');
     else text('Zed Supply', M, 34, { size: 22, bold: true, color: COL.white });
     text(doc.title || 'Order receipt', W - M, 22, { size: 18, bold: true, color: COL.white, align: 'right' });
     text('No. ' + doc.ref, W - M, 46, { size: 10, bold: true, color: COL.white, align: 'right' });
@@ -207,7 +207,7 @@
       var img = new Image();
       img.onload = function () {
         try {
-          var c = document.createElement('canvas'), w = img.naturalWidth || 379, h = img.naturalHeight || 96, x = c.getContext('2d');
+          var c = document.createElement('canvas'), w = img.naturalWidth || 240, h = img.naturalHeight || 73, x = c.getContext('2d');
           c.width = w * 2; c.height = h * 2; x.fillStyle = '#0A2A66'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
           var data = atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]);
           ok({ width: c.width, height: c.height, bytes: latin1(data) });
