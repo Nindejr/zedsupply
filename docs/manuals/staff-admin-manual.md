@@ -219,6 +219,8 @@ Sellers see their own figures in the shop's Seller Centre (**Store insights**). 
 | --- | --- |
 | The sign-in link opens but doesn't sign me in | Open it in the same browser you asked from, within an hour, and ask again if needed |
 | No email arrives | Check spam. Ask again after a minute. The built-in email sender sends only a few emails an hour |
+| "There is no Zed Supply account for this email" | Sign in to the shop once with that email (**My Account**), then ask the owner to add you under **Staff** |
+| "Too many sign-in emails have been sent in the last hour" | The built-in email sender allows only a few emails an hour for the whole shop. Wait an hour and try again |
 | My authenticator code is refused | Check your phone's time is set automatically. If you've lost the phone, ask the owner to reset it |
 | A section is missing from the menu | Your roles don't include it. Ask the owner |
 | "Connect the database" | You're on the live admin, which isn't connected yet. Use staging |

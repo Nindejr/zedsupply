@@ -564,3 +564,20 @@ test('catalogue staff record a store\'s TPIN and VAT status, and VAT needs a TPI
   await expect.poll(() => calls.filter(c => c.path === '/rest/v1/rpc/staff_set_seller_tax').length).toBe(1);
   expect(calls.find(c => c.path === '/rest/v1/rpc/staff_set_seller_tax').body).toEqual({ sid: 'sa-store', tpin: '1001234567', vat_registered: true });
 });
+
+test('admin sign-in explains a missing account and the email limit in plain words', async ({ page }) => {
+  await setup(page);
+  const replies = [
+    { status: 422, json: { code: 422, error_code: 'otp_disabled', msg: 'Signups not allowed for otp' } },
+    { status: 429, json: { code: 429, error_code: 'over_email_send_rate_limit', msg: 'email rate limit exceeded' } }
+  ];
+  await page.route('https://test-project.supabase.co/auth/v1/otp**', route => route.fulfill(replies.shift()));
+  await page.goto('/admin/index.html');
+  await page.getByLabel('Staff email').fill('new.person@example.test');
+  await page.getByRole('button', { name: 'Send sign-in email' }).click();
+  await expect(page.getByText('There is no Zed Supply account for this email. Sign in to the shop once with it (My Account), then ask the owner to add you as staff.')).toBeVisible();
+  await expect(page.getByText(/Signups not allowed/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Send sign-in email' }).click();
+  await expect(page.getByText('Too many sign-in emails have been sent in the last hour. Please wait an hour, then try again.')).toBeVisible();
+  await expect(page.getByText(/rate limit/)).toHaveCount(0);
+});
