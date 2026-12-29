@@ -1,4 +1,4 @@
-// A single-sheet Excel report with an embedded ribbon logo. Files are stored
+// A single-sheet Excel report with an embedded Zed Supply logo. Files are stored
 // uncompressed in a ZIP so the admin can export offline without a remote service.
 (function () {
   'use strict';

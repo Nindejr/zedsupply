@@ -719,7 +719,7 @@
         catch (err) { resolve(null); }
       };
       im.onerror = function () { resolve(null); };
-      im.src = '../assets/brand/logo-print.png';
+      im.src = '../assets/brand/logo-print.png?v=4';
     });
     logoData.then(function (d) { if (!d) logoData = null; });
     return logoData;
