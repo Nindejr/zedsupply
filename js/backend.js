@@ -30,7 +30,7 @@
       if (!res.ok) {
         // Optional public calls can carry a stale token. Only the current protected request can clear it.
         if (authenticated && res.status === 401 && session && headers.authorization === 'Bearer ' + session.access_token) save(null);
-        var error = new Error(data.error_description || data.msg || data.message || data.error || 'The service could not complete your request.'); error.status = res.status; throw error;
+        var error = new Error(data.error_description || data.msg || data.message || data.error || 'The service could not complete your request.'); error.status = res.status; error.code = data.error_code || data.code || ''; throw error;
       }
       return data;
     }
@@ -52,6 +52,16 @@
       if (!rows[0]) throw new Error('Your verified account is not linked yet. Please contact support.');
       rows[0].auth_id = user.id; return rows[0];
     }
+    // Sign-in service messages in the shop's own words (the service replies in technical terms)
+    function plainCodeError(e, existingOnly) {
+      var text = String(e && e.message || ''), code = e && e.code || '', plain = '';
+      if (code === 'otp_disabled' || /signups not allowed/i.test(text)) plain = existingOnly
+        ? 'There is no Zed Supply account for this email. Sign in to the shop once with it (My Account), then ask the owner to add you as staff.'
+        : 'New accounts cannot be made right now. Please try again later or contact us.';
+      else if (code === 'over_email_send_rate_limit' || /email rate limit/i.test(text)) plain = 'Too many sign-in emails have been sent in the last hour. Please wait an hour, then try again.';
+      if (!plain) return e;
+      var out = new Error(plain); out.status = e.status; out.code = code; return out;
+    }
     async function initialize() {
       if (!enabled()) return;
       try { session = JSON.parse(storage.getItem('zs-auth-session') || 'null'); } catch (e) { session = null; }
@@ -64,7 +74,7 @@
       hasSession: function () { return !!session; },
       // existingOnly: sign in an account that already exists (the admin page never creates one)
       // linkTo: where a sign-in link in the email returns to (it must be on the project's redirect list)
-      sendCode: function (email, name, existingOnly, linkTo) { return request('/auth/v1/otp' + (linkTo ? '?redirect_to=' + encodeURIComponent(linkTo) : ''), existingOnly ? { email: email, create_user: false } : { email: email, create_user: true, data: { name: name } }, false); },
+      sendCode: function (email, name, existingOnly, linkTo) { return request('/auth/v1/otp' + (linkTo ? '?redirect_to=' + encodeURIComponent(linkTo) : ''), existingOnly ? { email: email, create_user: false } : { email: email, create_user: true, data: { name: name } }, false).catch(function (e) { throw plainCodeError(e, existingOnly); }); },
       verifyCode: async function (email, code) { save(await request('/auth/v1/verify', { email: email, token: code, type: 'email' }, false)); return identity(); },
       // A sign-in link returns with the session in the address fragment (params: URLSearchParams)
       signInFromLink: async function (params, expectedEmail) {
