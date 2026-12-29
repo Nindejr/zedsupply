@@ -20,4 +20,5 @@
 
 - The owner wants complete, current manuals. `docs/README.md` lists them: the buyer guide and seller manual (published on the website from `docs/guides`), and the staff admin manual, training manual and owner handbook (`docs/manuals`).
 - Whenever a change affects what buyers, sellers, staff or the owner see or do, update the affected manuals in the same change, update their "last updated" line, and mention it in your report. Add a new manual or section when a new feature needs one.
+- Every printed page, PDF, downloaded report or chart and every manual carries the Zed Supply logo (`assets/brand/logo-print.png`, made by `scripts/print-logo.cjs`). Give new documents and reports the logo too.
 - Write for the named reader in plain language, using the words on screen. Never put secrets or private business details in them: the repository is public.

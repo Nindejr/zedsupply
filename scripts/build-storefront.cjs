@@ -129,7 +129,8 @@ async function main() {
   const { markdown } = require('./markdown.cjs');
   for (const [name, file] of [['buyers', 'docs/guides/buyer-guide.md'], ['sellers', 'docs/guides/seller-manual.md']]) {
     if (!fs.existsSync(file)) continue;
-    const source = fs.readFileSync(file, 'utf8'), g = markdown(source), route = 'shop/guides/' + name + '/';
+    // The logo line at the top is for reading the file on GitHub; the page has the site's own header
+    const source = fs.readFileSync(file, 'utf8').replace(/^<img [^>\n]*logo-print\.png[^>\n]*>\s*\n/, ''), g = markdown(source), route = 'shop/guides/' + name + '/';
     const description = (/<!--\s*description:\s*([\s\S]*?)-->/.exec(source) || [])[1];
     if (!g.title || !description) throw new Error(file + ' needs a "# " title and a <!-- description: … --> line');
     const crumbs = [home, ['Help', 'help.html'], [g.title, route]];

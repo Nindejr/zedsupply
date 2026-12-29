@@ -149,9 +149,14 @@ test('exports, saved views, targets and the owner\'s access settings work', asyn
     const text = fs.readFileSync(await download.path(), 'utf8');
     if (ext === '.json') expect(JSON.parse(text).data.waterfall.items).toBe(1100);
     else expect(text).toContain('sales.waterfall');
+    if (ext === '.xls') expect(text).toMatch(/<Data ss:Type="String">Zed Supply<\/Data>.*Analytics sales, \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}/);
   }
   const [svg] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download Sales over time as SVG' }).click()]);
-  expect(fs.readFileSync(await svg.path(), 'utf8')).toMatch(/^<svg[^>]+xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  const svgText = fs.readFileSync(await svg.path(), 'utf8');
+  expect(svgText).toMatch(/^<svg[^>]+xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  // The picture carries the Zed Supply logo above the chart
+  expect(svgText).toMatch(/<title>Zed Supply · Sales over time/);
+  expect(svgText).toMatch(/<image href="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}"/);
   const [png] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download Sales over time as PNG' }).click()]);
   expect(fs.readFileSync(await png.path()).subarray(1, 4).toString()).toBe('PNG');
   // Save the current view, then open it from the list
@@ -235,4 +240,18 @@ test('failed refresh clears downloads and a late response cannot replace a newer
   await tabs(page).getByRole('link', { name: 'Dashboard settings' }).click();
   await expect(page.locator('#ax-display')).toBeVisible();
   await expect(download).toBeDisabled();
+});
+
+test('printed analytics start with the Zed Supply logo and keep the last-updated time', async ({ page }) => {
+  await setup(page);
+  await signIn(page, '#/analytics/sales');
+  await expect(page.locator('#ax-sales-series svg')).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  const logo = await page.evaluate(() => getComputedStyle(document.body, '::before').content);
+  expect(logo).toContain('assets/brand/logo-print.png');
+  await expect(page.locator('.admin-bar')).toBeHidden();
+  await expect(page.locator('#ax-updated')).toBeVisible();
+  await expect(page.locator('.ax-top .btn-row')).toBeHidden();
+  const loaded = await page.evaluate(() => new Promise(resolve => { const im = new Image(); im.onload = () => resolve(im.naturalWidth); im.onerror = () => resolve(0); im.src = '../assets/brand/logo-print.png'; }));
+  expect(loaded).toBe(520);
 });

@@ -427,6 +427,8 @@ test('checkout prices delivery as choices change, reviews the order, then gives 
   await expect(page.locator('.site-header')).toBeHidden();
   await expect(page.locator('.receipt-actions')).toBeHidden();
   await expect(receipt).toBeVisible();
+  // Its own logo header is enough: no second logo above it
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::before').content)).toBe('none');
   await page.emulateMedia({ media: 'screen' });
   const a11yReceipt = await accessibilityViolations(page, 'main');
   expect(a11yReceipt).toEqual([]);
@@ -818,4 +820,12 @@ test('the buyer and seller guides are linked from help, and their contents jump 
   await page.goto('/shop/guides/buyers/');
   await expect(page.getByRole('heading', { level: 1, name: 'Buyer guide' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Returns' }).first()).toHaveAttribute('href', 'help.html#returns');
+});
+
+test('printed shop pages and guides start with the Zed Supply logo instead of the header', async ({ page }) => {
+  await page.goto('/shop/guides/sellers/');
+  await page.emulateMedia({ media: 'print' });
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::before').content)).toContain('assets/brand/logo-print.png');
+  await expect(page.locator('.site-header')).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1, name: 'Seller manual' })).toBeVisible();
 });

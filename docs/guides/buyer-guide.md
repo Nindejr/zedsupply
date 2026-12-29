@@ -1,6 +1,8 @@
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply" width="260">
+
 # Buyer guide
 
-Last updated 27 December 2026.
+Last updated 29 December 2026.
 
 <!-- description: Step by step: find a product, order it, pay safely, get it delivered, and get help if something goes wrong. -->
 <!-- Maintainers: keep this guide in step with the shop. Update it in the same change as any buyer-facing feature, then run npm run release (it rebuilds shop/guides). Policies (returns, delivery costs, complaints) live in help.html: link to them rather than repeating them here. -->

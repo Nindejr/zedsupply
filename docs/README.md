@@ -1,3 +1,5 @@
+<img src="../assets/brand/logo-print.png" alt="Zed Supply" width="260">
+
 # Zed Supply manuals and guides
 
 | Document | For | Published |
@@ -18,3 +20,5 @@ Technical references stay at the top of the repository: `PRODUCTION-READINESS.md
 - The repository is public: never include passwords, keys, recovery codes, bank details or private business documents.
 - The guides are built into web pages by `npm run release` (or `npm run build:storefront`). Each guide needs a `# ` title and a `<!-- description: … -->` line. The build supports headings, paragraphs, lists, tables, notes (`> `), **bold**, `code` and links (relative or https only).
 - Update the "last updated" line at the top of each manual you change.
+- Every manual starts with the Zed Supply logo line (`assets/brand/logo-print.png`). The website guides leave it out because the page has its own header.
+- Anything that can be printed, saved as PDF or downloaded as a report carries the Zed Supply logo: printed pages get it from `css/style.css`, analytics chart pictures and Excel files add it when they're made, and receipts have their own logo header. New documents and reports must do the same.

@@ -1,6 +1,8 @@
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply" width="260">
+
 # Zed Supply training manual
 
-For whoever trains new Zed Supply staff and new sellers, and for the people being trained. Each session has goals, a hands-on exercise and a checklist to sign off. Last updated 28 December 2026.
+For whoever trains new Zed Supply staff and new sellers, and for the people being trained. Each session has goals, a hands-on exercise and a checklist to sign off. Last updated 29 December 2026.
 
 > Train on practice data, never on real orders. The practice admin and the sample shop below save nothing and send nothing.
 

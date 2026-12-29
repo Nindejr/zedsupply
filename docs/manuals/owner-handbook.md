@@ -1,6 +1,8 @@
+<img src="../../assets/brand/logo-print.png" alt="Zed Supply" width="260">
+
 # Zed Supply owner handbook
 
-For the owner of Zed Supply. It explains how the shop is put together, what the owner decides and does, and what is still to do before launch. Last updated 28 December 2026.
+For the owner of Zed Supply. It explains how the shop is put together, what the owner decides and does, and what is still to do before launch. Last updated 29 December 2026.
 
 > This handbook lives in a public repository. Never write passwords, keys, recovery codes, bank details or private business documents in it. Those stay in your password manager and your private business folder.
 
