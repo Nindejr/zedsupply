@@ -23,8 +23,8 @@ The shop then shows what's in stock near you, delivery dates from each seller, o
 
 - **Search** at the top of every page: try a product, brand or store name.
 - **All categories** opens the departments. Search results and departments can be narrowed with filters: price, rating, brand, condition, size, colour, age and more. **Clear filters** starts again.
-- **Compare**: tick up to four products to see them side by side.
-- **Wishlist**: tap the comet on a product to save it. The star turns gold. Tap the silver comet at the top to open **Wishlist**, or the cart with two wheels to open **Cart**. If a saved item has been taken off the shop, the wishlist says so and offers **Remove it**.
+- **Compare**: open a product and choose **Add to compare** (up to four products), then open your compare list to see them side by side. If a product has been taken off the shop, the list says so and offers **Remove it**.
+- **Wishlist**: tap the comet on a product to save it. The star turns gold. Tap the silver comet at the top to open **Wishlist**, or the cart with two wheels to open **Cart**. If the shop cannot check saved items, select **Try again**. Your list stays saved. If a listing has been taken off the shop, choose **Remove it** or **Remove them** to clear unavailable items.
 - **Can't find it?** [Send us a request](index.html#request) and we look for it from local suppliers.
 - **Data saver** (in the All categories menu) hides product photos to use less mobile data.
 

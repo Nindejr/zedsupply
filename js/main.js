@@ -559,9 +559,11 @@
 
   // Compare list: up to 4 products, kept on this device
   var COMPARE_MAX = 4;
-  function compareList() { return store.get('compare', []).filter(function (id) { return product(id); }); }
+  // The saved ids, kept even while a listing isn't loaded (on the connected shop, after a reload)
+  function compareIds() { return store.get('compare', []); }
+  function compareList() { return compareIds().filter(function (id) { return product(id); }); }
   function toggleCompare(id) {
-    var c = compareList(), i = c.indexOf(id);
+    var c = compareIds(), i = c.indexOf(id);
     if (i !== -1) c.splice(i, 1);
     else { if (c.length >= COMPARE_MAX) c.shift(); c.push(id); }
     store.set('compare', c);
@@ -2802,16 +2804,18 @@
     },
 
     compare: function (arg, q) {
-      var ids = q.get('ids') ? q.get('ids').split(',') : compareList();
+      var ids = q.get('ids') ? q.get('ids').split(',') : compareIds();
       var list = ids.map(product).filter(function (p) { return p && (china || p.source !== 'china'); }).slice(0, COMPARE_MAX);
-      var fromList = !q.get('ids');
+      var fromList = !q.get('ids'), gone = fromList ? ids.filter(function (id) { return !product(id); }) : [];
       show(crumbs([['Compare']]) + head('Compare products', fromList ? 'Your compare list: up to ' + COMPARE_MAX + ' products, side by side.' : 'The same or similar products from different sellers, side by side.') +
+        (gone.length ? '<div class="wish-tools"><p class="pmeta">' + gone.length + (gone.length === 1 ? ' product in your compare list is' : ' products in your compare list are') + ' no longer available.</p><button class="btn btn--secondary btn--sm" type="button" id="cmp-gone">Remove ' + (gone.length === 1 ? 'it' : 'them') + '</button></div>' : '') +
         (list.length > 1 ? compareTable(list, fromList) : empty('Add two or more products to compare. Open a product and choose "Add to compare".', '<a class="btn btn--primary" href="#/deals">Browse deals</a>')) +
         (list.length && fromList ? '<p class="view-foot"><button class="link-btn link-btn--danger" type="button" id="cmp-clear">Clear compare list</button></p>' : ''), 'Compare');
       view.onclick = function (e) {
         var rm = e.target.closest('[data-compare-remove]');
         if (rm) { toggleCompare(rm.getAttribute('data-compare-remove')); route(); }
         if (e.target.closest('#cmp-clear')) { store.set('compare', []); route(); }
+        if (e.target.closest('#cmp-gone')) { store.set('compare', compareIds().filter(function (id) { return gone.indexOf(id) === -1; })); route(); }
       };
     },
 
@@ -2988,7 +2992,7 @@
         var added = toggleCompare(p.id), btn = $('#pdp-compare');
         btn.setAttribute('aria-pressed', added);
         btn.textContent = added ? 'In your compare list' : 'Add to compare';
-        var n = compareList().length;
+        var n = compareIds().length;
         toast(added ? 'Added to compare (' + n + ' of ' + COMPARE_MAX + '). <a href="#/compare">Compare now</a>' : 'Removed from compare');
       });
       var sortSel = $('#rev-sort');
@@ -3031,7 +3035,7 @@
         (list.length ? '<ul class="grid">' + list.map(function (p) {
           var tags = (inCart.indexOf(p.id) !== -1 ? '<span class="wish-tag wish-tag--cart">In your cart</span>' : '') + (bought[p.id] ? '<span class="wish-tag wish-tag--bought">Bought ' + niceDate(bought[p.id]) + '</span>' : '');
           return tags ? card(p).replace('<div class="pbody">', '<div class="pbody"><p class="wish-status">' + tags + '</p>') : card(p);
-        }).join('') + '</ul>' : empty('Tap the comet on any product to save it here.', '<a class="btn btn--primary" href="#/deals">Browse deals</a>')), 'Wishlist');
+        }).join('') + '</ul>' : gone.length ? '' : empty('Tap the comet on any product to save it here.', '<a class="btn btn--primary" href="#/deals">Browse deals</a>')), 'Wishlist');
     },
 
     account: function () {
@@ -3911,7 +3915,7 @@
   window.ZS = {
     D: D, S: S, ZP: ZP, store: store, today: today, dayText: dayText, lateCreditHTML: lateCreditHTML,
     products: function () { return products; }, product: product, seller: seller, dept: dept, user: user, orders: orders,
-    cart: cart, setCart: setCart, addToCart: addToCart, wish: wish, complaints: complaints, listings: listingsApi, loc: function () { return loc; },
+    cart: cart, setCart: setCart, addToCart: addToCart, wish: wish, renderWishlist: views.wishlist, compareIds: compareIds, renderCompare: function (q) { views.compare('', q); }, complaints: complaints, listings: listingsApi, loc: function () { return loc; },
     esc: esc, kwacha: kwacha, versioned: versioned, niceDate: niceDate, waUrl: waUrl, handoverHTML: handoverHTML, toast: toast, show: show, crumbs: crumbs, head: head, empty: empty,
     cards: cards, ratingOf: ratingOf, priceOf: priceOf, coMode: function () { return coMode(); }, provinceOf: provinceOf,
     route: route, $: $, $$: $$, newRef: newRef, statusClass: statusClass, payByName: payByName, cleanText: cleanText, backendActive: secureMode,

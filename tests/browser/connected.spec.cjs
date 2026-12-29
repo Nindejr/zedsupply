@@ -1033,3 +1033,67 @@ test('the wishlist loads saved database listings after a reload and names the on
   await expect(page.getByRole('link', {name: 'Approved studio lamp'}).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('returning to a loading wishlist checks again and ignores the old result', async ({page}) => {
+  await setup(page);
+  await page.addInitScript(() => localStorage.setItem('zs-wish', JSON.stringify(['LIVE1'])));
+  let release, calls = 0;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route('**/rest/v1/rpc/catalogue_page', async route => {
+    const first = ++calls === 1;
+    if (first) await pending;
+    await route.fulfill({json:first ? [] : [product]});
+  });
+  await page.goto('/index.html?demo=0#/wishlist');
+  await expect.poll(() => calls).toBe(1);
+  await page.goto('/index.html?demo=0#/account');
+  await expect(page.locator('#wish-loading')).toHaveCount(0);
+  await page.goto('/index.html?demo=0#/wishlist');
+  try {
+    await expect(page.getByRole('link', {name:'Approved studio lamp'}).first()).toBeVisible();
+  } finally { release(); }
+  await expect(page.getByText(/saved item is no longer available/)).toHaveCount(0);
+  expect(calls).toBe(2);
+});
+
+test('a failed wishlist check offers a safe retry and rechecks missing items next visit', async ({page}) => {
+  await setup(page);
+  await page.addInitScript(() => localStorage.setItem('zs-wish', JSON.stringify(['LIVE1'])));
+  let calls = 0;
+  await page.route('**/rest/v1/rpc/catalogue_page', route => {
+    if (++calls === 1) return route.fulfill({status:400,json:{message:'Catalogue unavailable'}});
+    return route.fulfill({json:calls === 2 ? [] : [product]});
+  });
+  await page.goto('/index.html?demo=0#/wishlist');
+  await expect(page.getByRole('button',{name:'Remove it'})).toHaveCount(0);
+  await page.locator('#wish-retry').click();
+  await expect(page.getByRole('button',{name:'Remove it'})).toBeVisible();
+  await expect(page.getByText(/Tap the comet on any product/)).toHaveCount(0);
+  await page.goto('/index.html?demo=0#/account');
+  await expect(page.getByRole('button',{name:'Remove it'})).toHaveCount(0);
+  await page.goto('/index.html?demo=0#/wishlist');
+  await expect(page.getByRole('link',{name:'Approved studio lamp'}).first()).toBeVisible();
+  expect(await page.evaluate(() => window.ZS.wish())).toEqual(['LIVE1']);
+});
+
+test('the compare list keeps saved database listings after a reload and names the ones that are gone', async ({page}) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await setup(page);
+  const second = {...product, id:'LIVE2', title:'Approved desk fan', price_zmw:80};
+  await page.route('**/rest/v1/rpc/catalogue_page', route => { const b = route.request().postDataJSON(); route.fulfill({json: b.product_id === 'LIVE1' ? [product] : b.product_id === 'LIVE2' ? [second] : []}); });
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('zs-compare', JSON.stringify(['LIVE1', 'LIVE2', 'GONE1'])); } });
+  await page.goto('/index.html?demo=0#/compare');
+  await expect(page.getByRole('heading', {name: 'Compare products'})).toBeVisible();
+  await expect(page.locator('.cmp').getByRole('link', {name: 'Approved studio lamp'})).toBeVisible();
+  await expect(page.locator('.cmp').getByRole('link', {name: 'Approved desk fan'})).toBeVisible();
+  await expect(page.getByText('1 product in your compare list is no longer available.')).toBeVisible();
+  await page.locator('#cmp-gone').click();
+  await expect(page.getByText(/no longer available/)).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('zs-compare')))).toEqual(['LIVE1', 'LIVE2']);
+  // Adding from a product page after a reload keeps the products this page hasn't loaded yet
+  await page.evaluate(() => localStorage.setItem('zs-compare', JSON.stringify(['LIVE2'])));
+  await page.goto('/index.html?demo=0#/product/LIVE1');
+  await page.locator('#pdp-compare').click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('zs-compare')))).toEqual(['LIVE2', 'LIVE1']);
+  expect(errors).toEqual([]);
+});
